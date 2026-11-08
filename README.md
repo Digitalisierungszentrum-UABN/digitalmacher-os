@@ -6,7 +6,7 @@ deines Unternehmens, das jedes Werkzeug kennt. Jedes neue Werkzeug wird ein
 Modul in derselben Plattform und keine neue Insel.
 
 Die Plattform läuft auf deinem eigenen Server, unter deiner Domain, mit
-deinen Konten. Du baust sie mit Claude Code Schritt für Schritt auf. Claude
+deinen Konten. Du baust sie mit der Claude-App Schritt für Schritt auf. Claude
 fragt nach, empfiehlt, richtet ein und prüft nach jedem Schritt, ob er
 wirklich funktioniert.
 
@@ -21,14 +21,10 @@ wirklich funktioniert.
 2. **Eigenes Repo anlegen.** Auf GitHub oben rechts „Use this template“ →
    „Create a new repository“, Sichtbarkeit **Private**. Dann dein neues Repo
    auf den Arbeitsrechner klonen.
-3. **Claude Code starten** und den Weg beginnen:
-
-   ```
-   cd <dein-repo>
-   claude
-   ```
-
-   In Claude Code eingeben: `/plattform-einrichten`
+3. **In der Claude-App öffnen:** Bereich **Code** → **Local** → **Open
+   folder…** → Ordner deines Repos. Im Chat eingeben:
+   `/plattform-einrichten`. Rechts öffnet sich der Einrichtungs-Assistent
+   und zeigt bei jedem Schritt, was zu tun ist.
 
 Du kannst jederzeit aufhören. Die nächste Sitzung macht dort weiter, wo du
 aufgehört hast. Mit `/wo-stehe-ich` siehst du jederzeit, was erledigt ist

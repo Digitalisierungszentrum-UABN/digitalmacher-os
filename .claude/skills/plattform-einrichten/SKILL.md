@@ -17,14 +17,24 @@ Grundhaltung (gilt für jeden Abschnitt):
   Bestätigung umsetzen.
 - **Empfehlen statt Menüs vorlesen.** Pro Runde höchstens drei bis vier
   Fragen, mit AskUserQuestion, Empfehlung als erste Option.
-- **Geheimnisse nie im Chat, nie mit `!`.** Schlüssel, Tokens und Passwörter
-  trägt die Person im **eigenen Terminal** ein:
-  `npm run zugang -- setzen <NAME>` (Anleitung:
-  `docs/anleitungen/zugaenge-eingeben.md`). Was ein `!`-Befehl ausgibt,
-  landet im Chat. Du liest die Datei der Zugänge nie und zeigst keinen Wert
-  an. Ob alles da ist, siehst du mit `npm run zugang -- liste`. Schreibt
-  die Person doch ein Geheimnis in den Chat: sofort darauf hinweisen, beim
-  Anbieter neu erzeugen und den alten Wert löschen lassen.
+- **Der Einrichtungs-Assistent zeigt, was gerade zu tun ist.** Er läuft
+  neben dem Chat (Desktop-App: Vorschau „assistent“ aus
+  `.claude/launch.json`; sonst `npm run assistent` und
+  http://localhost:4321 im Browser). Bei jedem Schritt setzt du, was er
+  zeigt:
+  `npm run assistent:zeige -- --etappe <A–H> --titel "<kurz>" [--anleitung <name>] [--zugang <NAME> …] [--hinweis "<ein Satz>"]`.
+  Am Ende `npm run assistent:zeige -- --leeren`. Der Chat bleibt der Ort
+  für Fragen und Entscheidungen, der Assistent für Anleitung, Bilder und
+  Eingaben. Läuft er nicht, geht alles auch ohne ihn.
+- **Geheimnisse nie im Chat, nie mit `!`.** Die Person trägt Schlüssel,
+  Tokens und Passwörter **im Assistenten** ein: Du setzt dafür
+  `--zugang <NAME>`, dort erscheint ein verdecktes Feld. Rückfallebene ist
+  das Terminal (`npm run zugang -- setzen <NAME>`, Anleitung
+  `docs/anleitungen/zugaenge-eingeben.md`). Du liest die Datei der Zugänge
+  nie, die Zwischenablage auch nicht, und zeigst keinen Wert an. Ob alles
+  da ist, siehst du mit `npm run zugang -- liste`. Schreibt die Person doch
+  ein Geheimnis in den Chat: sofort darauf hinweisen, beim Anbieter neu
+  erzeugen und den alten Wert löschen lassen.
 - **Nicht raten, nachsehen.** Oberflächen und APIs ändern sich. Meldet ein
   Skript einen Fehler, die Meldung lesen und in der aktuellen Doku des
   Anbieters nachsehen.
@@ -45,6 +55,23 @@ Grundhaltung (gilt für jeden Abschnitt):
    `powershell -ExecutionPolicy Bypass -File scripts/pruefe-rechner.ps1`,
    sonst `sh scripts/pruefe-rechner.sh` (Pflichtpunkt P3).
 4. `npm install`, falls noch nicht geschehen, und `npm run zugang -- liste`.
+5. **Assistent öffnen:** in der Desktop-App die Vorschau „assistent“
+   öffnen, sonst `npm run assistent` im Hintergrund starten und die Person
+   bitten, http://localhost:4321 zu öffnen. Kurz erklären: „Rechts siehst
+   du immer, was gerade zu tun ist. Zugänge trägst du dort ein, nicht im
+   Chat.“
+
+**Was der Assistent je Schritt zeigt** (Vorschläge):
+
+| Schritt | Aufruf |
+|---|---|
+| Hetzner-Token | `--etappe B --titel "Token bei Hetzner" --anleitung hetzner-token --zugang HETZNER_TOKEN` |
+| Mailversand | `--etappe B --titel "Mailversand eintragen" --anleitung zugaenge-eingeben --zugang SMTP_HOST --zugang SMTP_PORT --zugang SMTP_BENUTZER --zugang SMTP_PASSWORT --zugang SMTP_ABSENDER` |
+| Server absichern | `--etappe C --titel "Server wird abgesichert" --hinweis "Das dauert einige Minuten. Du musst nichts tun."` |
+| DNS von Hand | `--etappe D --titel "DNS-Einträge anlegen" --anleitung dns-von-hand --hinweis "IP-Adresse: <ip>"` |
+| Coolify-Handgriffe | `--etappe D --titel "Coolify vorbereiten" --anleitung coolify-api-token --zugang COOLIFY_URL --zugang COOLIFY_TOKEN` |
+| Plattform ausrollen | `--etappe E --titel "Plattform wird eingerichtet" --hinweis "Das dauert einige Minuten."` |
+| Backup | `--etappe F --titel "Backup einrichten"` |
 
 ## Abschnitt 1: Begrüßung und Haftungsausschluss
 
@@ -53,7 +80,7 @@ Grundhaltung (gilt für jeden Abschnitt):
    man jederzeit unterbrechen kann.
 2. Erklären, wie die Zusammenarbeit läuft: Claude richtet ein, was per API
    geht. Die Person legt Konten an, erzeugt ein paar Schlüssel und trägt sie
-   im eigenen Terminal ein.
+   im Assistenten rechts ein.
 3. Den Wortlaut aus `docs/haftungsausschluss.md` vollständig zeigen, dazu
    die drei Kernpunkte in Alltagssprache (ihr betreibt selbst, niemand von
    den Herausgebern hat Zugang, was die KI baut, müsst ihr prüfen).

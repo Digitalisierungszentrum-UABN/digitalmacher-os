@@ -41,10 +41,7 @@ if ($gh) {
   else { Fehlt "GitHub CLI ist nicht angemeldet. Gib 'gh auth login' ein." }
 } else { Fehlt "GitHub CLI fehlt. Installiere sie von cli.github.com." }
 
-# Claude Code
-$claude = (claude --version) 2>$null
-if ($claude) { Gut "Claude Code ist installiert ($claude)." }
-else { Fehlt "Claude Code fehlt. Installiere es nach der Anleitung auf docs.claude.com." }
+# Claude: Die Desktop-App bringt Claude Code mit. Ein Befehl "claude" ist nicht nötig.
 
 # SSH (für den Zugang zum Server)
 $ssh = Get-Command ssh
@@ -67,7 +64,7 @@ if (Test-Path ".git") {
 
 Write-Host ""
 if ($fehlt -eq 0) {
-  Write-Host "Alles da. Starte jetzt 'claude' und gib '/plattform-einrichten' ein." -ForegroundColor Green
+  Write-Host "Alles da. Öffne den Ordner jetzt in der Claude-App (Code, Local, Open folder) und gib '/plattform-einrichten' ein." -ForegroundColor Green
   exit 0
 } else {
   Write-Host "Es fehlen noch $fehlt Dinge. Erledige die roten Punkte und starte die Prüfung erneut." -ForegroundColor Red

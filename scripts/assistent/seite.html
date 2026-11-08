@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Einrichtung</title>
+<style>
+  :root { --primaer:#2f5d8a; --seite:#f5f6f8; --flaeche:#fff; --text:#1c2230; --leise:#5a6373; --linie:#dde1e7; --gut:#1e7a48; --warn:#8f5d00; --fehler:#b42318; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --primaer:#6c9ccc; --seite:#12151b; --flaeche:#1b1f27; --text:#e7e9ee; --leise:#a3abb9; --linie:#323947; --gut:#4cc38a; --warn:#e0a63a; --fehler:#f07167; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size:15px; line-height:1.5; background:var(--seite); color:var(--text); }
+  header { padding:12px 16px; background:var(--primaer); color:#fff; font-weight:600; display:flex; justify-content:space-between; align-items:center; }
+  header small { font-weight:400; opacity:.85; }
+  main { padding:14px; max-width:820px; margin:0 auto; display:flex; flex-direction:column; gap:12px; }
+  .karte { background:var(--flaeche); border:1px solid var(--linie); border-radius:10px; padding:14px 16px; }
+  .karte h2 { margin:0 0 6px; font-size:17px; }
+  .leise { color:var(--leise); font-size:13px; }
+  .etappen { display:flex; flex-wrap:wrap; gap:6px; }
+  .etappe { font-size:12.5px; padding:3px 9px; border-radius:999px; border:1px solid var(--linie); color:var(--leise); white-space:nowrap; }
+  .etappe.erledigt { color:var(--gut); border-color:color-mix(in srgb, var(--gut) 40%, transparent); }
+  .etappe.teilweise { color:var(--warn); border-color:color-mix(in srgb, var(--warn) 40%, transparent); }
+  .etappe.jetzt { background:var(--primaer); color:#fff; border-color:var(--primaer); }
+  .warnung { border-left:4px solid var(--fehler); }
+  .hinweis { border-left:4px solid var(--primaer); }
+  .anleitung h2, .anleitung h3, .anleitung h4 { margin:14px 0 6px; font-size:16px; }
+  .anleitung h2:first-child { margin-top:0; font-size:18px; }
+  .anleitung p { margin:6px 0; }
+  .anleitung img, .anleitung video { max-width:100%; border-radius:8px; border:1px solid var(--linie); margin:6px 0; }
+  .anleitung code { background:color-mix(in srgb, var(--leise) 15%, transparent); padding:1px 5px; border-radius:4px; font-size:13px; }
+  .anleitung pre { background:color-mix(in srgb, var(--leise) 12%, transparent); padding:10px; border-radius:8px; overflow-x:auto; }
+  .anleitung pre code { background:none; padding:0; }
+  .anleitung blockquote { margin:8px 0; padding:4px 12px; border-left:3px solid var(--linie); color:var(--leise); }
+  .anleitung table { border-collapse:collapse; width:100%; font-size:13.5px; margin:6px 0; }
+  .anleitung th, .anleitung td { border:1px solid var(--linie); padding:5px 7px; text-align:left; vertical-align:top; }
+  .anleitung a { color:var(--primaer); }
+  .feld { margin:10px 0; }
+  .feld label { display:block; font-weight:600; font-size:14px; }
+  .feld .erkl { font-size:12.5px; color:var(--leise); margin-bottom:4px; }
+  .zeile { display:flex; gap:8px; }
+  input[type=password] { flex:1; min-width:0; padding:8px 10px; border:1px solid var(--linie); border-radius:6px; background:var(--flaeche); color:var(--text); font:inherit; }
+  button { background:var(--primaer); color:#fff; border:0; border-radius:6px; padding:8px 14px; font:inherit; font-weight:600; cursor:pointer; }
+  button.leise { background:none; color:var(--primaer); padding:4px 0; font-weight:500; }
+  .ok { color:var(--gut); font-weight:600; }
+  .meldung { font-size:13px; margin-top:4px; }
+  .meldung.fehler { color:var(--fehler); }
+  details summary { cursor:pointer; color:var(--leise); font-size:13.5px; }
+  ul.liste { margin:6px 0; padding-left:18px; }
+</style>
+</head>
+<body>
+<header>Digitalmacher-OS · Einrichtung <small id="verbindung"></small></header>
+<main>
+  <div id="sicherheit"></div>
+  <section class="karte"><div class="etappen" id="etappen"></div></section>
+  <div id="schritt"></div>
+  <div id="zugaenge"></div>
+  <section class="karte">
+    <details>
+      <summary>Alle Zugänge und Anleitungen</summary>
+      <div id="alle"></div>
+    </details>
+  </section>
+  <p class="leise">Claude im Chat führt dich. Diese Seite zeigt, was gerade zu tun ist. Werte, die du hier eingibst, bleiben auf deinem Rechner. Claude sieht sie nicht.</p>
+</main>
+<script>
+  const ANLEITUNGEN = [
+    ['zugaenge-eingeben', 'Zugänge sicher eingeben'],
+    ['hetzner-token', 'Token bei Hetzner erzeugen'],
+    ['coolify-api-token', 'Coolify: Domain, API und Token'],
+    ['dns-von-hand', 'DNS-Einträge von Hand anlegen'],
+    ['github-app', 'GitHub-App in Coolify (Rückfallebene)'],
+  ];
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (z) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[z]);
+  let letzterSchritt = '';
+  let zusatzAnleitung = null;
+
+  function tipptGerade() {
+    const a = document.activeElement;
+    return a && a.tagName === 'INPUT' && a.value;
+  }
+
+  function etappen(stand) {
+    const aktuell = stand.status?.etappe;
+    const liste = stand.plattform?.etappen ?? [];
+    $('etappen').innerHTML = liste.length
+      ? liste.map((e) => `<span class="etappe ${e.id === aktuell ? 'jetzt' : e.ampel}" title="${esc(e.offen.join(', '))}">${e.ampel === 'erledigt' ? '✓' : e.id} ${esc(e.titel)}</span>`).join('')
+      : '<span class="leise">Noch nicht begonnen. In Claude mit /plattform-einrichten starten.</span>';
+    const hinweise = stand.plattform?.sicherheitshinweise ?? [];
+    $('sicherheit').innerHTML = hinweise.length
+      ? `<section class="karte warnung"><h2>${hinweise.length === 1 ? '1 Sicherheitshinweis offen' : hinweise.length + ' Sicherheitshinweise offen'}</h2><ul class="liste">${hinweise.map((h) => `<li>${esc(h)}</li>`).join('')}</ul></section>`
+      : '';
+  }
+
+  function schritt(stand) {
+    const s = stand.status;
+    const schluessel = JSON.stringify([s, stand.anleitung, zusatzAnleitung]);
+    if (schluessel === letzterSchritt) return;
+    letzterSchritt = schluessel;
+    let html = '';
+    if (zusatzAnleitung) {
+      html = `<section class="karte anleitung"><button class="leise" id="zurueck">← zurück zum aktuellen Schritt</button>${zusatzAnleitung}</section>`;
+    } else if (s) {
+      html = `<section class="karte hinweis"><div class="leise">${s.etappe ? 'Etappe ' + esc(s.etappe) : 'Jetzt'}</div><h2>${esc(s.titel ?? 'Aktueller Schritt')}</h2>${s.hinweis ? `<p>${esc(s.hinweis)}</p>` : ''}</section>`;
+      if (stand.anleitung) html += `<section class="karte anleitung">${stand.anleitung}</section>`;
+    } else {
+      html = `<section class="karte hinweis"><h2>Willkommen</h2><p>Hier erscheint während der Einrichtung jeweils, was gerade zu tun ist: Anleitung, Bilder und Felder für deine Zugänge.</p><p>Starte im Chat mit <code>/plattform-einrichten</code>.</p></section>`;
+    }
+    $('schritt').innerHTML = html;
+    $('zurueck')?.addEventListener('click', () => { zusatzAnleitung = null; laden(); });
+    document.querySelectorAll('[data-anleitung]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); anleitungZeigen(a.dataset.anleitung); }));
+  }
+
+  let letzteZugaenge = '';
+  function zugaenge(stand) {
+    if (tipptGerade()) return;
+    const gefragt = stand.status?.zugaenge ?? [];
+    const alle = stand.zugaenge;
+    const schluessel = JSON.stringify([gefragt, alle]);
+    if (schluessel === letzteZugaenge) return;
+    letzteZugaenge = schluessel;
+    const feld = (z) => `
+      <div class="feld" data-name="${esc(z.name)}">
+        <label for="f-${esc(z.name)}">${esc(z.name)}</label>
+        ${z.erklaerung ? `<div class="erkl">${esc(z.erklaerung)}</div>` : ''}
+        ${z.eingetragen
+          ? `<div><span class="ok">✓ eingetragen</span> <button class="leise" data-aendern="${esc(z.name)}">ändern</button></div>`
+          : `<div class="zeile"><input type="password" id="f-${esc(z.name)}" autocomplete="off" spellcheck="false" placeholder="hier einfügen"><button data-speichern="${esc(z.name)}">Speichern</button></div>`}
+        <div class="meldung" id="m-${esc(z.name)}"></div>
+      </div>`;
+    const gefragteFelder = alle.filter((z) => gefragt.includes(z.name));
+    $('zugaenge').innerHTML = gefragteFelder.length
+      ? `<section class="karte"><h2>Jetzt eintragen</h2><p class="leise">Einfügen und speichern. Der Wert wird verdeckt angezeigt und nur auf deinem Rechner gespeichert. Sag Claude danach im Chat: „Ist eingetragen.“</p>${gefragteFelder.map(feld).join('')}</section>`
+      : '';
+    $('alle').innerHTML = `<p class="leise">Zugänge:</p><ul class="liste">${alle.map((z) => `<li>${z.eingetragen ? '✓' : '○'} ${esc(z.name)}</li>`).join('')}</ul>
+      <p class="leise">Anleitungen:</p><ul class="liste">${ANLEITUNGEN.map(([n, t]) => `<li><a href="#" data-anleitung="${n}">${esc(t)}</a></li>`).join('')}</ul>`;
+    document.querySelectorAll('#alle [data-anleitung]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); anleitungZeigen(a.dataset.anleitung); }));
+    document.querySelectorAll('[data-speichern]').forEach((b) => b.addEventListener('click', () => speichern(b.dataset.speichern)));
+    document.querySelectorAll('[data-aendern]').forEach((b) => b.addEventListener('click', () => {
+      letzteZugaenge = ''; // nach dem Ändern wieder neu zeichnen
+      const ort = b.parentElement;
+      ort.outerHTML = `<div class="zeile"><input type="password" id="f-${b.dataset.aendern}" autocomplete="off" spellcheck="false" placeholder="neuen Wert einfügen"><button data-speichern="${b.dataset.aendern}">Speichern</button></div>`;
+      document.querySelector(`[data-speichern="${b.dataset.aendern}"]`).addEventListener('click', () => speichern(b.dataset.aendern));
+      $('f-' + b.dataset.aendern).focus();
+    }));
+    document.querySelectorAll('input[type=password]').forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') speichern(i.id.slice(2)); }));
+  }
+
+  async function speichern(name) {
+    const eingabe = $('f-' + name);
+    const meldung = $('m-' + name);
+    const wert = eingabe.value;
+    eingabe.value = ''; // sofort leeren, der Wert soll nicht auf der Seite stehen bleiben
+    if (!wert.trim()) { meldung.className = 'meldung fehler'; meldung.textContent = 'Bitte einen Wert einfügen.'; return; }
+    try {
+      const r = await fetch('/api/zugang', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Assistent': '1' }, body: JSON.stringify({ name, wert }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.fehler || 'Speichern hat nicht geklappt');
+      meldung.className = 'meldung';
+      meldung.textContent = `Gespeichert (${d.zeichen} Zeichen).`;
+      laden();
+    } catch (e) {
+      meldung.className = 'meldung fehler';
+      meldung.textContent = e.message;
+    }
+  }
+
+  async function anleitungZeigen(name) {
+    try {
+      const r = await fetch('/api/anleitung/' + encodeURIComponent(name));
+      zusatzAnleitung = (await r.json()).html;
+      laden();
+      window.scrollTo(0, 0);
+    } catch { /* bleibt beim aktuellen Schritt */ }
+  }
+
+  async function laden() {
+    try {
+      const stand = await (await fetch('/api/stand', { cache: 'no-store' })).json();
+      $('verbindung').textContent = '';
+      etappen(stand);
+      schritt(stand);
+      zugaenge(stand);
+    } catch {
+      $('verbindung').textContent = 'keine Verbindung';
+    }
+  }
+
+  laden();
+  setInterval(laden, 2000);
+</script>
+</body>
+</html>

@@ -11,6 +11,16 @@ einer Datei **außerhalb** deines Repos:
 So kann die Datei nie versehentlich ins Git geraten. Claude darf sie nicht
 lesen. Skripte holen sich die Werte selbst und zeigen sie nie an.
 
+## Der einfache Weg: im Einrichtungs-Assistenten
+
+Während der Einrichtung zeigt der Assistent rechts neben dem Chat ein Feld
+für jeden Zugang, den Claude gerade braucht. Wert einfügen, **Speichern**
+klicken, fertig. Die Eingabe erscheint nur als Punkte und wird nur auf
+deinem Rechner gespeichert. Claude sieht sie nicht. Sag Claude danach im
+Chat: „Ist eingetragen.“
+
+Läuft der Assistent nicht, geht es auch über das Terminal:
+
 ## 1. Terminal öffnen
 
 Nicht im Chat mit Claude, sondern im Terminal. In der **Claude-Desktop-App**:

@@ -4,7 +4,7 @@ Diesen Schritt erledigst du vorab und allein. Er dauert je nach Rechner
 30–60 Minuten. Danach ist dein Arbeitsrechner startklar und du hast dein
 eigenes Repo.
 
-> **Arbeitsrechner** ist der Rechner, auf dem du mit Claude Code baust. Die
+> **Arbeitsrechner** ist der Rechner, auf dem du mit der Claude-App baust. Die
 > Plattform selbst läuft später auf einem Server, nie auf diesem Rechner.
 
 > **Bilder und kurze Videos** zu jedem Schritt folgen nach der Erprobung.
@@ -18,7 +18,7 @@ eigenes Repo.
 | Node.js (aktuelle LTS-Version) | baut und prüft die Plattform | kostenlos |
 | GitHub-Konto auf das Unternehmen | dein Repo liegt dort, von dort rollt dein Server aus | kostenlos |
 | GitHub CLI (`gh`) | Claude kann damit dein Repo prüfen | kostenlos |
-| Claude Code mit einem Claude-Abo oder API-Zugang | führt dich durch alles | kostenpflichtig |
+| Claude-Desktop-App mit einem Claude-Abo (Pro oder höher) | führt dich durch alles, Bereich „Code“ | kostenpflichtig |
 | Passwort-Manager des Unternehmens | Zugänge sicher ablegen | je nach Produkt |
 
 Für die nächsten Schritte kommen ein Server, eine Domain und ein
@@ -35,7 +35,8 @@ Installiere die Werkzeuge jeweils von der offiziellen Seite des Projekts.
 2. **Node.js:** von nodejs.org die LTS-Version herunterladen und
    installieren.
 3. **GitHub CLI:** von cli.github.com herunterladen und installieren.
-4. **Claude Code:** nach der Anleitung auf docs.claude.com installieren.
+4. **Claude-App:** von claude.com/download die Desktop-App für Windows
+   herunterladen, installieren und mit deinem Claude-Konto anmelden.
 
 ### Mac
 
@@ -44,7 +45,11 @@ Installiere die Werkzeuge jeweils von der offiziellen Seite des Projekts.
 2. **Node.js:** von nodejs.org die LTS-Version herunterladen und
    installieren.
 3. **GitHub CLI:** von cli.github.com herunterladen und installieren.
-4. **Claude Code:** nach der Anleitung auf docs.claude.com installieren.
+4. **Claude-App:** von claude.com/download die Desktop-App für macOS
+   herunterladen, installieren und mit deinem Claude-Konto anmelden.
+
+> Nach der Installation von Node.js die Claude-App einmal ganz beenden und
+> neu starten, damit sie Node.js findet.
 
 ## 2. GitHub-Konto anlegen
 
@@ -92,16 +97,23 @@ powershell -ExecutionPolicy Bypass -File scripts/pruefe-rechner.ps1
 sh scripts/pruefe-rechner.sh
 ```
 
-Das Skript meldet in einfachen Worten, was fehlt. Wenn alles grün ist:
+Das Skript meldet in einfachen Worten, was fehlt.
 
-```
-claude
-```
+## 5. In der Claude-App öffnen
 
-und in Claude Code `/plattform-einrichten` eingeben.
+1. Claude-App öffnen, oben den Bereich **Code** wählen.
+2. Unter dem Eingabefeld **Local** wählen, dann über das Ordner-Symbol
+   **Open folder…** den Ordner deines Repos auswählen.
+3. Fragt die App, ob du dem Ordner vertraust: bestätigen. Es ist dein
+   eigenes Repo.
+4. Im Chat eingeben: `/plattform-einrichten`
+
+Rechts öffnet sich der Einrichtungs-Assistent. Er zeigt dir bei jedem
+Schritt, was zu tun ist.
 
 ## Wenn du nicht weiterkommst
 
 Notiere, bei welchem Schritt es hakt und was auf dem Bildschirm steht. Mit
 dieser Beschreibung kann dir auch Claude Code oder ein Dienstleister aus der
-Region weiterhelfen.
+Region weiterhelfen. Fehlermeldungen im Terminal der App kannst du auch
+einfach Claude im Chat zeigen.

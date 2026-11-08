@@ -191,6 +191,12 @@ Die Plattform läuft nie auf dem Arbeitsrechner. Keinen Server zum
 Ausprobieren starten. Geprüft wird mit `npm run pruefen`, ausprobiert nach
 dem Ausrollen auf der Plattform.
 
+**Einzige Ausnahme: der Einrichtungs-Assistent** (`npm run assistent`,
+Vorschau „assistent“ in der Desktop-App). Er ist nicht die Plattform,
+sondern zeigt während der Einrichtung Anleitung, Stand und Felder für
+Zugänge, erreichbar nur vom eigenen Rechner. Gesteuert wird er mit
+`npm run assistent:zeige -- …` (siehe `/plattform-einrichten`).
+
 ## Text
 
 - Doku, Oberflächen und Kommentare auf Deutsch mit echten Umlauten.

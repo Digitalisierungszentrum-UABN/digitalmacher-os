@@ -27,3 +27,6 @@ kern/api/dist/
 # Von Claude Code beim Laden des Fortschritts-Panels erzeugt
 .claude/skills/*/.claude-plugin/types/
 .claude/skills/*/tsconfig.json
+
+# Status des Einrichtungs-Assistenten (lokal, wechselt ständig)
+.claude/assistent-status.json

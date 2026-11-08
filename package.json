@@ -28,6 +28,8 @@
     "einrichten:coolify-installieren": "node scripts/einrichten/coolify-installieren.mjs",
     "einrichten:coolify": "node scripts/einrichten/coolify.mjs",
     "einrichten:smtp": "node scripts/einrichten/smtp-test.mjs",
-    "einrichten:server-absichern": "node scripts/einrichten/server-absichern.mjs"
+    "einrichten:server-absichern": "node scripts/einrichten/server-absichern.mjs",
+    "assistent": "node scripts/assistent/assistent.mjs start",
+    "assistent:zeige": "node scripts/assistent/assistent.mjs zeige"
   }
 }

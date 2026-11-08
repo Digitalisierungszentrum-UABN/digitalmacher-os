@@ -50,12 +50,7 @@ else
   fehlt "GitHub CLI fehlt. Installiere sie von cli.github.com."
 fi
 
-# Claude Code
-if command -v claude >/dev/null 2>&1; then
-  gut "Claude Code ist installiert."
-else
-  fehlt "Claude Code fehlt. Installiere es nach der Anleitung auf docs.claude.com."
-fi
+# Claude: Die Desktop-App bringt Claude Code mit. Ein Befehl „claude“ ist nicht nötig.
 
 # SSH
 if command -v ssh >/dev/null 2>&1; then
@@ -88,7 +83,7 @@ fi
 
 printf '\n'
 if [ "$fehlt" -eq 0 ]; then
-  printf '\033[32mAlles da. Starte jetzt „claude“ und gib „/plattform-einrichten“ ein.\033[0m\n'
+  printf '\033[32mAlles da. Öffne den Ordner jetzt in der Claude-App (Code → Local → Open folder) und gib „/plattform-einrichten“ ein.\033[0m\n'
   exit 0
 else
   printf '\033[31mEs fehlen noch %s Dinge. Erledige die roten Punkte und starte die Prüfung erneut.\033[0m\n' "$fehlt"

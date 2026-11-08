@@ -10,6 +10,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync, copyFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { abschnitt, tabelle } from './lib/markdown.mjs';
 
 const wurzel = join(dirname(fileURLToPath(import.meta.url)), '..');
 const modulOrdner = join(wurzel, 'module');
@@ -36,26 +37,6 @@ function backendKlasse(id) {
 }
 
 // --- Stand aus docs/plattform.md (für den Bereich Sicherheit im Admin) ---
-
-function abschnitt(text, ueberschrift) {
-  const zeilen = text.split(/\r?\n/);
-  const start = zeilen.findIndex((z) => /^#{2,3}\s/.test(z) && z.replace(/^#+\s*/, '').trim() === ueberschrift);
-  if (start < 0) return [];
-  const ende = zeilen.findIndex((z, i) => i > start && /^#{2,3}\s/.test(z));
-  return zeilen.slice(start + 1, ende < 0 ? undefined : ende);
-}
-
-function tabelle(zeilen) {
-  const tz = zeilen.filter((z) => z.trim().startsWith('|'));
-  if (tz.length < 2) return [];
-  const zellen = (z) => z.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim().replace(/`/g, ''));
-  const kopf = zellen(tz[0]);
-  return tz
-    .slice(2)
-    .map(zellen)
-    .filter((r) => r.some((c) => c !== ''))
-    .map((r) => Object.fromEntries(kopf.map((k, i) => [k, r[i] ?? ''])));
-}
 
 function plattformStand() {
   const datei = join(wurzel, 'docs/plattform.md');

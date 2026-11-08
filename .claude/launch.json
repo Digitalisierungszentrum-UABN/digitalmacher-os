@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "assistent",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["scripts/assistent/assistent.mjs", "start"],
+      "port": 4321
+    }
+  ]
+}

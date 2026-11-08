@@ -1,0 +1,205 @@
+// Einrichtungs-Assistent: zeigt während der Einrichtung neben dem Chat, was gerade zu tun ist,
+// mit Anleitung, Bildern und Videos, dem Stand der Etappen und Feldern für Zugänge.
+//
+//   npm run assistent                    startet die Seite auf http://localhost:4321
+//                                        (in der Claude-Desktop-App: Vorschau „assistent“ aus .claude/launch.json)
+//   npm run assistent:zeige -- --etappe D --titel "Coolify vorbereiten" --anleitung coolify-api-token
+//                              [--zugang COOLIFY_URL --zugang COOLIFY_TOKEN] [--hinweis "…"]
+//   npm run assistent:zeige -- --leeren  zurück zur Übersicht
+//
+// Ausnahme von der Regel „auf dem Arbeitsrechner läuft kein Server“: Das hier ist nicht die
+// Plattform, sondern ein Hilfsmittel nur für die Einrichtung, erreichbar nur vom eigenen Rechner.
+//
+// Sicherheit:
+// - lauscht nur auf 127.0.0.1
+// - nimmt nur Anfragen an, deren Host localhost bzw. 127.0.0.1 mit diesem Port ist (gegen DNS-Rebinding)
+// - schreibende Anfragen nur mit eigenem Kopf X-Assistent und passendem Origin; fremde Webseiten
+//   können das ohne Freigabe (CORS) nicht senden
+// - Zugänge werden nur geschrieben, nie ausgelesen; die Seite erfährt nur „eingetragen“ oder „fehlt“
+// - nichts wird protokolliert, was einen Wert enthält
+
+import { existsSync, readFileSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { argumente } from '../einrichten/lib/werkzeug.mjs';
+import { zuHtml } from '../lib/markdown.mjs';
+import { standLesen } from '../lib/plattform-stand.mjs';
+import { BEKANNT, lesen, setzen } from '../lib/zugaenge.mjs';
+
+const wurzel = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const anleitungen = join(wurzel, 'docs', 'anleitungen');
+const statusDatei = join(wurzel, '.claude', 'assistent-status.json');
+const PORT = Number(process.env.ASSISTENT_PORT || 4321);
+const befehl = process.argv[2] ?? 'start';
+
+function statusLesen() {
+  try {
+    return JSON.parse(readFileSync(statusDatei, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------- Steuerung durch Claude
+
+if (befehl === 'zeige') {
+  const a = argumente(process.argv.slice(3));
+  mkdirSync(dirname(statusDatei), { recursive: true });
+  if (a.leeren) {
+    writeFileSync(statusDatei, 'null\n');
+    console.log('Assistent zeigt wieder die Übersicht.');
+    process.exit(0);
+  }
+  // mehrere --zugang erlauben
+  const zugaenge = [];
+  const liste = process.argv.slice(3);
+  liste.forEach((w, i) => w === '--zugang' && liste[i + 1] && zugaenge.push(liste[i + 1]));
+  for (const z of zugaenge) if (!/^[A-Z][A-Z0-9_]*$/.test(z)) { console.error(`Ungültiger Name: ${z}`); process.exit(1); }
+  if (a.anleitung && !existsSync(join(anleitungen, `${a.anleitung}.md`))) {
+    console.error(`Anleitung docs/anleitungen/${a.anleitung}.md gibt es nicht.`);
+    process.exit(1);
+  }
+  const status = {
+    etappe: typeof a.etappe === 'string' ? a.etappe : null,
+    titel: typeof a.titel === 'string' ? a.titel : null,
+    anleitung: typeof a.anleitung === 'string' ? a.anleitung : null,
+    hinweis: typeof a.hinweis === 'string' ? a.hinweis : null,
+    zugaenge,
+    seit: new Date().toISOString(),
+  };
+  writeFileSync(statusDatei, `${JSON.stringify(status, null, 2)}\n`);
+  console.log(`Assistent zeigt: ${status.titel ?? status.anleitung ?? 'Übersicht'}${zugaenge.length ? `, Felder für ${zugaenge.join(', ')}` : ''}.`);
+  process.exit(0);
+}
+
+if (befehl !== 'start') {
+  console.log('Aufruf: npm run assistent | npm run assistent:zeige -- --etappe … --titel … --anleitung … [--zugang NAME] [--hinweis …] | --leeren');
+  process.exit(0);
+}
+
+// ---------------------------------------------------------------- Server
+
+const ERLAUBTE_HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
+const ERLAUBTE_ORIGINS = new Set([`http://localhost:${PORT}`, `http://127.0.0.1:${PORT}`]);
+const TYPEN = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.webm': 'video/webm' };
+const SICHERHEIT = {
+  'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'",
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+  'Cache-Control': 'no-store',
+};
+
+function json(antwort, status, daten) {
+  antwort.writeHead(status, { ...SICHERHEIT, 'Content-Type': 'application/json; charset=utf-8' });
+  antwort.end(JSON.stringify(daten));
+}
+
+function lesenText(datei) {
+  try {
+    return readFileSync(datei, 'utf8');
+  } catch {
+    return null;
+  }
+}
+
+function stand() {
+  const status = statusLesen();
+  const werte = lesen();
+  const namen = new Set([...Object.keys(BEKANNT), ...(status?.zugaenge ?? [])]);
+  let anleitung = null;
+  if (status?.anleitung) {
+    const text = lesenText(join(anleitungen, `${status.anleitung}.md`));
+    if (text) anleitung = zuHtml(text, '/anleitungen');
+  }
+  return {
+    status,
+    anleitung,
+    plattform: standLesen(lesenText(join(wurzel, 'docs', 'plattform.md'))),
+    zugaenge: [...namen].map((n) => ({ name: n, erklaerung: BEKANNT[n] ?? null, eingetragen: Boolean(werte[n]) })),
+  };
+}
+
+function koerper(anfrage) {
+  return new Promise((fertig, fehler) => {
+    let daten = '';
+    anfrage.on('data', (teil) => {
+      daten += teil;
+      if (daten.length > 20_000) {
+        fehler(new Error('zu groß'));
+        anfrage.destroy();
+      }
+    });
+    anfrage.on('end', () => fertig(daten));
+  });
+}
+
+const server = createServer(async (anfrage, antwort) => {
+  if (!ERLAUBTE_HOSTS.has(anfrage.headers.host ?? '')) {
+    antwort.writeHead(421).end();
+    return;
+  }
+  const url = new URL(anfrage.url ?? '/', `http://${anfrage.headers.host}`);
+
+  if (anfrage.method === 'GET' && url.pathname === '/') {
+    antwort.writeHead(200, { ...SICHERHEIT, 'Content-Type': 'text/html; charset=utf-8' });
+    antwort.end(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'seite.html')));
+    return;
+  }
+
+  if (anfrage.method === 'GET' && url.pathname === '/api/stand') {
+    json(antwort, 200, stand());
+    return;
+  }
+
+  if (anfrage.method === 'GET' && url.pathname.startsWith('/api/anleitung/')) {
+    const name = url.pathname.slice('/api/anleitung/'.length);
+    const text = /^[a-z0-9-]+$/.test(name) ? lesenText(join(anleitungen, `${name}.md`)) : null;
+    if (!text) return json(antwort, 404, { fehler: 'Anleitung nicht gefunden' });
+    json(antwort, 200, { html: zuHtml(text, '/anleitungen') });
+    return;
+  }
+
+  // Bilder und Videos der Anleitungen (nur aus docs/anleitungen)
+  if (anfrage.method === 'GET' && url.pathname.startsWith('/anleitungen/')) {
+    const ziel = resolve(anleitungen, normalize(decodeURIComponent(url.pathname.slice('/anleitungen/'.length))));
+    if (!ziel.startsWith(anleitungen + sep) || !TYPEN[extname(ziel).toLowerCase()] || !existsSync(ziel) || !statSync(ziel).isFile()) {
+      antwort.writeHead(404, SICHERHEIT).end();
+      return;
+    }
+    antwort.writeHead(200, { ...SICHERHEIT, 'Content-Type': TYPEN[extname(ziel).toLowerCase()] });
+    antwort.end(readFileSync(ziel));
+    return;
+  }
+
+  if (anfrage.method === 'POST' && url.pathname === '/api/zugang') {
+    if (anfrage.headers['x-assistent'] !== '1' || !ERLAUBTE_ORIGINS.has(anfrage.headers.origin ?? '')) {
+      json(antwort, 403, { fehler: 'Nicht erlaubt' });
+      return;
+    }
+    try {
+      const { name, wert } = JSON.parse(await koerper(anfrage));
+      if (typeof name !== 'string' || !/^[A-Z][A-Z0-9_]*$/.test(name)) return json(antwort, 400, { fehler: 'Ungültiger Name' });
+      const erlaubt = name in BEKANNT || (statusLesen()?.zugaenge ?? []).includes(name) || name.startsWith('MODUL_');
+      if (!erlaubt) return json(antwort, 400, { fehler: 'Dieser Zugang wird gerade nicht abgefragt' });
+      if (typeof wert !== 'string' || !wert.trim() || wert.length > 4000) return json(antwort, 400, { fehler: 'Bitte einen Wert eingeben' });
+      setzen(name, wert.trim());
+      // Bewusst kein Protokoll mit Wert. Nur die Länge geht zurück.
+      json(antwort, 200, { ok: true, name, zeichen: wert.trim().length });
+    } catch {
+      json(antwort, 400, { fehler: 'Ungültige Anfrage' });
+    }
+    return;
+  }
+
+  antwort.writeHead(404, SICHERHEIT).end();
+});
+
+server.on('error', (e) => {
+  console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} ist belegt. Läuft der Assistent schon? Sonst mit ASSISTENT_PORT einen anderen Port wählen.` : `Fehler: ${e.message}`);
+  process.exit(1);
+});
+
+server.listen(PORT, '127.0.0.1', () => {
+  console.log(`Einrichtungs-Assistent läuft auf http://localhost:${PORT} (nur auf diesem Rechner erreichbar).`);
+});
