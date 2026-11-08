@@ -57,6 +57,8 @@ Claude liest das Ergebnis und trägt es ein.
 | L7 | Meldung bei fehlgeschlagenem Backup kommt an | rot | Testmeldung ist angekommen |
 | L8 | Zweiter Admin als Vertretung | gelb | Liste der Nutzenden im Admin |
 | L9 | Zugang geregelt (Firmen-Domain oder Einladung), offene Registrierung aus | rot | Einstellung im Admin, Anmeldeversuch mit fremder Adresse scheitert |
+| L10 | API ohne öffentliche Domain, nur der Web-Dienst spricht mit ihr | rot | Coolify: bei der API keine Domain eingetragen |
+| L11 | GitHub meldet Sicherheitslücken in Paketen (Dependabot alerts an) | gelb | `gh api repos/<repo>/vulnerability-alerts` antwortet ohne Fehler |
 
 ## Nach Schritt 4: Profil
 

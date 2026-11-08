@@ -1,0 +1,11 @@
+/// Tabellen des Moduls: Name beginnt mit Vorlage, Tabelle in der Datenbank mit modul_vorlage_.
+/// Ohne eigene Daten: Datei löschen.
+model VorlageEintrag {
+  id          String   @id @default(cuid())
+  name        String
+  erstelltVon String
+  erstelltAm  DateTime @default(now())
+  geaendertAm DateTime @updatedAt
+
+  @@map("modul_vorlage_eintrag")
+}

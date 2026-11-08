@@ -1,0 +1,268 @@
+// npm run pruefen: alle Prüfungen der Plattform. Läuft auf dem Arbeitsrechner und in GitHub Actions.
+// Eine Regel, die niemand prüft, wird beim dritten Modul gebrochen.
+//
+//  1. Module einsammeln
+//  2. Manifeste, Modulvertrag, Tabellen der Module
+//  3. UI-Regeln in den Modulen (docs/ui-regeln.md)
+//  4. Gesperrte Module unverändert
+//  5. Datenmodell: jede Änderung hat eine Migration
+//  6. API: Typen und Build
+//  7. Oberfläche: Typen und Build
+//  8. API startet ohne Datenbank (findet Fehler beim Zusammenstecken, die der Build nicht findet)
+
+import { spawnSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { modulPruefsumme } from './lib/pruefsumme.mjs';
+import { einsammeln } from './module-einsammeln.mjs';
+
+// Echter Pfad (unter Windows mit korrekter Schreibweise), damit Node den Kern nicht doppelt lädt.
+const wurzel = realpathSync.native(join(dirname(fileURLToPath(import.meta.url)), '..'));
+const modulOrdner = join(wurzel, 'module');
+const fehler = [];
+const warnungen = [];
+const rel = (p) => relative(wurzel, p).split(sep).join('/');
+
+const ROLLEN = ['team', 'leitung', 'admin'];
+const NACHVOLLZIEHBARKEIT = ['alle', 'einstellungen', 'keine'];
+
+function schritt(text) {
+  console.log(`\n▸ ${text}`);
+}
+
+function ausfuehren(beschreibung, befehl, argumente, optionen = {}) {
+  const ergebnis = spawnSync(process.execPath, [befehl, ...argumente], {
+    cwd: optionen.cwd ?? wurzel,
+    env: { ...process.env, ...optionen.env },
+    encoding: 'utf8',
+  });
+  const ausgabe = `${ergebnis.stdout ?? ''}${ergebnis.stderr ?? ''}`.trim();
+  if (ergebnis.status !== 0) {
+    fehler.push(`${beschreibung} ist fehlgeschlagen:\n${ausgabe.split('\n').slice(-40).map((z) => `      ${z}`).join('\n')}`);
+    return false;
+  }
+  return true;
+}
+
+function dateien(ordner, filter = () => true) {
+  if (!existsSync(ordner)) return [];
+  return readdirSync(ordner).flatMap((name) => {
+    const pfad = join(ordner, name);
+    return statSync(pfad).isDirectory() ? dateien(pfad, filter) : filter(pfad) ? [pfad] : [];
+  });
+}
+
+/** Kommentare entfernen, damit Beispiele in Kommentaren keine Treffer erzeugen. */
+function ohneKommentare(text) {
+  return text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
+}
+
+function zeileVon(text, index) {
+  return text.slice(0, index).split('\n').length;
+}
+
+function pascal(id) {
+  return id
+    .split('-')
+    .map((t) => t[0].toUpperCase() + t.slice(1))
+    .join('');
+}
+
+const iconNamen = [...readFileSync(join(wurzel, 'kern/web/src/ui/icons.tsx'), 'utf8').matchAll(/^ {2}(\w+): '/gm)].map((t) => t[1]);
+const alleModule = existsSync(modulOrdner)
+  ? readdirSync(modulOrdner, { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith('.')).map((e) => e.name)
+  : [];
+
+console.log('Prüfung von Digitalmacher-OS');
+
+// ---------------------------------------------------------------- 1
+schritt('Module einsammeln');
+let ids = [];
+try {
+  ids = einsammeln({ leise: true });
+  console.log(ids.length ? `  ${ids.length} Module: ${ids.join(', ')}` : '  Noch keine Module.');
+} catch (e) {
+  fehler.push(e.message);
+}
+
+// ---------------------------------------------------------------- 6 (früh, weil die Manifeste aus dem Build gelesen werden)
+schritt('API: Datenmodell, Typen und Build');
+const api = join(wurzel, 'kern/api');
+const apiGebaut =
+  ausfuehren('prisma generate', join(wurzel, 'node_modules/prisma/build/index.js'), ['generate'], { cwd: api }) &&
+  ausfuehren('Typprüfung und Build der API', join(wurzel, 'node_modules/typescript/bin/tsc'), ['-p', 'tsconfig.build.json'], { cwd: api }) &&
+  ausfuehren('Verweise auf den Kern', join(wurzel, 'scripts/api-verweise.mjs'), []);
+
+// ---------------------------------------------------------------- 2
+schritt('Manifeste und Modulvertrag');
+const require = createRequire(import.meta.url);
+for (const id of alleModule) {
+  const ordner = join(modulOrdner, id);
+  const vorlage = id.startsWith('_');
+  const ort = `module/${id}`;
+
+  if (!vorlage && !/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(id)) {
+    fehler.push(`${ort}: Die id muss klein geschrieben sein, ohne Umlaute, Wörter mit Bindestrich (z. B. fahrzeug-vermietung).`);
+  }
+  for (const pflicht of ['modul.ts', 'HISTORIE.md', 'web/index.tsx']) {
+    if (!existsSync(join(ordner, pflicht))) fehler.push(`${ort}/${pflicht} fehlt (docs/modulvertrag.md).`);
+  }
+  const historie = existsSync(join(ordner, 'HISTORIE.md')) ? readFileSync(join(ordner, 'HISTORIE.md'), 'utf8') : '';
+  if (historie && !/^- /m.test(historie)) fehler.push(`${ort}/HISTORIE.md hat noch keinen Eintrag („- <Datum>: …“).`);
+
+  // Manifest aus dem Build lesen (nur echte Module; die Vorlage wird nicht gebaut)
+  if (!vorlage && apiGebaut) {
+    const gebaut = join(wurzel, 'kern/api/dist/module', id, 'modul.js');
+    let m;
+    try {
+      m = require(gebaut).default;
+    } catch (e) {
+      fehler.push(`${ort}/modul.ts lässt sich nicht laden: ${e.message}`);
+    }
+    if (m) {
+      const fehlt = (feld) => fehler.push(`${ort}/modul.ts: ${feld}`);
+      if (m.id !== id) fehlt(`id ist „${m.id}“, muss gleich dem Ordnernamen „${id}“ sein.`);
+      if (typeof m.name !== 'string' || !m.name.trim()) fehlt('name fehlt.');
+      if (typeof m.beschreibung !== 'string' || m.beschreibung.trim().length < 10) fehlt('beschreibung fehlt oder ist zu kurz (ein ganzer Satz).');
+      if (!iconNamen.includes(m.icon)) fehlt(`icon „${m.icon}“ gibt es nicht. Erlaubt: ${iconNamen.join(', ')}.`);
+      if (!Array.isArray(m.standardRollen) || !m.standardRollen.length || m.standardRollen.some((r) => !ROLLEN.includes(r))) {
+        fehlt(`standardRollen muss eine Liste aus ${ROLLEN.join(', ')} sein.`);
+      }
+      if (!Array.isArray(m.liest)) fehlt('liest fehlt (leere Liste, wenn nichts).');
+      if (!Array.isArray(m.stelltBereit)) fehlt('stelltBereit fehlt (leere Liste, wenn nichts).');
+      if (!NACHVOLLZIEHBARKEIT.includes(m.nachvollziehbarkeit)) fehlt(`nachvollziehbarkeit muss ${NACHVOLLZIEHBARKEIT.join(', ')} sein.`);
+      const einstellungen = existsSync(join(ordner, 'web/Einstellungen.tsx'));
+      if (m.adminReiter && !einstellungen) fehlt('adminReiter ist gesetzt, aber web/Einstellungen.tsx fehlt.');
+      if (!m.adminReiter && einstellungen) fehlt('web/Einstellungen.tsx gibt es, aber adminReiter ist nicht gesetzt.');
+      if (m.stelltBereit?.length && !existsSync(join(ordner, `api/${id}.oeffentlich.ts`))) {
+        warnungen.push(`${ort}: stelltBereit ist gesetzt, aber api/${id}.oeffentlich.ts fehlt. Andere Module lesen die Objekte nur über diesen Service.`);
+      }
+    }
+  }
+
+  // Backend: jeder Controller geschützt, nur eigene Geheimnisse, kein Griff in den Kern
+  const modulId = vorlage ? 'vorlage' : id;
+  for (const datei of dateien(join(ordner, 'api'), (p) => p.endsWith('.ts'))) {
+    const text = ohneKommentare(readFileSync(datei, 'utf8'));
+    if (/@Controller\s*\(/.test(text)) {
+      if (!new RegExp(`@Modul\\(\\s*['"]${modulId}['"]`).test(text)) fehler.push(`${rel(datei)}: Controller ohne @Modul('${modulId}'). Jeder Endpunkt eines Moduls braucht die Modul-Prüfung.`);
+      if (!/ModulGuard/.test(text) || !/AnmeldungGuard/.test(text)) fehler.push(`${rel(datei)}: Controller ohne @UseGuards(AnmeldungGuard, ModulGuard).`);
+      const pfad = text.match(/@Controller\s*\(\s*['"]([^'"]*)['"]/);
+      if (pfad && !pfad[1].startsWith(`module/${modulId}`)) warnungen.push(`${rel(datei)}: Endpunkte sollten unter 'module/${modulId}' liegen, nicht unter '${pfad[1]}'.`);
+    }
+    for (const t of text.matchAll(/process\.env\.(\w+)|process\.env\[['"](\w+)['"]\]/g)) {
+      const name = t[1] ?? t[2];
+      const praefix = `MODUL_${modulId.toUpperCase().replace(/-/g, '_')}_`;
+      if (!name.startsWith(praefix)) fehler.push(`${rel(datei)}:${zeileVon(text, t.index)}: Umgebungsvariable ${name}. Module nutzen nur eigene Variablen mit ${praefix}…`);
+    }
+    if (/from\s+['"](\.\.\/)+kern\//.test(text)) fehler.push(`${rel(datei)}: Import aus dem Inneren des Kerns. Nur über '@kern/api'.`);
+  }
+
+  // Tabellen
+  const schema = join(ordner, 'api/daten.prisma');
+  if (existsSync(schema)) {
+    const text = readFileSync(schema, 'utf8');
+    const praefix = pascal(modulId);
+    const tabelle = `modul_${modulId.replace(/-/g, '_')}_`;
+    for (const t of text.matchAll(/^model\s+(\w+)\s*\{([\s\S]*?)^\}/gm)) {
+      if (!t[1].startsWith(praefix)) fehler.push(`${rel(schema)}: Tabelle ${t[1]} muss mit ${praefix} beginnen (z. B. ${praefix}Eintrag).`);
+      const map = t[2].match(/@@map\(\s*"([^"]+)"\s*\)/);
+      if (!map || !map[1].startsWith(tabelle)) fehler.push(`${rel(schema)}: Tabelle ${t[1]} braucht @@map("${tabelle}<name>").`);
+    }
+    if (/^\s*(generator|datasource)\s/m.test(text)) fehler.push(`${rel(schema)}: generator und datasource gehören nur in den Kern.`);
+  }
+}
+
+// ---------------------------------------------------------------- 3
+schritt('UI-Regeln in den Modulen');
+const UI_REGELN = [
+  [/<(button|input|select|textarea|table|form)\b/g, (t) => `rohes <${t[1]}>. Bausteine aus @kern/ui verwenden (Knopf, Textfeld, Tabelle, Formular …).`],
+  [/#[0-9a-fA-F]{3,8}\b(?![\w-])/g, (t) => `eigener Farbwert ${t[0]}. Farben kommen aus dem Profil.`],
+  [/\b(rgba?|hsla?)\s*\(/g, (t) => `eigener Farbwert ${t[1]}(…). Farben kommen aus dem Profil.`],
+  [/\bstyle\s*=\s*[{"']/g, () => 'eigenes Layout per style=. Stapel, Reihe, Raster und Karte verwenden.'],
+  [/import\s+['"][^'"]+\.css['"]/g, () => 'eigene CSS-Datei. Module bringen keine eigenen Stile mit.'],
+  [/process\.env/g, () => 'process.env im Frontend. Geheimnisse gehören ins Backend.'],
+  [/fetch\s*\(\s*[`'"]https?:/g, () => 'Aufruf fremder Adressen aus dem Browser. Daten nur über die API des Moduls.'],
+  [/from\s+['"](@prisma\/|node:|@kern\/api)/g, (t) => `Import von ${t[1]} im Frontend. Das gehört ins Backend.`],
+  [/from\s+['"](\.\.\/)+kern\//g, () => 'Import aus dem Inneren des Kerns. Nur über @kern/ui.'],
+];
+for (const id of alleModule) {
+  const web = join(modulOrdner, id, 'web');
+  for (const css of dateien(join(modulOrdner, id), (p) => p.endsWith('.css'))) fehler.push(`${rel(css)}: Module bringen keine eigenen CSS-Dateien mit.`);
+  for (const datei of dateien(web, (p) => /\.(tsx?|jsx?)$/.test(p))) {
+    const text = ohneKommentare(readFileSync(datei, 'utf8'));
+    for (const [muster, meldung] of UI_REGELN) {
+      for (const t of text.matchAll(muster)) fehler.push(`${rel(datei)}:${zeileVon(text, t.index)}: ${meldung(t)}`);
+    }
+    for (const t of text.matchAll(/<Tabelle\b[\s\S]*?\/>/g)) {
+      if (!/\bleer\s*=/.test(t[0])) fehler.push(`${rel(datei)}:${zeileVon(text, t.index)}: Tabelle ohne leer=… (Leerzustand mit Erklärung ist Pflicht).`);
+    }
+    if (/art\s*=\s*\{?\s*['"]gefahr['"]/.test(text) && !/useBestaetigung/.test(text)) {
+      fehler.push(`${rel(datei)}: Knopf mit art="gefahr" ohne useBestaetigung(). Löschen immer mit Bestätigung.`);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- 4
+schritt('Gesperrte Module');
+for (const id of alleModule) {
+  const sperre = join(modulOrdner, id, 'sperre.json');
+  if (!existsSync(sperre)) continue;
+  try {
+    const { pruefsumme, gesperrtAm } = JSON.parse(readFileSync(sperre, 'utf8'));
+    if (pruefsumme !== modulPruefsumme(join(modulOrdner, id))) {
+      fehler.push(
+        `module/${id} ist seit ${gesperrtAm} gesperrt, aber Dateien darin haben sich geändert. War das gewollt: /modul-entsperren. Wenn nicht: git checkout -- module/${id}`,
+      );
+    } else {
+      console.log(`  ${id}: gesperrt seit ${gesperrtAm}, unverändert`);
+    }
+  } catch {
+    fehler.push(`module/${id}/sperre.json ist beschädigt. Neu sperren mit npm run modul:sperren -- ${id}`);
+  }
+}
+
+// ---------------------------------------------------------------- 5
+schritt('Datenmodell und Migrationen');
+const stand = join(api, 'prisma/stand.prisma');
+if (!existsSync(stand)) {
+  fehler.push('kern/api/prisma/stand.prisma fehlt. Ohne ihn lassen sich keine Migrationen anlegen.');
+} else {
+  const diff = spawnSync(
+    process.execPath,
+    [join(wurzel, 'node_modules/prisma/build/index.js'), 'migrate', 'diff', '--from-schema', stand, '--to-schema', join(api, 'prisma/schema'), '--exit-code'],
+    { cwd: api, encoding: 'utf8' },
+  );
+  if (diff.status === 2) fehler.push('Das Datenmodell hat sich geändert, aber es gibt keine Migration dafür. Anlegen mit: npm run db:migration -- <kurzname>');
+  else if (diff.status !== 0) fehler.push(`Der Vergleich des Datenmodells ist fehlgeschlagen:\n${diff.stderr}`);
+  else console.log('  Jede Änderung hat eine Migration.');
+}
+
+// ---------------------------------------------------------------- 7
+schritt('Oberfläche: Typen und Build');
+const web = join(wurzel, 'kern/web');
+ausfuehren('Typprüfung der Oberfläche', join(wurzel, 'node_modules/typescript/bin/tsc'), ['-p', 'tsconfig.json', '--noEmit'], { cwd: web }) &&
+  ausfuehren('Build der Oberfläche', join(wurzel, 'node_modules/vite/bin/vite.js'), ['build', '--logLevel', 'error'], { cwd: web });
+
+// ---------------------------------------------------------------- 8
+schritt('API startet ohne Datenbank');
+if (apiGebaut) {
+  if (ausfuehren('Prüfstart der API', join(api, 'dist/kern/api/src/main.js'), [], { cwd: api, env: { PRUEFSTART: '1' } })) {
+    console.log('  Alle Bausteine lassen sich zusammenstecken.');
+  }
+} else {
+  console.log('  übersprungen, weil der Build der API fehlgeschlagen ist');
+}
+
+// ---------------------------------------------------------------- Ergebnis
+console.log('');
+for (const w of warnungen) console.log(`  [Hinweis] ${w}`);
+if (fehler.length) {
+  console.log(`\n${fehler.length} Fehler:\n`);
+  for (const f of fehler) console.log(`  [Fehler] ${f}\n`);
+  console.log('Die Prüfung ist nicht bestanden. Erst beheben, dann ausrollen.');
+  process.exit(1);
+}
+console.log(`Prüfung bestanden${warnungen.length ? ` (${warnungen.length} Hinweise)` : ''}.`);

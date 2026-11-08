@@ -1,0 +1,24 @@
+# Bei jedem Push und Pull Request: alle Prüfungen der Plattform.
+# Ein kaputter Stand fällt hier auf. Wer will, lässt Coolify erst nach grüner Prüfung ausrollen
+# (docs/professionalisieren.md).
+
+name: Prüfen
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run pruefen

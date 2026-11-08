@@ -101,3 +101,21 @@ model AdminProtokoll {
   @@index([zeitpunkt])
   @@map("admin_protokoll")
 }
+
+// --- module/aufgaben.prisma
+/// Eine Aufgabe im Team.
+model AufgabenAufgabe {
+  id           String    @id @default(cuid())
+  titel        String
+  beschreibung String?
+  /// id der zuständigen Person (Nutzer des Kerns)
+  zustaendigId String?
+  faelligAm    DateTime? @db.Date
+  erledigtAm   DateTime?
+  erstelltVon  String
+  erstelltAm   DateTime  @default(now())
+  geaendertAm  DateTime  @updatedAt
+
+  @@index([erledigtAm])
+  @@map("modul_aufgaben_aufgabe")
+}

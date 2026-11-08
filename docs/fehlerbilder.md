@@ -15,10 +15,16 @@ beim Start der API, den der Build nicht findet. `npm run pruefen` startet
 die API deshalb einmal ohne Datenbank.
 
 **Deploy hängt bei „waiting for healthy“ und bricht ab.**
-Der Healthcheck erreicht den Dienst nicht. → Port im Healthcheck von Coolify
-muss zum Dienst passen (der Standard 80 passt nicht immer), Pfad
-`/api/health`. Der Dienst muss auf `0.0.0.0` und dem Port aus der Variable
-`PORT` lauschen.
+Der Healthcheck erreicht den Dienst nicht. → Pfad und Port im Healthcheck
+von Coolify müssen zum Dienst passen (der Standard 80 passt nicht): API
+`/api/health` auf Port `3001`, Web `/gesund` auf Port `3000`. Bei der API
+zusätzlich prüfen, ob die Datenbank läuft; ohne sie meldet `/api/health`
+einen Fehler.
+
+**Plattform zeigt „Die Plattform ist gerade nicht erreichbar“.**
+Der Web-Dienst erreicht die API nicht. → `API_INTERN_ADRESSE` beim Web
+prüfen (interner Name der API in Coolify, Port 3001). Läuft die API? Log
+der API lesen.
 
 **„Deployment failed“ nach sauberem Build.**
 Meist ist die Platte voll beim Export des Images. → In Coolify unter

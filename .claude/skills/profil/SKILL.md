@@ -54,14 +54,30 @@ Module aus den Manifesten. Beides gehört nicht in den Vorschlag.
 6. Farben auf Lesbarkeit prüfen (Kontrast zu Weiß und zu dunklem Hintergrund
    mindestens 4,5 : 1 für Text). Reicht es nicht, eine angepasste Variante
    vorschlagen und erklären.
-7. Bestätigten Vorschlag als `docs/profil-vorschlag.json` schreiben (Aufbau
-   wie `docs/profil.json`, mit `quelle` je Feld), Logo-Dateien unter
-   `docs/profil-dateien/` ablegen.
+7. Bestätigten Vorschlag als `docs/profil-vorschlag.json` schreiben. Ein
+   Eintrag je Feld; `feld` ist `<bereich>.<name>` wie in der Tabelle oben
+   (Namen wie im Typ `Profil` in `kern/vertrag/index.d.ts`), Listen als
+   Arrays:
+
+   ```json
+   {
+     "erstelltAm": "2026-11-08",
+     "felder": [
+       { "feld": "identitaet.name", "wert": "Muster GmbH", "quelle": "https://muster.de/impressum", "sicherheit": "sicher" },
+       { "feld": "erscheinungsbild.primaerfarbe", "wert": "#1d4e89", "quelle": "https://muster.de (Stylesheet)", "sicherheit": "vermutet" },
+       { "feld": "angebot.leistungen", "wert": ["Beratung", "Montage"], "quelle": "https://muster.de/leistungen", "sicherheit": "sicher" }
+     ]
+   }
+   ```
+
+   Logo-Dateien unter `docs/profil-dateien/` ablegen.
 8. Die Person übernimmt ihn im Admin: „Allgemein → Profil → Vorschlag
-   einlesen“, Datei auswählen, Felder einzeln bestätigen, Logo hochladen.
-9. Danach `docs/profil.json` auf den übernommenen Stand bringen (mit Datum
-   im Feld `stand`), `docs/profil-vorschlag.json` löschen, Pflichtpunkte U1
-   bis U3 in `docs/plattform.md` eintragen, Commit vorschlagen.
+   einlesen“, Datei auswählen, Felder einzeln bestätigen. Vermutete Felder
+   sind dort nicht vorausgewählt. Logos lädt sie im selben Reiter hoch.
+9. Danach im Admin „Für Claude exportieren“ klicken und die Datei als
+   `docs/profil.json` ablegen lassen. `docs/profil-vorschlag.json` löschen,
+   Pflichtpunkte U1 bis U3 in `docs/plattform.md` eintragen, Commit
+   vorschlagen.
 
 ## Ablauf: Abgleich mit der Website
 

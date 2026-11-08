@@ -13,7 +13,7 @@
   ],
   "scripts": {
     "module": "node scripts/module-einsammeln.mjs",
-    "module:sperren": "node scripts/modul-sperren.mjs",
+    "modul:sperren": "node scripts/modul-sperren.mjs",
     "build": "npm run build:api && npm run build:web",
     "build:api": "npm run module && npm run build -w kern/api",
     "start:api": "npm run start -w kern/api",
@@ -21,6 +21,7 @@
     "start:web": "npm run start -w kern/web",
     "db:migration": "npm run module && node scripts/db-migration.mjs",
     "geheimnisse": "node scripts/geheimnisse.mjs",
-    "pruefen": "node scripts/pruefen.mjs"
+    "pruefen": "node scripts/pruefen.mjs",
+    "modul:anlegen": "node scripts/modul-anlegen.mjs"
   }
 }

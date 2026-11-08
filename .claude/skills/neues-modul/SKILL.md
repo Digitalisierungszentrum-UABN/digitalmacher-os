@@ -72,14 +72,17 @@ Erst nach Bestätigung bauen. Lieber klein anfangen und erweitern.
 
 ## 4. Gerüst
 
-1. `module/_vorlage/` nach `module/<id>/` kopieren.
-2. Platzhalter ersetzen: `modul.ts` (Manifest vollständig), Namen in
-   `web/` und `api/`. Nicht benötigte Teile entfernen (z. B. `api/`,
-   wenn das Modul keine eigenen Daten hat; `web/Einstellungen.tsx` ohne
-   Admin-Reiter).
-3. `HISTORIE.md`: „<Datum>: Modul angelegt“.
-4. `npm run module` ausführen und `npm run pruefen`. Erst wenn das Gerüst
-   grün ist, Inhalte bauen.
+1. `npm run modul:anlegen -- <id> "<Name>"`. Das Skript kopiert
+   `module/_vorlage/` und ersetzt alle Platzhalter in der richtigen
+   Schreibweise (id, Klassen, Prisma-Zugriff, Tabellennamen, Datum in
+   `HISTORIE.md`). Nicht von Hand kopieren.
+2. Manifest `modul.ts` vollständig ausfüllen (Beschreibung, Icon, Rollen,
+   `liest`, `stelltBereit`, Nachvollziehbarkeit).
+3. Nicht benötigte Teile entfernen: `api/` ganz, wenn das Modul keine
+   eigenen Daten hat; `api/daten.prisma` ohne Tabellen;
+   `web/Einstellungen.tsx` und `adminReiter` ohne Einstellungen.
+4. Mit Tabellen: `npm run db:migration -- <id>-anlegen`.
+5. `npm run pruefen`. Erst wenn das Gerüst grün ist, Inhalte bauen.
 
 ## 5. Bauen
 
@@ -112,6 +115,7 @@ Erst nach Bestätigung bauen. Lieber klein anfangen und erweitern.
   eintragen.
 - Fragen, ob das Modul fürs Team freigegeben werden soll (Freigaben im
   Admin).
-- Ist das Modul fertig, Sperre anbieten: `npm run module:sperren -- <id>`.
+- Ist das Modul fertig, Sperre anbieten: erst `HISTORIE.md` ergänzen
+  („<Datum>: fertig, gesperrt“), dann `npm run modul:sperren -- <id>`.
   Erklären: Danach ändert Claude es nur noch nach `/modul-entsperren`.
 - Commit: „Modul <Name>: <was>“.

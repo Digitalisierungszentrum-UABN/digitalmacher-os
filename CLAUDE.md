@@ -156,9 +156,17 @@ Befehle:
 
 | Befehl | Was er tut |
 |---|---|
-| `npm run pruefen` | alle Prüfungen: Manifeste, UI-Regeln, Sperren, Typen, Start ohne Datenbank |
+| `npm run pruefen` | alle Prüfungen: Manifeste, Modulvertrag, UI-Regeln, Sperren, Migrationen, Typen, Build, Start ohne Datenbank |
+| `npm run modul:anlegen -- <id> "<Name>"` | neues Modul aus `module/_vorlage/` |
+| `npm run db:migration -- <kurzname>` | Migration nach einer Änderung am Datenmodell, ohne Datenbank auf dem Arbeitsrechner |
+| `npm run modul:sperren -- <id>` | Modul sperren (vorher `HISTORIE.md` ergänzen) |
+| `npm run geheimnisse` | Geheimnisse erzeugen. Führt die Person selbst aus (`!` davor), damit sie nicht im Chat landen |
+| `npm run module` | sammelt die Module ein (Registry und Datenmodell), läuft in Build und Prüfung automatisch |
 | `npm run build` | baut API und Web |
-| `npm run module` | sammelt die Module ein (Registry und Datenmodell), läuft im Build automatisch |
+
+Die Plattform läuft nie auf dem Arbeitsrechner. Keinen Server zum
+Ausprobieren starten. Geprüft wird mit `npm run pruefen`, ausprobiert nach
+dem Ausrollen auf der Plattform.
 
 ## Text
 

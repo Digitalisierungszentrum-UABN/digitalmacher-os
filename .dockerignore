@@ -1,0 +1,12 @@
+.git
+.github
+.claude
+**/node_modules
+**/dist
+kern/api/src/generiert
+kern/api/prisma/schema/module
+.env
+.env.*
+!.env.example
+*.log
+CLAUDE.local.md

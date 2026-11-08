@@ -21,8 +21,10 @@ nebenbei weiterentwickelt. Dieser Skill ist der bewusste Weg, es doch zu
 4. **Ändern** nach Modulvertrag und UI-Regeln, wie in `/neues-modul`
    Abschnitt 5 beschrieben. Nach jedem Schritt `npm run pruefen`.
 5. **Prüfen:** `npm run pruefen`, die Person probiert die Änderung aus.
-6. **Wieder sperren:** `npm run module:sperren -- <id>`. In `HISTORIE.md`:
-   „<Datum>: <was geändert wurde>, wieder gesperrt“.
+6. **Wieder sperren:** zuerst in `HISTORIE.md` eintragen: „<Datum>: <was
+   geändert wurde>, wieder gesperrt“. Erst danach
+   `npm run modul:sperren -- <id>`. Die Prüfsumme umfasst auch
+   `HISTORIE.md`. Jede Änderung nach dem Sperren bricht die Sperre.
 7. `docs/plattform.md` (Spalte „Gesperrt seit“) nachziehen, Commit
    vorschlagen: „Modul <Name>: <was>“.
 
@@ -32,6 +34,7 @@ Einzige Ausnahme von der Sperre: eine bekannte Sicherheitslücke. Dann darf
 Claude auch ohne diesen Skill ändern, muss aber:
 
 - die Person vorher informieren, was die Lücke ist und was sich ändert,
-- den Grund in `HISTORIE.md` eintragen („Sicherheitslücke behoben: …“),
-- danach wieder sperren und den Hinweis in `docs/plattform.md` als erledigt
-  markieren.
+- `sperre.json` löschen, beheben, den Grund in `HISTORIE.md` eintragen
+  („Sicherheitslücke behoben: …“),
+- danach wieder sperren (`npm run modul:sperren -- <id>`) und den Hinweis
+  in `docs/plattform.md` als erledigt markieren.

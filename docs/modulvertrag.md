@@ -185,11 +185,11 @@ weiterentwickelt wird.
 ```json
 {
   "gesperrtAm": "2026-11-08",
-  "pruefsumme": "<wird von npm run module:sperren berechnet>"
+  "pruefsumme": "<wird von npm run modul:sperren berechnet>"
 }
 ```
 
-- `npm run module:sperren -- <id>` legt die Datei an.
+- `npm run modul:sperren -- <id>` legt die Datei an.
 - `npm run pruefen` schlägt fehl, wenn sich eine Datei eines gesperrten
   Moduls geändert hat.
 - Entsperren nur bewusst über `/modul-entsperren` mit Grund.
