@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "allowImportingTsExtensions": true,
+    "forceConsistentCasingInFileNames": true,
+    "types": ["vite/client"],
+    "paths": {
+      "@kern/ui": ["./src/ui/index.ts"],
+      "@kern/vertrag": ["../vertrag/index.d.ts"]
+    }
+  },
+  "include": ["src", "../../module/*/web/**/*.tsx", "../../module/*/web/**/*.ts", "../../module/*/modul.ts"]
+}

@@ -3,5 +3,12 @@
   "private": true,
   "description": "Modulvertrag und gemeinsame Typen für Frontend und Backend",
   "main": "index.js",
-  "types": "index.d.ts"
+  "types": "index.d.ts",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  }
 }

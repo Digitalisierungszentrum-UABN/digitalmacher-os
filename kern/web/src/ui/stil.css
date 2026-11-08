@@ -1,0 +1,218 @@
+/*
+  Gestaltung der Plattform. Farben kommen aus dem Unternehmensprofil (--primaer, --akzent)
+  und werden beim Laden gesetzt (src/kontext.tsx). Module setzen keine eigenen Farben,
+  Schriften oder Abstände; sie nutzen die Bausteine aus @kern/ui.
+*/
+
+:root {
+  --primaer: #2f5d8a;
+  --primaer-text: #ffffff;
+  --akzent: #2f5d8a;
+  --primaer-hell: color-mix(in srgb, var(--primaer) 12%, var(--flaeche));
+
+  --seite: #f5f6f8;
+  --flaeche: #ffffff;
+  --flaeche-2: #f0f2f5;
+  --text: #1c2230;
+  --text-leise: #5a6373;
+  --linie: #dde1e7;
+
+  --gut: #1e7a48;
+  --warnung: #8f5d00;
+  --fehler: #b42318;
+  --neutral: #5a6373;
+
+  --schrift: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --radius: 10px;
+  --radius-klein: 6px;
+  --schatten: 0 1px 2px rgb(16 24 40 / 6%), 0 1px 3px rgb(16 24 40 / 10%);
+  --a1: 4px;
+  --a2: 8px;
+  --a3: 12px;
+  --a4: 16px;
+  --a5: 24px;
+  --a6: 32px;
+
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --seite: #12151b;
+    --flaeche: #1b1f27;
+    --flaeche-2: #232833;
+    --text: #e7e9ee;
+    --text-leise: #a3abb9;
+    --linie: #323947;
+    --gut: #4cc38a;
+    --warnung: #e0a63a;
+    --fehler: #f07167;
+    --neutral: #a3abb9;
+    --schatten: 0 1px 2px rgb(0 0 0 / 40%);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  font-family: var(--schrift);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--seite);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--primaer); }
+a:hover { text-decoration: underline; }
+
+:focus-visible { outline: 2px solid var(--primaer); outline-offset: 2px; }
+
+/* ---------- Shell ---------- */
+
+.k-shell { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+.k-nav { background: var(--flaeche); border-right: 1px solid var(--linie); padding: var(--a4); display: flex; flex-direction: column; gap: var(--a1); position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.k-nav-kopf { display: flex; align-items: center; gap: var(--a2); padding: var(--a2) var(--a2) var(--a4); font-weight: 600; }
+.k-nav-kopf img { max-height: 36px; max-width: 160px; object-fit: contain; }
+.k-nav-link { display: flex; align-items: center; gap: var(--a3); padding: var(--a2) var(--a3); border-radius: var(--radius-klein); color: var(--text); text-decoration: none; }
+.k-nav-link:hover { background: var(--flaeche-2); text-decoration: none; }
+.k-nav-link.active { background: var(--primaer-hell); color: var(--primaer); font-weight: 600; }
+.k-nav-trenner { height: 1px; background: var(--linie); margin: var(--a3) 0; }
+.k-nav-fuss { margin-top: auto; padding-top: var(--a4); font-size: 13px; color: var(--text-leise); }
+.k-haupt { display: flex; flex-direction: column; min-width: 0; }
+.k-inhalt { flex: 1; padding: var(--a6); max-width: 1200px; width: 100%; }
+.k-fuss { padding: var(--a4) var(--a6); font-size: 12px; color: var(--text-leise); border-top: 1px solid var(--linie); display: flex; gap: var(--a4); flex-wrap: wrap; }
+.k-fuss a { color: var(--text-leise); }
+.k-menue-knopf { display: none; }
+
+@media (max-width: 800px) {
+  .k-shell { grid-template-columns: 1fr; }
+  .k-nav { position: fixed; inset: 0 auto 0 0; width: 260px; z-index: 20; transform: translateX(-100%); transition: transform 0.2s; }
+  .k-nav.offen { transform: none; box-shadow: var(--schatten); }
+  .k-menue-knopf { display: inline-flex; margin: var(--a3) var(--a4) 0; }
+  .k-inhalt { padding: var(--a4); }
+}
+
+/* ---------- Seite ---------- */
+
+.k-seite-kopf { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--a4); margin-bottom: var(--a5); flex-wrap: wrap; }
+.k-seite-titel { margin: 0; font-size: 24px; line-height: 1.25; font-weight: 650; }
+.k-seite-beschreibung { margin: var(--a1) 0 0; color: var(--text-leise); max-width: 70ch; }
+.k-zurueck { display: inline-flex; align-items: center; gap: var(--a1); font-size: 13px; color: var(--text-leise); text-decoration: none; margin-bottom: var(--a2); }
+
+.k-reiter-leiste { display: flex; gap: var(--a1); border-bottom: 1px solid var(--linie); margin-bottom: var(--a5); overflow-x: auto; }
+.k-reiter { appearance: none; background: none; border: none; border-bottom: 2px solid transparent; padding: var(--a2) var(--a3); font: inherit; color: var(--text-leise); cursor: pointer; white-space: nowrap; text-decoration: none; }
+.k-reiter:hover { color: var(--text); text-decoration: none; }
+.k-reiter.aktiv { color: var(--primaer); border-bottom-color: var(--primaer); font-weight: 600; }
+
+.k-werkzeugleiste { display: flex; gap: var(--a3); align-items: center; flex-wrap: wrap; margin-bottom: var(--a4); }
+.k-werkzeugleiste .k-platz { flex: 1; }
+
+/* ---------- Anordnung ---------- */
+
+.k-stapel { display: flex; flex-direction: column; }
+.k-reihe { display: flex; flex-wrap: wrap; align-items: center; }
+.k-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--spalte, 260px), 1fr)); }
+.k-abstand-klein { gap: var(--a2); }
+.k-abstand-mittel { gap: var(--a4); }
+.k-abstand-gross { gap: var(--a6); }
+
+.k-karte { background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--radius); padding: var(--a5); box-shadow: var(--schatten); }
+.k-karte-link { display: block; color: inherit; text-decoration: none; transition: border-color 0.15s; }
+.k-karte-link:hover { border-color: var(--primaer); text-decoration: none; }
+.k-karte-titel { margin: 0 0 var(--a2); font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: var(--a2); }
+
+.k-ueberschrift-1 { font-size: 24px; font-weight: 650; margin: 0; }
+.k-ueberschrift-2 { font-size: 18px; font-weight: 600; margin: 0; }
+.k-ueberschrift-3 { font-size: 15px; font-weight: 600; margin: 0; }
+.k-text { margin: 0; }
+.k-text-leise { color: var(--text-leise); }
+.k-text-klein { font-size: 13px; }
+
+/* ---------- Knopf ---------- */
+
+.k-knopf { display: inline-flex; align-items: center; justify-content: center; gap: var(--a2); min-height: 38px; padding: 0 var(--a4); border-radius: var(--radius-klein); border: 1px solid transparent; font: inherit; font-weight: 550; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.k-knopf:hover { text-decoration: none; filter: brightness(0.96); }
+.k-knopf:disabled { opacity: 0.55; cursor: not-allowed; filter: none; }
+.k-knopf-primaer { background: var(--primaer); color: var(--primaer-text); }
+.k-knopf-sekundaer { background: var(--flaeche); color: var(--text); border-color: var(--linie); }
+.k-knopf-gefahr { background: var(--fehler); color: #fff; }
+.k-knopf-leise { background: transparent; color: var(--text-leise); padding: 0 var(--a2); }
+.k-knopf-leise:hover { color: var(--text); background: var(--flaeche-2); }
+.k-knopf-klein { min-height: 30px; padding: 0 var(--a3); font-size: 13px; }
+
+/* ---------- Formular ---------- */
+
+.k-formular { display: flex; flex-direction: column; gap: var(--a4); max-width: 720px; }
+.k-formular-aktionen { display: flex; justify-content: flex-end; gap: var(--a3); padding-top: var(--a3); border-top: 1px solid var(--linie); }
+.k-feld { display: flex; flex-direction: column; gap: var(--a1); }
+.k-feld-label { font-weight: 550; font-size: 14px; }
+.k-feld-pflicht { color: var(--fehler); margin-left: 2px; }
+.k-feld-hilfe { font-size: 13px; color: var(--text-leise); }
+.k-feld-fehler { font-size: 13px; color: var(--fehler); }
+.k-eingabe { width: 100%; min-height: 38px; padding: var(--a2) var(--a3); border: 1px solid var(--linie); border-radius: var(--radius-klein); background: var(--flaeche); color: var(--text); font: inherit; }
+.k-eingabe:focus { outline: 2px solid var(--primaer-hell); border-color: var(--primaer); }
+.k-eingabe[aria-invalid='true'] { border-color: var(--fehler); }
+textarea.k-eingabe { min-height: 96px; resize: vertical; }
+.k-haken { display: flex; align-items: flex-start; gap: var(--a2); cursor: pointer; }
+.k-haken input { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--primaer); }
+.k-suche { position: relative; min-width: 220px; flex: 1; max-width: 360px; }
+.k-suche svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-leise); }
+.k-suche .k-eingabe { padding-left: 34px; }
+
+/* ---------- Tabelle ---------- */
+
+.k-tabelle-rahmen { background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--radius); overflow-x: auto; }
+.k-tabelle { width: 100%; border-collapse: collapse; }
+.k-tabelle th { text-align: left; font-size: 13px; font-weight: 600; color: var(--text-leise); padding: var(--a3) var(--a4); border-bottom: 1px solid var(--linie); white-space: nowrap; background: var(--flaeche-2); }
+.k-tabelle th button { all: unset; cursor: pointer; display: inline-flex; gap: var(--a1); align-items: center; }
+.k-tabelle td { padding: var(--a3) var(--a4); border-bottom: 1px solid var(--linie); vertical-align: middle; }
+.k-tabelle tr:last-child td { border-bottom: none; }
+.k-tabelle tr.klickbar { cursor: pointer; }
+.k-tabelle tr.klickbar:hover td { background: var(--flaeche-2); }
+
+/* ---------- Zustände ---------- */
+
+.k-leer { text-align: center; padding: var(--a6) var(--a5); color: var(--text-leise); display: flex; flex-direction: column; align-items: center; gap: var(--a2); }
+.k-leer-titel { color: var(--text); font-weight: 600; font-size: 16px; margin: 0; }
+.k-leer p { margin: 0; max-width: 50ch; }
+.k-leer-symbol { color: var(--text-leise); opacity: 0.7; }
+
+.k-laden { display: flex; align-items: center; gap: var(--a3); color: var(--text-leise); padding: var(--a5); }
+.k-kreisel { width: 18px; height: 18px; border: 2px solid var(--linie); border-top-color: var(--primaer); border-radius: 50%; animation: k-drehen 0.8s linear infinite; }
+@keyframes k-drehen { to { transform: rotate(360deg); } }
+
+.k-hinweis { display: flex; gap: var(--a3); padding: var(--a3) var(--a4); border-radius: var(--radius-klein); border: 1px solid; border-left-width: 4px; background: var(--flaeche); }
+.k-hinweis-titel { font-weight: 600; margin: 0; }
+.k-hinweis p { margin: 0; }
+.k-ton-neutral { border-color: var(--linie); border-left-color: var(--neutral); }
+.k-ton-gut { border-color: color-mix(in srgb, var(--gut) 35%, transparent); border-left-color: var(--gut); }
+.k-ton-warnung { border-color: color-mix(in srgb, var(--warnung) 35%, transparent); border-left-color: var(--warnung); }
+.k-ton-fehler { border-color: color-mix(in srgb, var(--fehler) 35%, transparent); border-left-color: var(--fehler); }
+
+.k-marke { display: inline-flex; align-items: center; gap: var(--a1); padding: 1px var(--a2); border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.k-marke-neutral { background: var(--flaeche-2); color: var(--neutral); }
+.k-marke-gut { background: color-mix(in srgb, var(--gut) 14%, transparent); color: var(--gut); }
+.k-marke-warnung { background: color-mix(in srgb, var(--warnung) 16%, transparent); color: var(--warnung); }
+.k-marke-fehler { background: color-mix(in srgb, var(--fehler) 14%, transparent); color: var(--fehler); }
+
+/* ---------- Dialog und Meldung ---------- */
+
+.k-dialog { border: none; border-radius: var(--radius); padding: 0; max-width: min(480px, calc(100vw - 32px)); width: 100%; background: var(--flaeche); color: var(--text); box-shadow: 0 20px 50px rgb(0 0 0 / 25%); }
+.k-dialog::backdrop { background: rgb(15 20 30 / 45%); }
+.k-dialog-inhalt { padding: var(--a5); display: flex; flex-direction: column; gap: var(--a3); }
+.k-dialog-titel { margin: 0; font-size: 18px; font-weight: 600; }
+.k-dialog-aktionen { display: flex; justify-content: flex-end; gap: var(--a3); padding: var(--a4) var(--a5); border-top: 1px solid var(--linie); }
+
+.k-meldungen { position: fixed; bottom: var(--a5); right: var(--a5); display: flex; flex-direction: column; gap: var(--a2); z-index: 50; }
+.k-meldung { background: var(--text); color: var(--flaeche); padding: var(--a3) var(--a4); border-radius: var(--radius-klein); box-shadow: var(--schatten); font-weight: 500; }
+.k-meldung-fehler { background: var(--fehler); color: #fff; }
+
+/* ---------- Anmeldung ---------- */
+
+.k-anmelden { min-height: 100vh; display: grid; place-items: center; padding: var(--a4); }
+.k-anmelden-karte { width: 100%; max-width: 400px; }
+.k-anmelden-logo { max-height: 56px; max-width: 220px; object-fit: contain; margin-bottom: var(--a3); }
+.k-code { font-size: 26px; letter-spacing: 8px; text-align: center; font-variant-numeric: tabular-nums; }
