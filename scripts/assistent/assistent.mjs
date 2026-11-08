@@ -18,8 +18,10 @@
 // - Zugänge werden nur geschrieben, nie ausgelesen; die Seite erfährt nur „eingetragen“ oder „fehlt“
 // - nichts wird protokolliert, was einen Wert enthält
 
+import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { homedir, userInfo } from 'node:os';
 import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { argumente } from '../einrichten/lib/werkzeug.mjs';
@@ -61,6 +63,7 @@ if (befehl === 'zeige') {
     process.exit(1);
   }
   const status = {
+    sshSchluessel: Boolean(a['ssh-schluessel']),
     etappe: typeof a.etappe === 'string' ? a.etappe : null,
     titel: typeof a.titel === 'string' ? a.titel : null,
     anleitung: typeof a.anleitung === 'string' ? a.anleitung : null,
@@ -79,6 +82,24 @@ if (befehl !== 'start') {
 }
 
 // ---------------------------------------------------------------- Server
+
+const SSH_DATEI = join(homedir(), '.ssh', 'id_ed25519');
+
+/** Legt einen Wert in die Zwischenablage, ohne ihn irgendwo anzuzeigen. */
+function zwischenablage(wert) {
+  const befehle =
+    process.platform === 'win32'
+      ? [['powershell', ['-NoProfile', '-Command', '$input | Set-Clipboard']]]
+      : process.platform === 'darwin'
+        ? [['pbcopy', []]]
+        : [['wl-copy', []], ['xclip', ['-selection', 'clipboard']]];
+  return befehle.some(([cmd, args]) => spawnSync(cmd, args, { input: wert }).status === 0);
+}
+
+/** Schreibende Anfragen nur von der eigenen Seite. */
+function eigeneSeite(anfrage) {
+  return anfrage.headers['x-assistent'] === '1' && ERLAUBTE_ORIGINS.has(anfrage.headers.origin ?? '');
+}
 
 const ERLAUBTE_HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
 const ERLAUBTE_ORIGINS = new Set([`http://localhost:${PORT}`, `http://127.0.0.1:${PORT}`]);
@@ -115,6 +136,7 @@ function stand() {
   return {
     status,
     anleitung,
+    sshSchluessel: existsSync(SSH_DATEI),
     plattform: standLesen(lesenText(join(wurzel, 'docs', 'plattform.md'))),
     zugaenge: [...namen].map((n) => ({ name: n, erklaerung: BEKANNT[n] ?? null, eingetragen: Boolean(werte[n]) })),
   };
@@ -172,8 +194,40 @@ const server = createServer(async (anfrage, antwort) => {
     return;
   }
 
+  // Wert in die Zwischenablage (für den Passwort-Manager). Der Wert verlässt den Server nie.
+  if (anfrage.method === 'POST' && url.pathname === '/api/kopieren') {
+    if (!eigeneSeite(anfrage)) return json(antwort, 403, { fehler: 'Nicht erlaubt' });
+    try {
+      const { name } = JSON.parse(await koerper(anfrage));
+      const wert = typeof name === 'string' ? lesen()[name] : undefined;
+      if (!wert) return json(antwort, 404, { fehler: 'Nicht eingetragen' });
+      return zwischenablage(wert)
+        ? json(antwort, 200, { ok: true, zeichen: wert.length })
+        : json(antwort, 500, { fehler: 'Zwischenablage nicht erreichbar' });
+    } catch {
+      return json(antwort, 400, { fehler: 'Ungültige Anfrage' });
+    }
+  }
+
+  // SSH-Schlüssel des Arbeitsrechners anlegen, mit Passphrase. Legt nie einen vorhandenen Schlüssel neu an.
+  if (anfrage.method === 'POST' && url.pathname === '/api/ssh-schluessel') {
+    if (!eigeneSeite(anfrage)) return json(antwort, 403, { fehler: 'Nicht erlaubt' });
+    try {
+      const { passphrase } = JSON.parse(await koerper(anfrage));
+      if (existsSync(SSH_DATEI)) return json(antwort, 409, { fehler: 'Es gibt schon einen Schlüssel. Er wird nicht überschrieben.' });
+      if (typeof passphrase !== 'string' || passphrase.length < 10) return json(antwort, 400, { fehler: 'Die Passphrase braucht mindestens 10 Zeichen.' });
+      mkdirSync(dirname(SSH_DATEI), { recursive: true });
+      const r = spawnSync('ssh-keygen', ['-t', 'ed25519', '-f', SSH_DATEI, '-N', passphrase, '-C', `${userInfo().username}@arbeitsrechner`, '-q']);
+      if (r.status !== 0) return json(antwort, 500, { fehler: 'ssh-keygen ist fehlgeschlagen. Ist OpenSSH installiert?' });
+      const fingerabdruck = spawnSync('ssh-keygen', ['-lf', `${SSH_DATEI}.pub`], { encoding: 'utf8' }).stdout.trim();
+      return json(antwort, 200, { ok: true, fingerabdruck });
+    } catch {
+      return json(antwort, 400, { fehler: 'Ungültige Anfrage' });
+    }
+  }
+
   if (anfrage.method === 'POST' && url.pathname === '/api/zugang') {
-    if (anfrage.headers['x-assistent'] !== '1' || !ERLAUBTE_ORIGINS.has(anfrage.headers.origin ?? '')) {
+    if (!eigeneSeite(anfrage)) {
       json(antwort, 403, { fehler: 'Nicht erlaubt' });
       return;
     }

@@ -19,6 +19,8 @@ const VERBOTEN = [
   [/(^|[\s/"'=])\.env(?!\.example)(\.[\w-]+)?(?=$|[\s"'])/i, 'eine .env-Datei'],
   [/zugang(\.mjs)?\s+(--\s+)?(zeigen|kopieren)/i, 'das Anzeigen oder Kopieren eines Zugangs'],
   [/Get-Clipboard|pbpaste|xclip\s+(-o|-out)|wl-paste|\bxsel\b/i, 'die Zwischenablage'],
+  // Diese Knöpfe des Assistenten bedient nur die Person, nie Claude.
+  [/\/api\/(kopieren|ssh-schluessel)/i, 'Funktionen des Assistenten, die nur die Person bedient'],
   [/\b(printenv|Get-ChildItem\s+env:|\bset\s*$|\benv\s*$)/i, 'das Auflisten von Umgebungsvariablen'],
   [/\.(pem|key)(\s|$|")|id_(ed25519|rsa|ecdsa)(?!\.pub)\b/i, 'einen privaten Schlüssel'],
 ];

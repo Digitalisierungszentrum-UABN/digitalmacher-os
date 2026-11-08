@@ -116,7 +116,7 @@
     if (tipptGerade()) return;
     const gefragt = stand.status?.zugaenge ?? [];
     const alle = stand.zugaenge;
-    const schluessel = JSON.stringify([gefragt, alle]);
+    const schluessel = JSON.stringify([gefragt, alle, stand.status?.sshSchluessel, stand.sshSchluessel]);
     if (schluessel === letzteZugaenge) return;
     letzteZugaenge = schluessel;
     const feld = (z) => `
@@ -124,18 +124,32 @@
         <label for="f-${esc(z.name)}">${esc(z.name)}</label>
         ${z.erklaerung ? `<div class="erkl">${esc(z.erklaerung)}</div>` : ''}
         ${z.eingetragen
-          ? `<div><span class="ok">✓ eingetragen</span> <button class="leise" data-aendern="${esc(z.name)}">ändern</button></div>`
+          ? `<div><span class="ok">✓ eingetragen</span> <button class="leise" data-kopieren="${esc(z.name)}">in Zwischenablage kopieren</button> · <button class="leise" data-aendern="${esc(z.name)}">ändern</button></div>`
           : `<div class="zeile"><input type="password" id="f-${esc(z.name)}" autocomplete="off" spellcheck="false" placeholder="hier einfügen"><button data-speichern="${esc(z.name)}">Speichern</button></div>`}
         <div class="meldung" id="m-${esc(z.name)}"></div>
       </div>`;
     const gefragteFelder = alle.filter((z) => gefragt.includes(z.name));
-    $('zugaenge').innerHTML = gefragteFelder.length
-      ? `<section class="karte"><h2>Jetzt eintragen</h2><p class="leise">Einfügen und speichern. Der Wert wird verdeckt angezeigt und nur auf deinem Rechner gespeichert. Sag Claude danach im Chat: „Ist eingetragen.“</p>${gefragteFelder.map(feld).join('')}</section>`
-      : '';
+    let ssh = '';
+    if (stand.status?.sshSchluessel) {
+      ssh = stand.sshSchluessel
+        ? `<section class="karte"><h2>SSH-Schlüssel</h2><p><span class="ok">✓ Es gibt schon einen SSH-Schlüssel auf diesem Rechner.</span> Sag Claude im Chat: „Schlüssel ist da.“</p></section>`
+        : `<section class="karte"><h2>SSH-Schlüssel anlegen</h2>
+            <p class="leise">Mit diesem Schlüssel meldest du dich später am Server an. Er wird nur auf diesem Rechner gespeichert und durch eine Passphrase geschützt. Die Passphrase brauchst du später bei der Anmeldung: in den Passwort-Manager damit.</p>
+            <div class="feld"><label for="p1">Passphrase (mindestens 10 Zeichen)</label><input type="password" id="p1" autocomplete="new-password"></div>
+            <div class="feld"><label for="p2">Passphrase wiederholen</label><input type="password" id="p2" autocomplete="new-password"></div>
+            <button id="ssh-anlegen">Schlüssel anlegen</button><div class="meldung" id="m-ssh"></div></section>`;
+    }
+    $('zugaenge').innerHTML =
+      ssh +
+      (gefragteFelder.length
+        ? `<section class="karte"><h2>Jetzt eintragen</h2><p class="leise">Einfügen und speichern. Der Wert wird verdeckt angezeigt und nur auf deinem Rechner gespeichert. Sag Claude danach im Chat: „Ist eingetragen.“</p>${gefragteFelder.map(feld).join('')}</section>`
+        : '');
+    $('ssh-anlegen')?.addEventListener('click', sshAnlegen);
     $('alle').innerHTML = `<p class="leise">Zugänge:</p><ul class="liste">${alle.map((z) => `<li>${z.eingetragen ? '✓' : '○'} ${esc(z.name)}</li>`).join('')}</ul>
       <p class="leise">Anleitungen:</p><ul class="liste">${ANLEITUNGEN.map(([n, t]) => `<li><a href="#" data-anleitung="${n}">${esc(t)}</a></li>`).join('')}</ul>`;
     document.querySelectorAll('#alle [data-anleitung]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); anleitungZeigen(a.dataset.anleitung); }));
     document.querySelectorAll('[data-speichern]').forEach((b) => b.addEventListener('click', () => speichern(b.dataset.speichern)));
+    document.querySelectorAll('[data-kopieren]').forEach((b) => b.addEventListener('click', () => kopieren(b.dataset.kopieren)));
     document.querySelectorAll('[data-aendern]').forEach((b) => b.addEventListener('click', () => {
       letzteZugaenge = ''; // nach dem Ändern wieder neu zeichnen
       const ort = b.parentElement;
@@ -153,11 +167,45 @@
     eingabe.value = ''; // sofort leeren, der Wert soll nicht auf der Seite stehen bleiben
     if (!wert.trim()) { meldung.className = 'meldung fehler'; meldung.textContent = 'Bitte einen Wert einfügen.'; return; }
     try {
-      const r = await fetch('/api/zugang', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Assistent': '1' }, body: JSON.stringify({ name, wert }) });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.fehler || 'Speichern hat nicht geklappt');
+      const d = await post('/api/zugang', { name, wert });
       meldung.className = 'meldung';
       meldung.textContent = `Gespeichert (${d.zeichen} Zeichen).`;
+      laden();
+    } catch (e) {
+      meldung.className = 'meldung fehler';
+      meldung.textContent = e.message;
+    }
+  }
+
+  async function post(pfad, daten) {
+    const r = await fetch(pfad, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Assistent': '1' }, body: JSON.stringify(daten) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.fehler || 'Das hat nicht geklappt');
+    return d;
+  }
+
+  async function kopieren(name) {
+    const meldung = $('m-' + name);
+    try {
+      const d = await post('/api/kopieren', { name });
+      meldung.className = 'meldung';
+      meldung.textContent = `In der Zwischenablage (${d.zeichen} Zeichen). Jetzt im Passwort-Manager einfügen, danach etwas anderes kopieren.`;
+    } catch (e) {
+      meldung.className = 'meldung fehler';
+      meldung.textContent = e.message;
+    }
+  }
+
+  async function sshAnlegen() {
+    const p1 = $('p1'), p2 = $('p2'), meldung = $('m-ssh');
+    const a = p1.value, b = p2.value;
+    p1.value = ''; p2.value = '';
+    if (a !== b) { meldung.className = 'meldung fehler'; meldung.textContent = 'Die beiden Eingaben stimmen nicht überein.'; return; }
+    try {
+      await post('/api/ssh-schluessel', { passphrase: a });
+      meldung.className = 'meldung';
+      meldung.textContent = 'Schlüssel angelegt. Passphrase jetzt im Passwort-Manager ablegen und Claude im Chat Bescheid geben.';
+      letzteZugaenge = '';
       laden();
     } catch (e) {
       meldung.className = 'meldung fehler';

@@ -54,6 +54,15 @@ Grundhaltung (gilt für jeden Abschnitt):
 3. Arbeitsrechner prüfen: unter Windows
    `powershell -ExecutionPolicy Bypass -File scripts/pruefe-rechner.ps1`,
    sonst `sh scripts/pruefe-rechner.sh` (Pflichtpunkt P3).
+   Fehlen Node.js oder die GitHub CLI: selbst installieren, nach
+   Bestätigung. Windows: `winget install --id OpenJS.NodeJS.LTS -e --accept-source-agreements --accept-package-agreements`
+   und `winget install --id GitHub.cli -e --accept-source-agreements --accept-package-agreements`.
+   Mac: Installer von nodejs.org bzw. `brew install node gh`, falls Homebrew
+   da ist. Unter Windows danach die Person bitten, die Claude-App ganz zu
+   beenden und neu zu starten (sie liest den Pfad sonst nicht neu).
+   GitHub-Anmeldung, falls nötig: `gh auth login --hostname github.com --git-protocol https --web --skip-ssh-key`.
+   Klappt das hier nicht, die Person im Terminal der App `gh auth login`
+   eingeben lassen.
 4. `npm install`, falls noch nicht geschehen, und `npm run zugang -- liste`.
 5. **Assistent öffnen:** in der Desktop-App die Vorschau „assistent“
    öffnen, sonst `npm run assistent` im Hintergrund starten und die Person
@@ -122,13 +131,14 @@ Passwort-Manager (Pflichtpunkte K1, K2, K3).
    mit SPF, DKIM und DMARC ansprechen.
 3. **Geheimnisse erzeugen:** `npm run geheimnisse` (darfst du selbst
    ausführen, es zeigt keine Werte). Danach die Person bitten, die
-   erzeugten Passwörter im Terminal mit `kopieren` in die Zwischenablage
-   zu legen und in den Passwort-Manager einzufügen (Anleitung
-   `docs/anleitungen/zugaenge-eingeben.md`). Den Befehl führt nur die
-   Person aus, nie du; die Zwischenablage liest du nie.
-4. **SSH-Schlüssel** des Arbeitsrechners: gibt es keinen, die Person im
-   eigenen Terminal `ssh-keygen -t ed25519` ausführen lassen (mit
-   Passphrase). Der private Schlüssel verlässt den Rechner nie.
+   erzeugten Passwörter im Assistenten mit „in Zwischenablage kopieren“
+   in den Passwort-Manager zu übernehmen (dazu `--zugang COOLIFY_ADMIN_PASSWORT --zugang ADMIN_SUDO_PASSWORT` zeigen). Den Knopf
+   bedient nur die Person; die Zwischenablage liest du nie.
+4. **SSH-Schlüssel** des Arbeitsrechners: gibt es keinen, im Assistenten
+   anlegen lassen: `npm run assistent:zeige -- --etappe B --titel "SSH-Schlüssel anlegen" --ssh-schluessel`.
+   Die Person wählt dort eine Passphrase (mindestens 10 Zeichen) und legt
+   sie im Passwort-Manager ab. Der private Schlüssel verlässt den Rechner
+   nie. Rückfallebene: im Terminal `ssh-keygen -t ed25519`.
 
 Eintragen unter „Konten“ in `docs/plattform.md` (ohne Werte, nur wo sie
 liegen).
