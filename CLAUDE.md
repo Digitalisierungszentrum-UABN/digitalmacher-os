@@ -82,7 +82,9 @@ Runde heraus, wie viel sie weiß, und passe Tiefe und Fachsprache an.
     `npm run zugang -- setzen <NAME>` (`docs/anleitungen/zugaenge-eingeben.md`).
     Nie mit `!` im Chat: Was ein `!`-Befehl ausgibt, landet im Gespräch.
   - Du liest die Datei der Zugänge und `.env`-Dateien nie und führst
-    `npm run zugang -- zeigen` nie aus. Ob etwas fehlt, zeigt
+    `npm run zugang -- kopieren` nie aus und liest die Zwischenablage nie.
+    In der Desktop-App siehst du, was im eingebauten Terminal steht. Deshalb
+    zeigt kein Skript je einen Wert an. Ob etwas fehlt, zeigt
     `npm run zugang -- liste`.
   - Skripte unter `scripts/einrichten/` lesen Zugänge selbst und geben nur
     Ergebnisse aus. Neue Skripte bauen es genauso. Nie ein Geheimnis als

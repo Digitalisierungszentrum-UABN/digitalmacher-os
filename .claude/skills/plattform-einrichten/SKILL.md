@@ -94,9 +94,11 @@ Passwort-Manager (Pflichtpunkte K1, K2, K3).
    Ohne funktionierenden Mailversand gibt es keinen Login. Absender-Domain
    mit SPF, DKIM und DMARC ansprechen.
 3. **Geheimnisse erzeugen:** `npm run geheimnisse` (darfst du selbst
-   ausführen, es zeigt keine Werte). Danach die Person bitten, das
-   Admin-Passwort für Coolify im eigenen Terminal anzusehen und in den
-   Passwort-Manager zu übernehmen.
+   ausführen, es zeigt keine Werte). Danach die Person bitten, die
+   erzeugten Passwörter im Terminal mit `kopieren` in die Zwischenablage
+   zu legen und in den Passwort-Manager einzufügen (Anleitung
+   `docs/anleitungen/zugaenge-eingeben.md`). Den Befehl führt nur die
+   Person aus, nie du; die Zwischenablage liest du nie.
 4. **SSH-Schlüssel** des Arbeitsrechners: gibt es keinen, die Person im
    eigenen Terminal `ssh-keygen -t ed25519` ausführen lassen (mit
    Passphrase). Der private Schlüssel verlässt den Rechner nie.

@@ -11,21 +11,24 @@ einer Datei **außerhalb** deines Repos:
 So kann die Datei nie versehentlich ins Git geraten. Claude darf sie nicht
 lesen. Skripte holen sich die Werte selbst und zeigen sie nie an.
 
-## 1. Eigenes Terminal öffnen
+## 1. Terminal öffnen
 
-Nicht im Chat mit Claude, sondern in einem eigenen Terminal:
+Nicht im Chat mit Claude, sondern im Terminal. In der **Claude-Desktop-App**:
+Schaltfläche **Terminal** oben in der Sitzung oder **Strg + ö** (die Taste
+links neben der 1). Es öffnet sich unten im selben Fenster, schon im Ordner
+deines Repos.
 
-- **VS Code:** Menü „Terminal“ → „Neues Terminal“ (oder Strg + ö bzw. Strg + `)
-- **Claude-Desktop-App:** Schaltfläche „Terminal“
-- **Mac:** Programm „Terminal“, dann `cd` in den Ordner deines Repos
-- **Windows:** „Terminal“ bzw. „PowerShell“, dann `cd` in den Ordner deines Repos
-
-> Warum nicht mit `!` im Chat? Was ein Befehl mit `!` ausgibt, landet im
-> Gespräch mit Claude. Für Geheimnisse ist das der falsche Weg.
+> **Was Claude sieht:** Claude kann mitlesen, was im Terminal steht, also
+> deine Befehle und die Antworten der Skripte. Deshalb fragen die Skripte
+> Geheimnisse **verdeckt** ab (es erscheinen nur Sternchen) und zeigen
+> nie einen Wert an. Was du verdeckt eingibst, sieht Claude nicht.
+>
+> Nicht mit `!` im Chat: Dann landet der ganze Befehl samt Ausgabe im
+> Gespräch.
 
 ## 2. Wert eintragen
 
-Claude sagt dir den Namen, zum Beispiel `HETZNER_TOKEN`. Im eigenen Terminal:
+Claude sagt dir den Namen, zum Beispiel `HETZNER_TOKEN`. Im Terminal:
 
 ```
 npm run zugang -- setzen HETZNER_TOKEN
@@ -44,14 +47,15 @@ Datei auf dem Rechner ist kein Ersatz dafür: Geht der Rechner kaputt, ist
 sie weg.
 
 Werte, die Claude für dich erzeugt hat (z. B. das Admin-Passwort für
-Coolify), zeigst du dir im eigenen Terminal an:
+Coolify), legst du im Terminal in die Zwischenablage. Angezeigt werden sie
+dabei nicht:
 
 ```
-npm run zugang -- zeigen COOLIFY_ADMIN_PASSWORT
+npm run zugang -- kopieren COOLIFY_ADMIN_PASSWORT
 ```
 
-In den Passwort-Manager kopieren, danach das Terminalfenster leeren
-(`cls` unter Windows, `clear` auf dem Mac).
+Dann im Passwort-Manager einfügen (Strg + V bzw. Cmd + V). Danach etwas
+anderes kopieren, damit das Passwort nicht in der Zwischenablage bleibt.
 
 ## Weitere Befehle
 

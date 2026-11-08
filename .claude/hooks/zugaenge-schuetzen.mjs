@@ -17,7 +17,8 @@ const text = [ti.file_path, ti.path, ti.pattern, ti.command, ti.glob].filter(Boo
 const VERBOTEN = [
   [/digitalmacher-os\/zugaenge\.env|\.config\/digitalmacher-os/i, 'die Datei der Zugänge'],
   [/(^|[\s/"'=])\.env(?!\.example)(\.[\w-]+)?(?=$|[\s"'])/i, 'eine .env-Datei'],
-  [/zugang(\.mjs)?\s+(--\s+)?zeigen/i, 'das Anzeigen eines Zugangs'],
+  [/zugang(\.mjs)?\s+(--\s+)?(zeigen|kopieren)/i, 'das Anzeigen oder Kopieren eines Zugangs'],
+  [/Get-Clipboard|pbpaste|xclip\s+(-o|-out)|wl-paste|\bxsel\b/i, 'die Zwischenablage'],
   [/\b(printenv|Get-ChildItem\s+env:|\bset\s*$|\benv\s*$)/i, 'das Auflisten von Umgebungsvariablen'],
   [/\.(pem|key)(\s|$|")|id_(ed25519|rsa|ecdsa)(?!\.pub)\b/i, 'einen privaten Schlüssel'],
 ];

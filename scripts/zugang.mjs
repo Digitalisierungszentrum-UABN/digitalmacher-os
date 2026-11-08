@@ -3,10 +3,11 @@
 //
 //   npm run zugang -- liste             zeigt, welche Zugänge eingetragen sind (ohne Werte)
 //   npm run zugang -- setzen <NAME>     fragt den Wert verdeckt ab und speichert ihn
-//   npm run zugang -- zeigen <NAME>     zeigt einen Wert, z. B. um ihn in den Passwort-Manager zu übernehmen
+//   npm run zugang -- kopieren <NAME>   legt einen Wert in die Zwischenablage (für den Passwort-Manager), zeigt ihn nie an
 //   npm run zugang -- entfernen <NAME>
 //   npm run zugang -- ort               zeigt, wo die Datei liegt
 
+import { spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { BEKANNT, entfernen, lesen, setzen, ZUGAENGE_DATEI } from './lib/zugaenge.mjs';
 
@@ -59,12 +60,30 @@ switch (befehl) {
     console.log(`${name} gespeichert (${wert.length} Zeichen).`);
     break;
   }
-  case 'zeigen': {
+  case 'kopieren': {
+    // Nie anzeigen: In der Claude-Desktop-App sieht Claude, was im eingebauten Terminal steht.
     const wert = lesen()[name];
-    console.log(wert ? `${name}=${wert}` : `${name} ist nicht eingetragen.`);
-    console.log('Nach dem Übernehmen in den Passwort-Manager das Fenster leeren (cls bzw. clear).');
+    if (!wert) {
+      console.log(`${name} ist nicht eingetragen.`);
+      break;
+    }
+    const befehle =
+      process.platform === 'win32'
+        ? [['powershell', ['-NoProfile', '-Command', '$input | Set-Clipboard']]]
+        : process.platform === 'darwin'
+          ? [['pbcopy', []]]
+          : [['wl-copy', []], ['xclip', ['-selection', 'clipboard']]];
+    const erfolg = befehle.some(([cmd, args]) => spawnSync(cmd, args, { input: wert }).status === 0);
+    console.log(
+      erfolg
+        ? `${name} ist in der Zwischenablage (${wert.length} Zeichen). Jetzt in den Passwort-Manager einfügen. Danach etwas anderes kopieren, damit der Wert nicht in der Zwischenablage bleibt.`
+        : 'Kopieren in die Zwischenablage hat nicht geklappt. Den Wert findest du in der Datei der Zugänge (npm run zugang -- ort).',
+    );
     break;
   }
+  case 'zeigen':
+    console.log('Werte werden nicht mehr angezeigt, weil Claude sonst mitlesen könnte. Stattdessen: npm run zugang -- kopieren <NAME>');
+    break;
   case 'entfernen':
     entfernen(name);
     console.log(`${name} entfernt.`);
@@ -73,5 +92,5 @@ switch (befehl) {
     console.log(ZUGAENGE_DATEI);
     break;
   default:
-    console.log('Aufruf: npm run zugang -- liste | setzen <NAME> | zeigen <NAME> | entfernen <NAME> | ort');
+    console.log('Aufruf: npm run zugang -- liste | setzen <NAME> | kopieren <NAME> | entfernen <NAME> | ort');
 }

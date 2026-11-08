@@ -8,7 +8,8 @@
 
 Claude führt dich durch, du klickst in Coolify und trägst Geheimnisse
 selbst ein. Die Werte stehen in der Datei der Zugänge; im eigenen Terminal
-zeigst du sie mit `npm run zugang -- zeigen <NAME>` an.
+legst du sie mit `npm run zugang -- kopieren <NAME>` in die Zwischenablage
+und fügst sie in Coolify ein. Angezeigt werden sie nie.
 
 > Die Oberfläche von Coolify ändert sich gelegentlich. Heißt ein Menüpunkt
 > anders als hier beschrieben, sieht Claude in der aktuellen Dokumentation

@@ -17,8 +17,9 @@ Handgriffe im Browser, die nur du machen kannst.
 ## 1. Anmelden
 
 Adresse im Browser öffnen, mit deiner Mailadresse und dem Admin-Passwort
-anmelden. Das Passwort zeigst du dir im eigenen Terminal an:
-`npm run zugang -- zeigen COOLIFY_ADMIN_PASSWORT`.
+anmelden. Das Passwort steht in deinem Passwort-Manager. Oder du legst es im
+Terminal in die Zwischenablage und fügst es ein:
+`npm run zugang -- kopieren COOLIFY_ADMIN_PASSWORT`.
 
 **Erscheint statt der Anmeldung eine Registrierung:** sofort selbst
 registrieren (das erste Konto wird Admin) und Claude Bescheid geben.

@@ -29,6 +29,7 @@ for (const [name, erzeugen] of Object.entries(ERZEUGEN)) {
 }
 
 console.log(`\nAbgelegt in ${ZUGAENGE_DATEI}`);
-console.log('Bitte zusätzlich in den Passwort-Manager übernehmen: im eigenen Terminal');
-console.log('  npm run zugang -- zeigen COOLIFY_ADMIN_PASSWORT');
-console.log('  npm run zugang -- zeigen ADMIN_SUDO_PASSWORT');
+console.log('Bitte zusätzlich in den Passwort-Manager übernehmen. Im Terminal (der Wert wird nicht angezeigt,');
+console.log('sondern in die Zwischenablage gelegt):');
+console.log('  npm run zugang -- kopieren COOLIFY_ADMIN_PASSWORT');
+console.log('  npm run zugang -- kopieren ADMIN_SUDO_PASSWORT');
