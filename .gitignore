@@ -23,3 +23,7 @@ CLAUDE.local.md
 Thumbs.db
 *.log
 kern/api/dist/
+
+# Von Claude Code beim Laden des Fortschritts-Panels erzeugt
+.claude/skills/*/.claude-plugin/types/
+.claude/skills/*/tsconfig.json

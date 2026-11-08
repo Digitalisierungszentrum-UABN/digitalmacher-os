@@ -1,0 +1,9 @@
+{
+  "name": "digitalmacher-fortschritt",
+  "version": "0.1.0",
+  "description": "Zeigt neben dem Chat, wie weit die Plattform ist: Schritte, offene Pflichtpunkte, Sicherheitshinweise und was als Nächstes kommt. Liest nur docs/plattform.md.",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "Digitalmacher-OS"
+  }
+}
