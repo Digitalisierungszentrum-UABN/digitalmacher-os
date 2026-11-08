@@ -44,8 +44,51 @@ Grundhaltung (gilt für jeden Abschnitt):
 - **Nach jedem Abschnitt** `docs/plattform.md` fortschreiben und einen
   Commit vorschlagen. Die Person kann jederzeit aufhören.
 
-## Abschnitt 0: Stand feststellen
+## Abschnitt 0: Erststart und Stand feststellen
 
+Die Person hat die Vorlage als ZIP heruntergeladen, entpackt, den Ordner in
+der Claude-App geöffnet und `/plattform-einrichten` eingegeben. Mehr muss sie
+vorher nicht tun. Alles Weitere erledigst du hier, Schritt für Schritt, mit
+kurzen Erklärungen im Chat. Bis der Assistent läuft, findet alles im Chat
+statt.
+
+**0.1 Werkzeuge.** Prüfen: `git --version`, `node --version`,
+`gh --version`.
+- Fehlt Git: Die Person installiert es von git-scm.com (Windows) bzw.
+  bestätigt die Installation, die macOS anbietet. Danach weiter.
+- Fehlen Node.js oder die GitHub CLI: selbst installieren, nach
+  Bestätigung. Windows:
+  `winget install --id OpenJS.NodeJS.LTS -e --accept-source-agreements --accept-package-agreements`
+  und `winget install --id GitHub.cli -e --accept-source-agreements --accept-package-agreements`.
+  Mac: Installer von nodejs.org bzw. `brew install node gh`, falls Homebrew
+  da ist.
+- **Unter Windows nach einer Installation:** Die Person beendet die
+  Claude-App ganz, startet sie neu, öffnet denselben Ordner und gibt
+  wieder `/plattform-einrichten` ein. Die App findet neue Programme sonst
+  nicht. Vorher sagen, dass es genau dort weitergeht.
+
+**0.2 Assistent öffnen**, sobald Node.js da ist: `npm install`, dann in der
+Desktop-App die Vorschau „assistent“ öffnen (sonst `npm run assistent` im
+Hintergrund und http://localhost:4321 im Browser). Zeigen:
+`npm run assistent:zeige -- --etappe A --titel "Willkommen" --anleitung was-du-brauchst`.
+Kurz erklären: „Rechts siehst du immer, was gerade zu tun ist, und trägst
+Zugänge dort ein, nicht im Chat.“
+
+**0.3 Bei GitHub anmelden**, falls `gh auth status` es verlangt:
+`gh auth login --hostname github.com --git-protocol https --web --skip-ssh-key`.
+Die Person bestätigt den Code im Browser. Klappt das aus dem Chat heraus
+nicht, gibt die Person im Terminal der App `gh auth login` ein.
+
+**0.4 Eigenes Repo.** Ist der Ordner noch kein Git-Repo mit Verbindung zu
+GitHub (`git remote -v` leer):
+1. Namen für das Repo erfragen (Vorschlag: `plattform`) und ob es dem
+   eigenen Konto oder einer Organisation gehören soll.
+2. `git init -b main`, `git add -A`,
+   `git commit -m "Start mit Digitalmacher-OS"`
+3. `gh repo create <besitzer>/<name> --private --source . --push`
+   Immer **privat** (Pflichtpunkt P2).
+
+**0.5 Stand feststellen.**
 1. `docs/plattform.md` lesen. Steht dort schon etwas, den Stand in zwei,
    drei Sätzen zusammenfassen und beim ersten offenen Abschnitt
    weitermachen.
@@ -54,21 +97,7 @@ Grundhaltung (gilt für jeden Abschnitt):
 3. Arbeitsrechner prüfen: unter Windows
    `powershell -ExecutionPolicy Bypass -File scripts/pruefe-rechner.ps1`,
    sonst `sh scripts/pruefe-rechner.sh` (Pflichtpunkt P3).
-   Fehlen Node.js oder die GitHub CLI: selbst installieren, nach
-   Bestätigung. Windows: `winget install --id OpenJS.NodeJS.LTS -e --accept-source-agreements --accept-package-agreements`
-   und `winget install --id GitHub.cli -e --accept-source-agreements --accept-package-agreements`.
-   Mac: Installer von nodejs.org bzw. `brew install node gh`, falls Homebrew
-   da ist. Unter Windows danach die Person bitten, die Claude-App ganz zu
-   beenden und neu zu starten (sie liest den Pfad sonst nicht neu).
-   GitHub-Anmeldung, falls nötig: `gh auth login --hostname github.com --git-protocol https --web --skip-ssh-key`.
-   Klappt das hier nicht, die Person im Terminal der App `gh auth login`
-   eingeben lassen.
-4. `npm install`, falls noch nicht geschehen, und `npm run zugang -- liste`.
-5. **Assistent öffnen:** in der Desktop-App die Vorschau „assistent“
-   öffnen, sonst `npm run assistent` im Hintergrund starten und die Person
-   bitten, http://localhost:4321 zu öffnen. Kurz erklären: „Rechts siehst
-   du immer, was gerade zu tun ist. Zugänge trägst du dort ein, nicht im
-   Chat.“
+4. `npm run zugang -- liste`.
 
 **Was der Assistent je Schritt zeigt.** Jeder Schritt bekommt eine Info-Seite
 aus `docs/anleitungen/` (`--anleitung`), damit die Person immer nachlesen

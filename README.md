@@ -15,15 +15,15 @@ wirklich funktioniert.
 
 ## Start hier
 
-1. **Vorbereiten:** Claude-App installieren (unter Windows dazu Git),
-   GitHub-Konto anlegen. Anleitung:
-   [docs/00-bevor-du-startest.md](docs/00-bevor-du-startest.md).
-2. **Leeren Ordner in der Claude-App öffnen** und den Starttext aus der
-   Anleitung abschicken. Claude installiert, was fehlt, meldet dich bei
-   GitHub an und legt dein eigenes, privates Repo aus dieser Vorlage an.
-3. **Dein Repo in der Claude-App öffnen** und `/plattform-einrichten`
-   eingeben. Rechts öffnet sich der Einrichtungs-Assistent und zeigt bei
-   jedem Schritt, was zu tun ist.
+1. **Installieren:** Claude-App (unter Windows dazu Git).
+2. **Vorlage herunterladen:** oben **Code → Download ZIP**, entpacken, z. B.
+   nach `Dokumente\plattform`.
+3. **Starten:** den Ordner in der Claude-App öffnen (Code → Local → Open
+   folder) und eingeben: `/plattform-einrichten`
+
+Claude installiert, was fehlt, legt dein eigenes, privates Repo bei GitHub
+an und öffnet rechts den Einrichtungs-Assistenten. Ausführlich:
+[docs/00-bevor-du-startest.md](docs/00-bevor-du-startest.md).
 
 Du kannst jederzeit aufhören. Die nächste Sitzung macht dort weiter, wo du
 aufgehört hast. Mit `/wo-stehe-ich` siehst du jederzeit, was erledigt ist

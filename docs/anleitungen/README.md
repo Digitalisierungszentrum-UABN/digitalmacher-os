@@ -7,6 +7,7 @@ richtet Claude für dich ein. Claude sagt dir, wann welche Anleitung dran ist.
 
 | Anleitung | Wann |
 |---|---|
+| [Willkommen: Was du brauchst](was-du-brauchst.md) | ganz am Anfang, zeigt der Assistent beim Start |
 | [Zugänge sicher eingeben](zugaenge-eingeben.md) | jedes Mal, wenn ein Schlüssel, Token oder Passwort gebraucht wird |
 | [Token bei Hetzner erzeugen](hetzner-token.md) | wenn Claude Server und Backup-Speicher bei Hetzner für dich anlegen soll |
 | [Mailversand (SMTP)](smtp.md) | beim Eintragen des Mailversands, mit Werten gängiger Anbieter |
