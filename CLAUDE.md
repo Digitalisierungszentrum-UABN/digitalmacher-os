@@ -178,6 +178,7 @@ Befehle:
 | `npm run geheimnisse` | erzeugt Sitzungsgeheimnis und Admin-Passwort für Coolify in der Datei der Zugänge, zeigt keine Werte |
 | `npm run zugang -- liste` | welche Zugänge eingetragen sind (ohne Werte). `setzen`/`zeigen` nur die Person im eigenen Terminal |
 | `npm run einrichten:hetzner -- …` | Server, Firewall, SSH-Schlüssel, Storage Box, DNS bei Hetzner per API |
+| `npm run einrichten:server-absichern -- absichern / bereinigen / audit` | server-starter auf dem Server ausführen (kein Ansible auf dem Arbeitsrechner), Audit |
 | `npm run einrichten:coolify-installieren -- …` | Coolify per SSH installieren, erster Admin gleich mit |
 | `npm run einrichten:coolify -- einrichten / ausrollen / status` | Plattform in Coolify per API anlegen und ausrollen |
 | `npm run einrichten:smtp` | Mailversand prüfen, optional Testmail |

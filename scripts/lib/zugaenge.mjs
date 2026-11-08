@@ -18,6 +18,7 @@ export const BEKANNT = {
   COOLIFY_URL: 'Adresse von Coolify, z. B. https://coolify.firma.de (kein Geheimnis, liegt aber hier mit)',
   COOLIFY_TOKEN: 'Coolify → Keys & Tokens → API Tokens (Rechte read:sensitive, write, deploy; Laufzeit 7 Tage)',
   COOLIFY_ADMIN_PASSWORT: 'Passwort des ersten Admins in Coolify (erzeugt von npm run geheimnisse)',
+  ADMIN_SUDO_PASSWORT: 'sudo-Passwort des Admin-Users auf dem Server (erzeugt von npm run geheimnisse)',
   SITZUNG_GEHEIMNIS: 'Geheimnis für Sitzungen der Plattform (erzeugt von npm run geheimnisse)',
   SMTP_HOST: 'Server für den Mailversand',
   SMTP_PORT: 'Port für den Mailversand (587 oder 465)',

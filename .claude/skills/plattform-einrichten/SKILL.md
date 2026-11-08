@@ -122,31 +122,36 @@ liegen).
 mit der IT klären. Ubuntu LTS in der Version, die der server-starter
 unterstützt.
 
-**Absichern mit dem server-starter.** Der server-starter ist ein eigenes
-Repo. Nichts davon hierher kopieren.
+**Absichern mit dem server-starter, auf dem Server selbst.** Der
+server-starter (Innolizer) läuft auf dem Server, angestoßen von hier. Die
+Person braucht dafür kein Ansible, kein WSL, kein zweites Repo und keine
+zweite Sitzung. Nichts aus dem server-starter in dieses Repo kopieren.
 
-> **Offener Punkt, vor dem Absichern lesen:** Der server-starter verbietet
-> in der aktuellen Fassung den root-Login ganz (`PermitRootLogin no`) und
-> leert die erlaubten Schlüssel von root. Coolify braucht aber den
-> root-Login per Schlüssel (`prohibit-password`) und seinen Schlüssel bei
-> root. Prüfe im server-starter, ob es inzwischen eine Einstellung für
-> Coolify gibt. Gibt es sie nicht: die Person darauf hinweisen, dass
-> Coolify nach der Härtung nicht mehr ausrollen kann, und mit ihr
-> entscheiden (Härtung anpassen, Coolify zuerst installieren und die
-> Einstellungen danach im server-starter-Repo übernehmen). Entscheidung in
-> `docs/plattform.md` festhalten.
+1. Kurz erklären, was passiert: Anmeldung nur noch per Schlüssel, ein
+   Admin-User für Menschen mit sudo-Passwort, Firewall, Sperre nach
+   Fehl-Logins, automatische Sicherheitsupdates, Kernel-Härtung.
+2. Fragen mit Vorgaben, eine Runde:
+   - Name des Admin-Users (Vorgabe `admin`)
+   - Meldungen bei Problemen: ntfy-Adresse oder vorerst keine
+     (Empfehlung: ntfy, sonst bleibt ein ausgefallenes Backup unbemerkt)
+   - Notzugang: Konsole bei Hetzner ausprobiert? (Pflichtpunkt S6)
+3. `npm run geheimnisse` (legt `ADMIN_SUDO_PASSWORT` an, falls noch
+   nicht da). Die Person übernimmt es im eigenen Terminal in den
+   Passwort-Manager.
+4. `npm run einrichten:server-absichern -- absichern --server <ip> [--admin <name>] [--meldungen <url>]`
+   Das Skript überträgt den server-starter in fester Version, installiert
+   Ansible auf dem Server, legt den Admin-User an, **testet den Login vom
+   Arbeitsrechner aus, bevor es weiter absichert**, und läuft dann
+   `site.yml` und das Audit. Bricht es ab, die Meldung lesen; der
+   root-Zugang bleibt bis zum erfolgreichen Login-Test bestehen.
+5. Audit-Ergebnis lesen. **Zwei Abweichungen sind gewollt** (Übergang, bis
+   der server-starter einen Coolify-Modus hat): root darf sich per
+   Schlüssel anmelden, und bei root liegt nach der Installation der
+   Schlüssel von Coolify. Alles andere ist ein echter Befund.
+6. Pflichtpunkte S1 bis S5 eintragen (Prüfung von außen gehört zur
+   Ausgabe des Skripts), Stand des server-starter in `docs/plattform.md`.
 
-1. server-starter als eigenes privates Repo neben dieses legen, auf einem
-   festen Release-Stand (dessen README).
-2. Unter Windows braucht Ansible WSL; falls nötig einrichten lassen.
-3. Berührungspunkte klären und in beiden Gedächtnis-Dateien festhalten:
-   root-Login und Schlüssel von Coolify (siehe oben), Docker installiert
-   Coolify selbst, Ports 22/80/443 offen und 8000 nur bis zur eigenen
-   Domain, kein zusätzlicher Traefik (Coolify bringt einen Proxy mit),
-   Backup-Weg (`docs/backup.md`).
-4. Zweites Terminal im Ordner des server-starter, dort `claude` und
-   `/onboarding`.
-5. Audit-Ergebnis übernehmen, S1 bis S5 von außen prüfen (Pflichtpunkte).
+Später (z. B. bei `/plattform-check`): `npm run einrichten:server-absichern -- audit --server <ip>`.
 
 ## Abschnitt 5: Coolify
 
@@ -167,6 +172,9 @@ Repo. Nichts davon hierher kopieren.
    der Anmeldung eine Registrierung, soll sich die Person sofort
    registrieren.
 4. `npm run einrichten:hetzner -- port-8000-schliessen` (Pflichtpunkt L3).
+4a. `npm run einrichten:server-absichern -- bereinigen --server <ip>`: bei
+   root bleibt nur der Schlüssel von Coolify. Die Person meldet sich ab
+   jetzt nur noch als Admin-User an.
 5. `npm run einrichten:coolify -- pruefen`.
 
 ## Abschnitt 6: Plattform per API

@@ -27,6 +27,7 @@
     "einrichten:hetzner": "node scripts/einrichten/hetzner.mjs",
     "einrichten:coolify-installieren": "node scripts/einrichten/coolify-installieren.mjs",
     "einrichten:coolify": "node scripts/einrichten/coolify.mjs",
-    "einrichten:smtp": "node scripts/einrichten/smtp-test.mjs"
+    "einrichten:smtp": "node scripts/einrichten/smtp-test.mjs",
+    "einrichten:server-absichern": "node scripts/einrichten/server-absichern.mjs"
   }
 }

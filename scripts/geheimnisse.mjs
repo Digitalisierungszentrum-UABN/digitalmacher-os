@@ -12,6 +12,7 @@ import { lesen, passwortErzeugen, setzen, ZUGAENGE_DATEI } from './lib/zugaenge.
 const ERZEUGEN = {
   SITZUNG_GEHEIMNIS: async () => randomBytes(48).toString('base64url'),
   COOLIFY_ADMIN_PASSWORT: () => passwortErzeugen(28),
+  ADMIN_SUDO_PASSWORT: () => passwortErzeugen(24),
 };
 
 const [befehl, nameNeu] = process.argv.slice(2);
@@ -30,3 +31,4 @@ for (const [name, erzeugen] of Object.entries(ERZEUGEN)) {
 console.log(`\nAbgelegt in ${ZUGAENGE_DATEI}`);
 console.log('Bitte zusätzlich in den Passwort-Manager übernehmen: im eigenen Terminal');
 console.log('  npm run zugang -- zeigen COOLIFY_ADMIN_PASSWORT');
+console.log('  npm run zugang -- zeigen ADMIN_SUDO_PASSWORT');

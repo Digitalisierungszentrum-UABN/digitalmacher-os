@@ -74,13 +74,6 @@ else
   hinweis "Noch kein SSH-Schlüssel. Claude legt ihn in Schritt 1 mit dir an."
 fi
 
-# Ansible (für den server-starter in Schritt 2)
-if command -v ansible >/dev/null 2>&1; then
-  gut "Ansible ist installiert (für die Absicherung des Servers in Schritt 2)."
-else
-  hinweis "Ansible fehlt. Du brauchst es in Schritt 2 für die Absicherung des Servers. Claude führt dich dann durch die Installation."
-fi
-
 # Repo
 if [ -d .git ]; then
   gut "Du bist im Ordner eines Git-Repos."

@@ -55,14 +55,6 @@ $schluessel = @("$HOME\.ssh\id_ed25519.pub", "$HOME\.ssh\id_ecdsa.pub", "$HOME\.
 if ($schluessel) { Gut "Ein SSH-Schlüssel ist vorhanden." }
 else { Hinweis "Noch kein SSH-Schlüssel. Claude legt ihn in Schritt 1 mit dir an." }
 
-# WSL (der server-starter braucht Ansible, das unter Windows nur in WSL läuft)
-$wsl = Get-Command wsl
-if ($wsl) {
-  wsl --status *> $null
-  if ($LASTEXITCODE -eq 0) { Gut "WSL ist eingerichtet (für die Absicherung des Servers in Schritt 2)." }
-  else { Hinweis "WSL ist nicht eingerichtet. Du brauchst es in Schritt 2 für die Absicherung des Servers. Claude führt dich dann durch die Einrichtung." }
-} else { Hinweis "WSL fehlt. Du brauchst es in Schritt 2 für die Absicherung des Servers. Claude führt dich dann durch die Einrichtung." }
-
 # Repo
 if (Test-Path ".git") {
   Gut "Du bist im Ordner eines Git-Repos."

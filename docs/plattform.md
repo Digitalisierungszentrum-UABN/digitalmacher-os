@@ -51,13 +51,15 @@ Alle Konten laufen auf das Unternehmen, nicht auf eine Privatperson.
 
 ## Server
 
-| Name | Anbieter / Standort | Betriebssystem | Server-Repo (server-starter) |
-|---|---|---|---|
-| | | | |
+| Name | Anbieter / Standort | Betriebssystem | IP-Adresse | Admin-User | Stand server-starter |
+|---|---|---|---|---|---|
+| | | | | | |
 
-Die Absicherung des Servers steht im eigenen server-starter-Repo des
-Unternehmens (`docs/umgebung.md` dort). Hier steht nur, was die Plattform
-betrifft.
+Abgesichert mit dem server-starter, der auf dem Server selbst läuft
+(`npm run einrichten:server-absichern`). Sein Inventar liegt auf dem
+Server unter `/opt/server-starter/inventory/`. Bekannte Abweichung im
+Audit bis zum Coolify-Modus des server-starter: root darf sich per
+Schlüssel anmelden (nur der Schlüssel von Coolify).
 
 ## Pflichtpunkte
 

@@ -57,11 +57,15 @@ GitHub-App von Coolify muss auf `https://<coolify-domain>/…` zeigen, nicht
 auf `http://<ip>:8000`. GitHub folgt keinen Weiterleitungen.
 
 **Coolify deployt nach einem Lauf des server-starter gar nicht mehr.**
-Coolify verbindet sich per SSH mit dem eigenen Server. Der server-starter
-schreibt die erlaubten Schlüssel bei jedem Lauf genau aus seinem Inventar.
-Fehlt der Schlüssel von Coolify dort, ist er weg. → Den öffentlichen
-Schlüssel von Coolify im server-starter-Repo des Unternehmens eintragen und
-dessen Lauf wiederholen. Notzugang über die Konsole des Anbieters.
+Coolify verbindet sich als root per Schlüssel mit dem eigenen Server. Fehlt
+sein Schlüssel in `/root/.ssh/authorized_keys` oder ist der root-Login ganz
+gesperrt, geht nichts mehr. `npm run einrichten:server-absichern` setzt das
+richtig (root nur per Schlüssel, Schlüssel von root werden nicht geleert).
+Wurde der server-starter anders ausgeführt: → mit
+`npm run einrichten:server-absichern -- audit --server <ip>` prüfen und den
+Schlüssel von Coolify wiederherstellen (in Coolify unter „Keys & Tokens“ →
+„Private Keys“ liegt er; der öffentliche Teil lässt sich daraus erzeugen).
+Notzugang über die Konsole des Anbieters.
 
 ## Anmeldung
 
