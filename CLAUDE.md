@@ -75,11 +75,26 @@ Runde heraus, wie viel sie weiß, und passe Tiefe und Fachsprache an.
   erst zeigen, dann nach Bestätigung ausführen. Bei Arbeiten am Server an
   eine zweite offene SSH-Sitzung erinnern. Server-Härtung gehört in das
   server-starter-Repo des Unternehmens, nicht in dieses Repo.
-- **Keine Geheimnisse ins Git.** Passwörter, Schlüssel und Tokens gehören in
-  `.env` (nur auf dem Arbeitsrechner, nie committet) bzw. in die
-  Umgebungsvariablen in Coolify. Nie eine `.env` lesen oder ausgeben; der
-  Person sagen, welche Variable sie selbst eintragen soll. Nie ein Passwort
-  als Kommandozeilen-Argument übergeben.
+- **Geheimnisse nie in den Chat, nie ins Git.** Passwörter, Schlüssel und
+  Tokens liegen in der Datei der Zugänge außerhalb des Repos
+  (`~/.config/digitalmacher-os/zugaenge.env`) und in Coolify.
+  - Die Person trägt sie **im eigenen Terminal** ein:
+    `npm run zugang -- setzen <NAME>` (`docs/anleitungen/zugaenge-eingeben.md`).
+    Nie mit `!` im Chat: Was ein `!`-Befehl ausgibt, landet im Gespräch.
+  - Du liest die Datei der Zugänge und `.env`-Dateien nie und führst
+    `npm run zugang -- zeigen` nie aus. Ob etwas fehlt, zeigt
+    `npm run zugang -- liste`.
+  - Skripte unter `scripts/einrichten/` lesen Zugänge selbst und geben nur
+    Ergebnisse aus. Neue Skripte bauen es genauso. Nie ein Geheimnis als
+    Argument in eine Befehlszeile schreiben.
+  - Lese-Verbote und ein Hook (`.claude/settings.json`) sichern das ab.
+    Nicht abschalten.
+  - Landet doch ein Geheimnis im Chat: darauf hinweisen und es beim
+    Anbieter neu erzeugen lassen.
+- **API zuerst.** Was sich per API einrichten lässt (Hetzner, Coolify,
+  GitHub), erledigen die Skripte unter `scripts/einrichten/`. Klicken ist
+  die Rückfallebene. Schlüssel mit kurzer Laufzeit und nur nötigen Rechten
+  empfehlen.
 - **Pflichtpunkte (rot) lassen sich nicht überspringen.** Empfohlene Punkte
   (gelb) nur nach ausdrücklicher Bestätigung des Risikos, mit Datum in
   `docs/plattform.md`. Liste: `docs/pflichtpunkte.md`.
@@ -160,7 +175,12 @@ Befehle:
 | `npm run modul:anlegen -- <id> "<Name>"` | neues Modul aus `module/_vorlage/` |
 | `npm run db:migration -- <kurzname>` | Migration nach einer Änderung am Datenmodell, ohne Datenbank auf dem Arbeitsrechner |
 | `npm run modul:sperren -- <id>` | Modul sperren (vorher `HISTORIE.md` ergänzen) |
-| `npm run geheimnisse` | Geheimnisse erzeugen. Führt die Person selbst aus (`!` davor), damit sie nicht im Chat landen |
+| `npm run geheimnisse` | erzeugt Sitzungsgeheimnis und Admin-Passwort für Coolify in der Datei der Zugänge, zeigt keine Werte |
+| `npm run zugang -- liste` | welche Zugänge eingetragen sind (ohne Werte). `setzen`/`zeigen` nur die Person im eigenen Terminal |
+| `npm run einrichten:hetzner -- …` | Server, Firewall, SSH-Schlüssel, Storage Box, DNS bei Hetzner per API |
+| `npm run einrichten:coolify-installieren -- …` | Coolify per SSH installieren, erster Admin gleich mit |
+| `npm run einrichten:coolify -- einrichten / ausrollen / status` | Plattform in Coolify per API anlegen und ausrollen |
+| `npm run einrichten:smtp` | Mailversand prüfen, optional Testmail |
 | `npm run module` | sammelt die Module ein (Registry und Datenmodell), läuft in Build und Prüfung automatisch |
 | `npm run build` | baut API und Web |
 

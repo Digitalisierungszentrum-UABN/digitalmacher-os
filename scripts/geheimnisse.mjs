@@ -1,26 +1,32 @@
-// Erzeugt die Geheimnisse für die Plattform. Führe es selbst in deinem Terminal aus
-// (in Claude Code mit „!“ davor), damit die Werte nicht im Chat landen:
+// Erzeugt die Geheimnisse der Plattform und legt sie in der Datei der Zugänge ab
+// (außerhalb des Repos). Zeigt keinen Wert an, darf also auch von Claude ausgeführt werden.
 //
-//   ! npm run geheimnisse
+//   npm run geheimnisse
 //
-// Trage die Werte in Coolify bei der API unter „Environment Variables“ ein und lege sie
-// zusätzlich im Passwort-Manager des Unternehmens ab. Nie ins Git, nie in eine Mail.
+// Vorhandene Werte bleiben erhalten. Neu erzeugen: npm run geheimnisse -- neu <NAME>
+// (SITZUNG_GEHEIMNIS neu meldet alle ab.)
 
 import { randomBytes } from 'node:crypto';
+import { lesen, passwortErzeugen, setzen, ZUGAENGE_DATEI } from './lib/zugaenge.mjs';
 
-const sitzung = randomBytes(48).toString('base64url');
+const ERZEUGEN = {
+  SITZUNG_GEHEIMNIS: async () => randomBytes(48).toString('base64url'),
+  COOLIFY_ADMIN_PASSWORT: () => passwortErzeugen(28),
+};
 
-console.log(`
-Geheimnisse für Digitalmacher-OS
-================================
+const [befehl, nameNeu] = process.argv.slice(2);
+const vorhanden = lesen();
 
-SITZUNG_GEHEIMNIS=${sitzung}
+for (const [name, erzeugen] of Object.entries(ERZEUGEN)) {
+  const neu = befehl === 'neu' && nameNeu === name;
+  if (vorhanden[name] && !neu) {
+    console.log(`${name}: schon vorhanden, unverändert.`);
+    continue;
+  }
+  setzen(name, await erzeugen());
+  console.log(`${name}: ${neu ? 'neu erzeugt' : 'erzeugt'} und gespeichert.`);
+}
 
-So geht es weiter:
-  1. In Coolify die API öffnen → Environment Variables → Wert eintragen.
-  2. Den Wert im Passwort-Manager des Unternehmens ablegen.
-  3. Dieses Terminalfenster leeren (cls bzw. clear).
-
-Ändert sich SITZUNG_GEHEIMNIS später, sind alle abgemeldet. Das ist auch der Weg,
-alle Sitzungen auf einmal zu beenden.
-`);
+console.log(`\nAbgelegt in ${ZUGAENGE_DATEI}`);
+console.log('Bitte zusätzlich in den Passwort-Manager übernehmen: im eigenen Terminal');
+console.log('  npm run zugang -- zeigen COOLIFY_ADMIN_PASSWORT');

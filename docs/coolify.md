@@ -1,7 +1,14 @@
-# Plattform mit Coolify aufbauen
+# Plattform mit Coolify aufbauen (per Klick)
 
-Diese Anleitung gehört zu Schritt 3 von `/plattform-einrichten`. Claude führt
-dich durch, du klickst in Coolify und trägst Geheimnisse selbst ein.
+> **Rückfallebene.** Normalerweise richtet Claude die Plattform per API ein:
+> `npm run einrichten:coolify -- einrichten` und `… ausrollen` (siehe
+> `/plattform-einrichten`, Abschnitt 6). Diese Anleitung beschreibt
+> denselben Aufbau per Klick, falls die API nicht nutzbar ist, und hilft
+> beim Verstehen, was die Skripte anlegen.
+
+Claude führt dich durch, du klickst in Coolify und trägst Geheimnisse
+selbst ein. Die Werte stehen in der Datei der Zugänge; im eigenen Terminal
+zeigst du sie mit `npm run zugang -- zeigen <NAME>` an.
 
 > Die Oberfläche von Coolify ändert sich gelegentlich. Heißt ein Menüpunkt
 > anders als hier beschrieben, sieht Claude in der aktuellen Dokumentation
@@ -59,7 +66,7 @@ Internet ──HTTPS──▶ Coolify-Proxy ──▶ web (Port 3000) ──inte
    Volume sind hochgeladene Dateien nach dem nächsten Ausrollen weg.
 5. **Environment Variables** (Erklärung in `.env.example`):
    - `DATABASE_URL`: interne Adresse der Datenbank aus Schritt 2
-   - `SITZUNG_GEHEIMNIS`: erzeugt die Person selbst mit `npm run geheimnisse`
+   - `SITZUNG_GEHEIMNIS`: erzeugt mit `npm run geheimnisse`, anzeigen im eigenen Terminal
    - `PLATTFORM_ADRESSE`: z. B. `https://plattform.firma.de`
    - `ERSTER_ADMIN_EMAIL`: Mailadresse der Person, die die Plattform betreut
    - `SMTP_HOST`, `SMTP_PORT`, `SMTP_BENUTZER`, `SMTP_PASSWORT`, `SMTP_ABSENDER`

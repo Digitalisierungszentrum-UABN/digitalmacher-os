@@ -81,6 +81,9 @@ scripts/         Prüfskripte und Hilfen
 .claude/skills/  die Skills, die dich führen
 ```
 
+Anleitungen für die Handgriffe, die du selbst machst (Zugänge eingeben,
+Token erzeugen, DNS): [docs/anleitungen/](docs/anleitungen/).
+
 Mehr zu den Regeln: [Modulvertrag](docs/modulvertrag.md),
 [UI-Regeln](docs/ui-regeln.md), [Pflichtpunkte](docs/pflichtpunkte.md).
 

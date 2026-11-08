@@ -22,6 +22,11 @@
     "db:migration": "npm run module && node scripts/db-migration.mjs",
     "geheimnisse": "node scripts/geheimnisse.mjs",
     "pruefen": "node scripts/pruefen.mjs",
-    "modul:anlegen": "node scripts/modul-anlegen.mjs"
+    "modul:anlegen": "node scripts/modul-anlegen.mjs",
+    "zugang": "node scripts/zugang.mjs",
+    "einrichten:hetzner": "node scripts/einrichten/hetzner.mjs",
+    "einrichten:coolify-installieren": "node scripts/einrichten/coolify-installieren.mjs",
+    "einrichten:coolify": "node scripts/einrichten/coolify.mjs",
+    "einrichten:smtp": "node scripts/einrichten/smtp-test.mjs"
   }
 }
