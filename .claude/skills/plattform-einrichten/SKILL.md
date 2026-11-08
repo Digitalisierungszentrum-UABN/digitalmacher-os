@@ -87,6 +87,10 @@ GitHub (`git remote -v` leer):
    `git commit -m "Start mit Digitalmacher-OS"`
 3. `gh repo create <besitzer>/<name> --private --source . --push`
    Immer **privat** (Pflichtpunkt P2).
+4. Liegt im Ordner `.vorlage-stand.json` (ZIP vom Herausgeber): Commit und
+   Datum daraus in `docs/plattform.md` unter „Herkunft“ bei „Stand der
+   Vorlage beim Anlegen“ eintragen. Fehlt die Datei (ZIP direkt von GitHub),
+   dort das heutige Datum eintragen.
 
 **0.5 Stand feststellen.**
 1. `docs/plattform.md` lesen. Steht dort schon etwas, den Stand in zwei,
