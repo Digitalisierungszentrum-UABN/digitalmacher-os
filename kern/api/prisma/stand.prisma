@@ -1,0 +1,103 @@
+// Stand des Datenmodells nach der letzten Migration. Erzeugt von scripts/db-migration.mjs.
+// Nicht von Hand ändern und nicht löschen.
+
+// --- kern.prisma
+// Datenmodell des Kerns. Tabellen der Module liegen in module/<id>/api/daten.prisma
+// und werden von scripts/module-einsammeln.mjs nach prisma/schema/module/ kopiert.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../../src/generiert/prisma"
+  moduleFormat        = "cjs"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Rolle {
+  team
+  leitung
+  admin
+}
+
+/// Eine Person mit Zugang zur Plattform.
+model Nutzer {
+  id               String          @id @default(cuid())
+  email            String          @unique
+  name             String?
+  rolle            Rolle           @default(team)
+  aktiv            Boolean         @default(true)
+  /// Wird erhöht, um alle Sitzungen der Person zu beenden.
+  sitzungVersion   Int             @default(0)
+  erstelltAm       DateTime        @default(now())
+  letzteAnmeldung  DateTime?
+  freigaben        ModulFreigabe[]
+
+  @@map("nutzer")
+}
+
+/// Einmal-Anmeldung per Magic-Link und Zahlencode. Gespeichert werden nur Prüfsummen.
+model AnmeldeToken {
+  id           String    @id @default(cuid())
+  email        String
+  tokenHash    String    @unique
+  codeHash     String
+  fehlversuche Int       @default(0)
+  ablauf       DateTime
+  eingeloestAm DateTime?
+  ip           String?
+  erstelltAm   DateTime  @default(now())
+
+  @@index([email, erstelltAm])
+  @@map("anmelde_token")
+}
+
+/// Abweichung von der Rollenvoreinstellung eines Moduls für eine Person.
+/// Rolle = Voreinstellung, Person = Ausnahme.
+model ModulFreigabe {
+  nutzerId String
+  modulId  String
+  erlaubt  Boolean
+  nutzer   Nutzer  @relation(fields: [nutzerId], references: [id], onDelete: Cascade)
+
+  @@id([nutzerId, modulId])
+  @@map("modul_freigabe")
+}
+
+/// Einstellungen von Kern und Modulen (Schlüssel → JSON), z. B. "kern.profil", "modul.aufgaben".
+model Einstellung {
+  schluessel   String   @id
+  wert         Json
+  geaendertAm  DateTime @updatedAt
+  geaendertVon String?
+
+  @@map("einstellung")
+}
+
+/// Vorschlag eines Moduls für eine Änderung am Unternehmensprofil. Wird erst nach Bestätigung übernommen.
+model ProfilVorschlag {
+  id          String   @id @default(cuid())
+  modulId     String
+  /// Pfad im Profil, z. B. "identitaet.adresse"
+  feld        String
+  wert        Json
+  begruendung String?
+  status      String   @default("offen")
+  erstelltAm  DateTime @default(now())
+
+  @@map("profil_vorschlag")
+}
+
+/// Protokoll der Änderungen an Admin-Einstellungen und Zugängen.
+model AdminProtokoll {
+  id        String   @id @default(cuid())
+  nutzerId  String?
+  aktion    String
+  details   Json?
+  zeitpunkt DateTime @default(now())
+
+  @@index([zeitpunkt])
+  @@map("admin_protokoll")
+}

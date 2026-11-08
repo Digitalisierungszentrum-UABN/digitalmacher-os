@@ -97,11 +97,48 @@ von Frontend und Backend gleichermaßen gelesen.
 - Jeder Controller ist geschützt:
   `@UseGuards(AnmeldungGuard, ModulGuard)` und `@Modul('<id>')` aus
   `@kern/api`. Ausnahmen gibt es nicht.
+- Die angemeldete Person im Controller: `@Person() person: AngemeldetePerson`.
+- Eingaben prüfen mit `pruefen(schema, body)` und `z` (zod), beides aus
+  `@kern/api`. Bei Fehlern antwortet die API mit verständlichen Meldungen.
 - Datenbankzugriff über `PrismaService` aus `@kern/api`.
 - Unternehmensdaten über `ProfilService` aus `@kern/api`, Mails über
   `MailService`. Keine eigene Mail-Konfiguration im Modul.
-- Einstellungen des Moduls über `EinstellungenService` aus `@kern/api`
-  (Schlüssel `modul.<id>.<name>`).
+- Einstellungen des Admin-Reiters über
+  `EinstellungenService.modul('<id>', standardwerte)` aus `@kern/api`.
+  Gespeichert werden sie vom Kern, wenn der Admin-Reiter speichert.
+- Hochgeladene Dateien über `DateienService` aus `@kern/api`, Bereich
+  gleich der Modul-`id`.
+- Alle diese Dienste stehen in jedem Modul bereit. Das NestJS-Modul muss
+  dafür nichts importieren.
+
+```ts
+import { Body, Controller, Get, Injectable, Module, Post, UseGuards } from '@nestjs/common';
+import { AnmeldungGuard, Modul, ModulGuard, Person, PrismaService, pruefen, z } from '@kern/api';
+import type { AngemeldetePerson } from '@kern/api';
+
+const neueAufgabe = z.object({ titel: z.string().trim().min(1).max(200) });
+
+@Controller('module/aufgaben')
+@UseGuards(AnmeldungGuard, ModulGuard)
+@Modul('aufgaben')
+export class AufgabenController {
+  constructor(private readonly prisma: PrismaService) {}
+
+  @Get()
+  liste() {
+    return this.prisma.aufgabenAufgabe.findMany({ orderBy: { erstelltAm: 'desc' } });
+  }
+
+  @Post()
+  anlegen(@Body() body: unknown, @Person() person: AngemeldetePerson) {
+    const daten = pruefen(neueAufgabe, body);
+    return this.prisma.aufgabenAufgabe.create({ data: { ...daten, erstelltVon: person.id } });
+  }
+}
+
+@Module({ controllers: [AufgabenController] })
+export class AufgabenModul {}
+```
 - Geheimnisse (z. B. Schlüssel eines KI-Anbieters) nur aus
   Umgebungsvariablen mit dem Präfix `MODUL_<ID>_`, eingetragen in Coolify
   und erklärt in `.env.example`.

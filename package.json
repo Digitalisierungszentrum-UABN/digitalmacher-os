@@ -1,0 +1,26 @@
+{
+  "name": "digitalmacher-os",
+  "private": true,
+  "description": "Eigene Plattform für Werkzeuge, die mit KI-Unterstützung als Module entstehen.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": [
+    "kern/vertrag",
+    "kern/api",
+    "kern/web"
+  ],
+  "scripts": {
+    "module": "node scripts/module-einsammeln.mjs",
+    "module:sperren": "node scripts/modul-sperren.mjs",
+    "build": "npm run build:api && npm run build:web",
+    "build:api": "npm run module && npm run build -w kern/api",
+    "start:api": "npm run start -w kern/api",
+    "build:web": "npm run module && npm run build -w kern/web",
+    "start:web": "npm run start -w kern/web",
+    "db:migration": "npm run module && node scripts/db-migration.mjs",
+    "geheimnisse": "node scripts/geheimnisse.mjs",
+    "pruefen": "node scripts/pruefen.mjs"
+  }
+}

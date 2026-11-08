@@ -22,3 +22,4 @@ CLAUDE.local.md
 .DS_Store
 Thumbs.db
 *.log
+kern/api/dist/

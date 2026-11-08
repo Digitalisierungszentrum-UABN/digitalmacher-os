@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "module": "commonjs",
+    "moduleResolution": "node10",
+    "ignoreDeprecations": "6.0",
+    "rootDir": "../..",
+    "outDir": "dist",
+    "strict": true,
+    "esModuleInterop": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "sourceMap": true,
+    "types": ["node", "multer"],
+    "baseUrl": ".",
+    "paths": {
+      "@kern/api": ["src/oeffentlich.ts"],
+      "@kern/vertrag": ["../vertrag/index.d.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "../../module/*/api/**/*.ts", "../../module/*/modul.ts"],
+  "exclude": ["../../module/_vorlage/**"]
+}

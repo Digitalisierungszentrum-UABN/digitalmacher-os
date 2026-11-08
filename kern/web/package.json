@@ -1,0 +1,11 @@
+{
+  "name": "@kern/web",
+  "private": true,
+  "description": "Frontend der Plattform (React mit Vite)",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "start": "node server.mjs",
+    "typen": "tsc -p tsconfig.json --noEmit"
+  }
+}

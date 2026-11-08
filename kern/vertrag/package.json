@@ -1,0 +1,7 @@
+{
+  "name": "@kern/vertrag",
+  "private": true,
+  "description": "Modulvertrag und gemeinsame Typen für Frontend und Backend",
+  "main": "index.js",
+  "types": "index.d.ts"
+}
