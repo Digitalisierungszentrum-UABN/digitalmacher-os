@@ -23,12 +23,11 @@ async function dateiLesen($: EngineInterface): Promise<string | null> {
 }
 
 export const register: Register = (on) => {
+  // Öffnet sich nicht von selbst, nur auf Wunsch mit /fortschritt (z. B. für die Arbeit im Terminal).
+  // In der Desktop-App übernimmt die Übersicht später der Einrichtungs-Assistent.
   on('session.start', async ($, e, next) => {
     const weiter = await next(e);
     await $.command.register({ name: 'fortschritt', description: 'Fortschritt der Plattform neben dem Chat anzeigen' });
-    // Nur in einer Installation mit noch offenen Schritten von selbst öffnen.
-    const stand = standLesen(await dateiLesen($));
-    if (stand.schritte.length && stand.aktuell) void $.ui.open({ id: PANEL, title: 'Plattform' });
     return weiter;
   });
 

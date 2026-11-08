@@ -65,7 +65,7 @@ bekommst du ein gutes Modul.
 | `/plattform-check` | läuft alles, ist das Backup frisch, sind Sicherheitshinweise offen? |
 | `/neuerungen` | Verbesserungen und Sicherheitshinweise lesen, abgleichen und umsetzen |
 | `/wo-stehe-ich` | Stand lesen und sagen, was als Nächstes kommt |
-| `/fortschritt` | Panel neben dem Chat mit Schritten, offenen Pflichtpunkten und Sicherheitshinweisen. Läuft in Terminal, VS Code, Desktop- und Mobile-App, nicht im Chat auf claude.ai |
+| `/fortschritt` | optional: Panel neben dem Chat mit Schritten, offenen Pflichtpunkten und Sicherheitshinweisen, z. B. für die Arbeit im Terminal. Öffnet sich nur auf Wunsch |
 
 ## Aufbau
 
