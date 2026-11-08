@@ -1,0 +1,8 @@
+# Zeilenenden einheitlich halten, damit Prüfungen und Sperren auf jedem
+# Rechner dieselben Prüfsummen sehen.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary

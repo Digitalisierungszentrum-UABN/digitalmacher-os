@@ -1,0 +1,46 @@
+# Neuerungen
+
+Es gibt keine Updates, die in deine Plattform eingespielt werden. Nach „Use
+this template“ gehört dein Repo dir, und jede Plattform entwickelt sich
+anders. Verbesserungen und Sicherheitshinweise kommen deshalb als
+**Beschreibungen**: was, warum, für wen sinnvoll, wie prüfen.
+
+`/neuerungen` liest die Beschreibungen aus der Vorlage (die Adresse steht in
+`docs/plattform.md` unter „Herkunft“), gleicht sie mit deinem Stand ab,
+empfiehlt, setzt nach deiner Bestätigung um und prüft das Ergebnis. Was
+umgesetzt, abgelehnt oder offen ist, steht in `docs/plattform.md`.
+
+## Aufbau einer Beschreibung
+
+Eine Datei je Neuerung: `neuerungen/JJJJ-MM-TT-<kurzname>.md`.
+
+```markdown
+---
+id: 2026-11-08-beispiel
+titel: Kurzer Titel
+art: verbesserung        # verbesserung oder sicherheit
+dringlichkeit: normal    # niedrig, normal, hoch (bei sicherheit: hoch = sofort)
+betrifft: kern           # kern, module, betrieb, server, haftungsausschluss
+---
+
+## Worum es geht
+Was sich ändert, in zwei, drei Sätzen.
+
+## Warum
+Welches Problem es löst oder welches Risiko es verringert.
+
+## Für wen sinnvoll
+Wann es sich lohnt und wann nicht.
+
+## Umsetzung
+Was zu tun ist, beschrieben am Ergebnis, nicht als feste Schritte. Jede
+Plattform hat sich anders entwickelt; Claude passt die Umsetzung an.
+
+## Prüfung
+Wie festgestellt wird, dass das Ergebnis erreicht ist, z. B. ein Aufruf mit
+erwarteter Antwort oder ein Eintrag, der vorhanden sein muss.
+```
+
+## Beschreibungen
+
+Noch keine.

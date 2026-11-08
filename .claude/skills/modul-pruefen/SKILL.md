@@ -1,0 +1,60 @@
+---
+name: modul-pruefen
+description: Prüft ein bestehendes Modul gegen Modulvertrag, UI-Regeln und Sicherheitsregeln - automatische Prüfungen plus Durchsicht dessen, was die Prüfung nicht findet (Rechte im Backend, Eingaben, Leerzustände, Texte, Datenzugriffe). Ändert nichts ohne Bestätigung. Aufrufen mit /modul-pruefen [id], auch für "ist das Modul in Ordnung", "Modul durchsehen".
+---
+
+# Modul prüfen
+
+Du prüfst ein Modul und berichtest, was in Ordnung ist und was nicht. Du
+änderst dabei nichts. Verbesserungen schlägst du vor, umgesetzt wird erst
+nach Bestätigung (bei gesperrten Modulen nur über `/modul-entsperren`).
+
+Ohne Angabe eines Moduls fragen, welches. Mit „alle“ jedes Modul einzeln.
+
+## 1. Automatisch
+
+`npm run pruefen` ausführen und die Meldungen zu diesem Modul in
+Alltagssprache erklären.
+
+## 2. Durchsicht
+
+Lies das Modul vollständig: `modul.ts`, `HISTORIE.md`, `web/`, `api/`.
+
+**Modulvertrag** (`docs/modulvertrag.md`)
+- Manifest stimmt mit dem überein, was das Modul tut (`liest`,
+  `stelltBereit`, `adminReiter`, `standardRollen`)
+- Nur eigene Tabellen, fremde Objekte nur über deren öffentlichen Service
+- Keine Kopien von Profildaten
+
+**Sicherheit**
+- Jeder Endpunkt geschützt (`AnmeldungGuard`, `ModulGuard`, `@Modul`)
+- Handlungen, die nur bestimmte Rollen dürfen, auch im Backend geprüft,
+  nicht nur ausgeblendet
+- Eingaben im Backend geprüft (Typ, Länge, erlaubte Werte)
+- Kein Geheimnis im Code, nur Umgebungsvariablen `MODUL_<ID>_…`
+- Hochgeladene Dateien: Größe und Typ begrenzt, abgelegt unter `/data/dateien`
+- Daten an Dritte (z. B. KI-Anbieter): welche, und ist das bewusst?
+
+**Bedienung** (`docs/ui-regeln.md`)
+- Jede Seite mit `Seite`, Leerzustände mit Erklärung, Löschen mit Bestätigung,
+  Laden und Fehler sichtbar
+- Texte in der Ansprache aus dem Profil, Fachbegriffe einheitlich
+- Kernaussagen und verbotene Begriffe aus `docs/profil.json` beachtet
+
+**Pflege**
+- `HISTORIE.md` aktuell
+- Gesperrt? Wenn ja, `sperre.json` passend (die Prüfung meldet Abweichungen)
+- Nachvollziehbarkeit wie in `docs/plattform.md` festgelegt
+
+## 3. Bericht
+
+Kurz, nach Ampel:
+
+- **Rot:** muss behoben werden (Sicherheit, Vertrag verletzt)
+- **Gelb:** sollte behoben werden (Bedienung, Pflege)
+- **Grün:** in Ordnung
+
+Je Punkt: was, wo (Datei und Zeile), warum es wichtig ist, Vorschlag. Dann
+fragen, was davon umgesetzt werden soll. Rote Sicherheitspunkte in
+`docs/plattform.md` unter „Sicherheitshinweise“ eintragen, bis sie erledigt
+sind.

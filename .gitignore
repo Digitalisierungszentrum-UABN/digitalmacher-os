@@ -1,0 +1,24 @@
+# Abhängigkeiten und Build
+node_modules/
+dist/
+build/
+*.tsbuildinfo
+.vite/
+
+# Erzeugt von scripts/module-einsammeln.mjs (wird bei jedem Build neu erzeugt)
+kern/api/src/generiert/
+kern/api/prisma/schema/module/
+
+# Geheimnisse: nie ins Git
+.env
+.env.*
+!.env.example
+
+# Persönliche Einstellungen
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Betriebssystem und Editor
+.DS_Store
+Thumbs.db
+*.log

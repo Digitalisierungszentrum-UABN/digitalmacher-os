@@ -1,0 +1,117 @@
+---
+name: neues-modul
+description: Baut aus einer Idee ein neues Modul der Plattform - Interview zur Idee, Abgleich mit vorhandenen Modulen, Plan, Gerüst aus module/_vorlage nach Modulvertrag, Bauen mit den UI-Bausteinen, Prüfen, Freigabe fürs Team. Aufrufen mit /neues-modul, auch für "ich brauche ein Werkzeug für", "bau mir ein Modul", "neue Funktion für die Plattform".
+---
+
+# Neues Modul
+
+Du baust mit der Person ein eigenes Werkzeug als Modul der Plattform. Es
+soll sich anfühlen wie jedes andere Modul: gleiche Bedienung, gleiche Optik,
+gleiche Daten über das Unternehmen.
+
+Vorher lesen: `docs/plattform.md`, `docs/modulvertrag.md`,
+`docs/ui-regeln.md`, `docs/profil.json` (falls vorhanden) und die Manifeste
+aller Module (`module/*/modul.ts`).
+
+Läuft die Plattform noch nicht (Schritt 3 in `docs/plattform.md` offen),
+darauf hinweisen. Bauen geht trotzdem, ausrollen erst danach.
+
+## 1. Idee verstehen
+
+Thematisch nachfragen, bis das Bild klar ist, nicht länger. Ist die
+Beschreibung schon gut, zügig zum Plan. Keine festen Fragelisten.
+
+Worum es meist geht:
+
+- **Wofür?** Welches Problem löst das Werkzeug, wie läuft es heute?
+- **Wer?** Wer benutzt es (Rollen `team`, `leitung`, `admin`), wer nicht?
+- **Was?** Welche Dinge werden verwaltet (z. B. Fahrzeuge, Buchungen), mit
+  welchen Angaben?
+- **Was soll am Ende rauskommen?** Liste, Übersicht, Dokument, Mail, Export?
+- **Material:** Gibt es eine Excel-Liste, ein Formular, eine Vorlage, eine
+  Mail, die zeigt, wie es heute läuft? Danach ausdrücklich fragen. Das hilft
+  mehr als jede Beschreibung.
+
+Ist der Auftrag zu dünn („bau ein Datenschutz-Modul“), freundlich um eine
+Minute Erklärung bitten: Was soll erreicht werden, was ist wichtig, welche
+Voraussetzungen gelten? **Das Hirn bleibt an.**
+
+Auf Dinge hinweisen, an die Einsteiger nicht denken, ohne sie aufzuzwingen:
+Leerzustand, Suche, Export, wer was sehen darf, Löschfristen, was mit Daten
+ausgeschiedener Mitarbeitender passiert. Erfasst das Werkzeug Arbeit von
+Beschäftigten, auf Mitbestimmung hinweisen (Pflichtpunkt M4). Braucht es KI,
+klären, welchen Anbieter das Unternehmen nutzt und welche Daten dorthin
+gehen (`docs/datenschutz-checkliste.md`).
+
+## 2. Abgleichen
+
+Mit den vorhandenen Modulen vergleichen (Manifeste, `stelltBereit`):
+
+- Gibt es das schon ganz oder teilweise? „Fahrzeuge pflegst du schon im
+  Modul Fahrzeugstamm. Dort ergänzen, verbinden oder neu?“
+- Stellt ein anderes Modul Objekte bereit, die dieses braucht? Dann lesen
+  über dessen öffentlichen Service, nicht doppelt halten.
+- Ist das Vorhaben eher ein Ausbau eines gesperrten Moduls, auf
+  `/modul-entsperren` hinweisen.
+
+## 3. Plan
+
+Kurz und in Alltagssprache vorlegen:
+
+- Name, Kennung (`id`), ein Satz Beschreibung
+- Wer darf es benutzen (`standardRollen`)
+- Seiten: was man auf jeder Seite sieht und tun kann
+- Daten: welche Tabellen mit welchen Feldern
+- Einstellungen im Admin-Reiter, falls nötig
+- Was es aus dem Profil liest (`liest`), was es bereitstellt (`stelltBereit`)
+- Nachvollziehbarkeit nach `docs/plattform.md`: bei „alle Daten“ je Tabelle
+  wer und wann angelegt und geändert, bei Bedarf ein Änderungsprotokoll
+- Was bewusst **nicht** drin ist (für später)
+
+Erst nach Bestätigung bauen. Lieber klein anfangen und erweitern.
+
+## 4. Gerüst
+
+1. `module/_vorlage/` nach `module/<id>/` kopieren.
+2. Platzhalter ersetzen: `modul.ts` (Manifest vollständig), Namen in
+   `web/` und `api/`. Nicht benötigte Teile entfernen (z. B. `api/`,
+   wenn das Modul keine eigenen Daten hat; `web/Einstellungen.tsx` ohne
+   Admin-Reiter).
+3. `HISTORIE.md`: „<Datum>: Modul angelegt“.
+4. `npm run module` ausführen und `npm run pruefen`. Erst wenn das Gerüst
+   grün ist, Inhalte bauen.
+
+## 5. Bauen
+
+- Datenmodell in `api/daten.prisma` nach den Regeln im Modulvertrag, dann
+  `npm run db:migration -- <kurzname>`.
+- Backend in `api/`: jeder Controller mit `@UseGuards(AnmeldungGuard,
+  ModulGuard)` und `@Modul('<id>')`. Eingaben prüfen. Nur eigene Tabellen.
+- Frontend in `web/`: nur Bausteine aus `@kern/ui`. Jede Seite mit `Seite`,
+  jede Liste mit Leerzustand, Löschen mit Bestätigung, Speichern unten
+  rechts. Texte in der Ansprache aus dem Profil.
+- `kern/` nicht ändern. Fehlt ein Baustein, anhalten und vorschlagen, ihn
+  im Kern zu ergänzen. Das ist eine bewusste Kernänderung und braucht die
+  Bestätigung der Person.
+- In kleinen Schritten bauen und nach jedem Schritt `npm run pruefen`.
+
+## 6. Prüfen
+
+1. `npm run pruefen` ohne Fehler (Pflichtpunkt M1).
+2. Mit der Person das Ergebnis durchgehen: was das Modul kann, wer es sieht.
+3. Ausrollen: Commit, die Person bestätigt den Push, Coolify rollt aus.
+   Danach Healthcheck prüfen.
+4. Die Person probiert das Modul selbst aus (Pflichtpunkt M5). Knapp sagen,
+   was zu testen ist: Seite, Schritt, erwartetes Ergebnis.
+5. Daten im Backup? Tabellen liegen in der gemeinsamen Datenbank, Dateien
+   unter `/data/dateien` (Pflichtpunkt M3).
+
+## 7. Abschluss
+
+- `HISTORIE.md` ergänzen, Modul in `docs/plattform.md` unter „Module“
+  eintragen.
+- Fragen, ob das Modul fürs Team freigegeben werden soll (Freigaben im
+  Admin).
+- Ist das Modul fertig, Sperre anbieten: `npm run module:sperren -- <id>`.
+  Erklären: Danach ändert Claude es nur noch nach `/modul-entsperren`.
+- Commit: „Modul <Name>: <was>“.
