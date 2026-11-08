@@ -21,6 +21,14 @@ const host = brauche('SMTP_HOST');
 const port = Number(brauche('SMTP_PORT'));
 const absender = brauche('SMTP_ABSENDER');
 
+// Hetzner Cloud sperrt ausgehend die Ports 25 und 465 (docs.hetzner.com, Cloud-FAQ). Der Test hier
+// läuft auf dem Arbeitsrechner und würde mit 465 trotzdem klappen; auf dem Server ginge dann nichts raus.
+if (port !== 587) {
+  console.log(`! Achtung: Port ${port}. Server bei Hetzner Cloud dürfen Mails nur über Port 587 schicken (25 und 465 sind gesperrt).`);
+  console.log('  Trag SMTP_PORT=587 ein, wenn dein Anbieter 587 anbietet (fast alle tun das). Siehe docs/anleitungen/smtp.md.');
+  if (!a['port-ok']) abbrechen('Test abgebrochen. Mit --port-ok nur dann fortfahren, wenn der Server nicht bei Hetzner Cloud steht.');
+}
+
 const transport = nodemailer.createTransport({
   host,
   port,

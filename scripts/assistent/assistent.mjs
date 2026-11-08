@@ -19,7 +19,7 @@
 // - nichts wird protokolliert, was einen Wert enthält
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { homedir, userInfo } from 'node:os';
 import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
@@ -171,6 +171,16 @@ const server = createServer(async (anfrage, antwort) => {
 
   if (anfrage.method === 'GET' && url.pathname === '/api/stand') {
     json(antwort, 200, stand());
+    return;
+  }
+
+  // Liste aller Anleitungen mit Titel (erste Überschrift), für „Alle Anleitungen“
+  if (anfrage.method === 'GET' && url.pathname === '/api/anleitungen') {
+    const liste = readdirSync(anleitungen)
+      .filter((n) => n.endsWith('.md') && n !== 'README.md')
+      .map((n) => ({ name: n.replace(/\.md$/, ''), titel: (lesenText(join(anleitungen, n)) ?? '').match(/^#\s+(.+)$/m)?.[1] ?? n }))
+      .sort((x, y) => x.titel.localeCompare(y.titel, 'de'));
+    json(antwort, 200, liste);
     return;
   }
 

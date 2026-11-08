@@ -70,17 +70,23 @@ Grundhaltung (gilt für jeden Abschnitt):
    du immer, was gerade zu tun ist. Zugänge trägst du dort ein, nicht im
    Chat.“
 
-**Was der Assistent je Schritt zeigt** (Vorschläge):
+**Was der Assistent je Schritt zeigt.** Jeder Schritt bekommt eine Info-Seite
+aus `docs/anleitungen/` (`--anleitung`), damit die Person immer nachlesen
+kann, was passiert und worauf sie achten muss. Fehlt für einen Schritt eine
+passende Seite, eine kurze anlegen.
 
-| Schritt | Aufruf |
+| Schritt | Aufruf (`npm run assistent:zeige -- …`) |
 |---|---|
 | Hetzner-Token | `--etappe B --titel "Token bei Hetzner" --anleitung hetzner-token --zugang HETZNER_TOKEN` |
-| Mailversand | `--etappe B --titel "Mailversand eintragen" --anleitung zugaenge-eingeben --zugang SMTP_HOST --zugang SMTP_PORT --zugang SMTP_BENUTZER --zugang SMTP_PASSWORT --zugang SMTP_ABSENDER` |
-| Server absichern | `--etappe C --titel "Server wird abgesichert" --hinweis "Das dauert einige Minuten. Du musst nichts tun."` |
+| Mailversand | `--etappe B --titel "Mailversand eintragen" --anleitung smtp --zugang SMTP_HOST --zugang SMTP_PORT --zugang SMTP_BENUTZER --zugang SMTP_PASSWORT --zugang SMTP_ABSENDER` |
+| Passwörter sichern | `--etappe B --titel "Passwörter in den Passwort-Manager" --anleitung zugaenge-eingeben --zugang COOLIFY_ADMIN_PASSWORT --zugang ADMIN_SUDO_PASSWORT` |
+| SSH-Schlüssel | `--etappe B --titel "SSH-Schlüssel anlegen" --anleitung ssh-schluessel --ssh-schluessel` |
+| Meldungen | `--etappe C --titel "Meldungen aufs Handy" --anleitung meldungen-ntfy` |
+| Server absichern | `--etappe C --titel "Server wird abgesichert" --anleitung server-absichern --hinweis "Das dauert einige Minuten. Du musst nichts tun."` |
 | DNS von Hand | `--etappe D --titel "DNS-Einträge anlegen" --anleitung dns-von-hand --hinweis "IP-Adresse: <ip>"` |
 | Coolify-Handgriffe | `--etappe D --titel "Coolify vorbereiten" --anleitung coolify-api-token --zugang COOLIFY_URL --zugang COOLIFY_TOKEN` |
-| Plattform ausrollen | `--etappe E --titel "Plattform wird eingerichtet" --hinweis "Das dauert einige Minuten."` |
-| Backup | `--etappe F --titel "Backup einrichten"` |
+| Plattform ausrollen | `--etappe E --titel "Plattform wird eingerichtet" --anleitung plattform-ausrollen` |
+| Backup | `--etappe F --titel "Backup einrichten" --anleitung backup --zugang BACKUP_PASSPHRASE` |
 
 ## Abschnitt 1: Begrüßung und Haftungsausschluss
 

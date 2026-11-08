@@ -63,13 +63,8 @@
   <p class="leise">Claude im Chat führt dich. Diese Seite zeigt, was gerade zu tun ist. Werte, die du hier eingibst, bleiben auf deinem Rechner. Claude sieht sie nicht.</p>
 </main>
 <script>
-  const ANLEITUNGEN = [
-    ['zugaenge-eingeben', 'Zugänge sicher eingeben'],
-    ['hetzner-token', 'Token bei Hetzner erzeugen'],
-    ['coolify-api-token', 'Coolify: Domain, API und Token'],
-    ['dns-von-hand', 'DNS-Einträge von Hand anlegen'],
-    ['github-app', 'GitHub-App in Coolify (Rückfallebene)'],
-  ];
+  let ANLEITUNGEN = [];
+  fetch('/api/anleitungen').then((r) => r.json()).then((l) => { ANLEITUNGEN = l.map((a) => [a.name, a.titel]); letzteZugaenge = ''; laden(); }).catch(() => {});
   const $ = (id) => document.getElementById(id);
   const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (z) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[z]);
   let letzterSchritt = '';
