@@ -25,26 +25,40 @@ Code und Migrationen liegen in GitHub und brauchen kein Server-Backup.
 - Verschlüsselt. Den Schlüssel bzw. die Passphrase im Passwort-Manager des
   Unternehmens ablegen, nicht nur auf dem Server.
 
-## Weg festlegen
+## So ist es eingerichtet
 
-Für das Backup gibt es zwei Wege. Welcher passt, klärt `/plattform-einrichten`
-mit der Person und hält ihn unter „Entscheidungen“ in `docs/plattform.md`
-fest. Bei beiden gilt: Claude schlägt Befehle und Einstellungen in der
-aktuellen Doku nach (server-starter, Coolify), nicht aus dem Gedächtnis.
+`npm run einrichten:backup -- einrichten` richtet alles ein, Claude führt
+es in `/plattform-einrichten` aus. Grundlage ist der Baustein „backup“ des
+server-starter (borgmatic):
 
-| Weg | Datenbank | Dateien | Gut, wenn |
-|---|---|---|---|
-| **A: server-starter** | Dump der Datenbank vor jedem Backup, mit dem Baustein Backup des server-starter (borgmatic) | Verzeichnis des Volumes mit im Backup | der server-starter ohnehin das Backup des Servers macht. Ein Werkzeug, ein Restore-Test-Ablauf, Meldung bei Fehler und Ausbleiben |
-| **B: Coolify plus server-starter** | geplante Backups der Datenbank in Coolify auf einen S3-kompatiblen Speicher | Verzeichnis des Volumes im Backup des server-starter | die Datenbank-Sicherung in der Oberfläche von Coolify sichtbar sein soll |
+| Was | Wie |
+|---|---|
+| Ziel | Hetzner Storage Box (Name `backup-plattform`), Zugriff nur mit einem eigenen Schlüssel des Servers |
+| Datenbank | vor jedem Backup `pg_dump` aus dem Container der Datenbank in Coolify |
+| Dateien | das Volume `plattform-dateien`, dazu `/etc` und `/opt/stacks` |
+| Verschlüsselung | Passphrase `BACKUP_PASSPHRASE`, liegt in den Zugängen und **muss im Passwort-Manager liegen** |
+| Zeitpunkt | täglich um 0.30 Uhr, vor den automatischen Updates |
+| Aufbewahrung | 7 tägliche, 4 wöchentliche, 6 monatliche Sicherungen |
+| Meldung bei Fehlern | über ntfy (`notify_url` des server-starter) |
+| Meldung bei Ausbleiben | optional über healthchecks.io |
 
-**Empfehlung für Einsteiger: Weg A**, weil ein Werkzeug für alles weniger
-Stellen hat, an denen etwas schiefgehen kann, und der server-starter einen
-Restore-Test mitbringt.
+Weitere Befehle:
+
+- `npm run einrichten:backup -- sichern --server <ip>`: Backup sofort
+- `npm run einrichten:backup -- restore-test --server <ip>`: Restore-Test
+
+Für die Datenbank gäbe es auch die geplanten Backups von Coolify selbst
+(auf S3-kompatiblen Speicher). Die Vorlage nutzt sie nicht, damit ein
+Werkzeug alles sichert und ein Restore-Test alles prüft.
 
 ## Restore-Test
 
-Ziel ist, festzustellen, dass sich die Daten zurückholen lassen. Wie, hängt
-vom Weg ab. Das Ergebnis muss immer dasselbe sein:
+Ziel ist, festzustellen, dass sich die Daten zurückholen lassen.
+`npm run einrichten:backup -- restore-test` erledigt die Punkte 1, 2 und 4
+automatisch: Es holt das neueste Archiv zurück (Playbook des
+server-starter), spielt den Dump in eine frische Test-Datenbank in einem
+eigenen Container ein, zählt Tabellen und Personen und räumt danach auf.
+Punkt 3 einmal mit der Person prüfen. Das Ergebnis muss sein:
 
 1. Das neueste Backup lässt sich öffnen (Passphrase aus dem Passwort-Manager,
    nicht vom Server).
@@ -62,7 +76,11 @@ am Backup. `/plattform-check` erinnert daran.
 
 ## Meldung bei Fehlern
 
-Ein Backup, das still ausfällt, merkt niemand. Es muss eine Meldung kommen,
-wenn ein Backup fehlschlägt **oder ausbleibt** (der server-starter kann
-beides). Eine Testmeldung einmal auslösen und bestätigen, dass sie ankommt
-(Pflichtpunkt L7).
+Ein Backup, das still ausfällt, merkt niemand.
+
+- **Fehlschlag (Pflicht, L7):** Der server-starter meldet über ntfy. Eine
+  Testmeldung einmal auslösen und bestätigen, dass sie ankommt.
+- **Ausbleiben (empfohlen):** Läuft das Backup gar nicht mehr (Server aus,
+  Dienst kaputt), meldet sich niemand. Dafür ein Check bei healthchecks.io
+  (kostenlos, eigenes Konto): täglich, Kulanz 2 Stunden. Die Ping-Adresse
+  bekommt `einrichten:backup` mit `--healthcheck <url>`.

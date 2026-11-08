@@ -13,6 +13,7 @@ const ERZEUGEN = {
   SITZUNG_GEHEIMNIS: async () => randomBytes(48).toString('base64url'),
   COOLIFY_ADMIN_PASSWORT: () => passwortErzeugen(28),
   ADMIN_SUDO_PASSWORT: () => passwortErzeugen(24),
+  BACKUP_PASSPHRASE: () => passwortErzeugen(32),
 };
 
 const [befehl, nameNeu] = process.argv.slice(2);

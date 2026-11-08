@@ -1,0 +1,209 @@
+// Backup der Plattform mit dem Backup-Baustein des server-starter (borgmatic), Ziel Hetzner Storage Box.
+//
+//   npm run einrichten:backup -- einrichten --server <ip> [--admin admin] [--healthcheck <url>]
+//   npm run einrichten:backup -- sichern --server <ip>          ein Backup sofort laufen lassen
+//   npm run einrichten:backup -- restore-test --server <ip>     Restore-Test mit Probe in einer frischen Datenbank
+//
+// „einrichten“:
+//   1. Backup-Schlüssel auf dem Server anlegen (dort, wo ihn der server-starter erwartet)
+//   2. Storage Box bei Hetzner bestellen, gleich mit diesem Schlüssel (kein Passwort, kein Handgriff)
+//   3. Container der Datenbank (über die Coolify-API) und Ordner des Volumes ermitteln
+//   4. Inventar auf dem Server ergänzen, Baustein „backup“ des server-starter einrichten
+//   5. erstes Backup, dann Restore-Test
+//
+// Liest ADMIN_SUDO_PASSWORT, BACKUP_PASSPHRASE, HETZNER_TOKEN und COOLIFY_URL/COOLIFY_TOKEN aus
+// den Zugängen und zeigt keinen davon an. Ungetestet gegen echte Konten.
+
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { brauche } from '../lib/zugaenge.mjs';
+import { abbrechen, argumente, aufruf, pflicht, warten } from './lib/werkzeug.mjs';
+
+const ZIEL = '/opt/server-starter';
+const VENV = '/opt/server-starter-venv';
+const HOST_VARS = `${ZIEL}/inventory/host_vars/plattform.yml`;
+const SCHLUESSEL = '/root/.ssh/id_ed25519_backup'; // Pfad und Kommentar wie im server-starter (roles/backup)
+const STORAGE_BOX_NAME = 'backup-plattform';
+
+const befehl = process.argv[2];
+const a = argumente();
+const server = pflicht(a, 'server', '1.2.3.4');
+const admin = a.admin ?? 'admin';
+const SSH = ['-o', 'BatchMode=yes', '-o', 'ConnectTimeout=15', '-o', 'StrictHostKeyChecking=accept-new', '-o', 'ControlPath=none'];
+
+/** Befehl als root auf dem Server (über den Admin-User und sudo; Passwort per stdin). */
+function fern(skript, { zeigen = false } = {}) {
+  const passwort = brauche('ADMIN_SUDO_PASSWORT');
+  const r = spawnSync('ssh', [...SSH, `${admin}@${server}`, "sudo -S -p '' bash -s"], {
+    input: `${passwort}\n${skript}\n`,
+    encoding: 'utf8',
+    stdio: zeigen ? ['pipe', 'inherit', 'inherit'] : 'pipe',
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  return r;
+}
+
+function oderAbbrechen(r, was) {
+  if (r.status !== 0) abbrechen(`${was} ist fehlgeschlagen.${r.stderr ? `\n${r.stderr.trim().slice(-1500)}` : ''}`);
+  return (r.stdout ?? '').trim();
+}
+
+/** Läuft ein Playbook des server-starter auf dem Server, Geheimnisse nur kurz als Datei (600). */
+function playbook(datei, zusatz = '', geheimnisse = {}) {
+  const yaml = Object.entries(geheimnisse)
+    .map(([k, v]) => `${k}: ${JSON.stringify(v)}`)
+    .join('\n');
+  const tmp = '/root/.dmos-geheim.yml';
+  return fern(
+    [
+      'set -e',
+      `umask 077; cat > ${tmp} <<'DMOS_ENDE'\n${yaml}\nDMOS_ENDE`,
+      `trap 'rm -f ${tmp}' EXIT`,
+      `cd ${ZIEL} && ${VENV}/bin/ansible-playbook ${datei} -e ansible_user=${admin} -e @${tmp} ${zusatz}`,
+    ].join('\n'),
+    { zeigen: true },
+  );
+}
+
+async function storageBox(pubKey) {
+  const token = brauche('HETZNER_TOKEN');
+  const api = (m, p, d) => aufruf('https://api.hetzner.com/v1', token, m, p, d);
+  let { storage_boxes: boxen } = await api('GET', `/storage_boxes?name=${STORAGE_BOX_NAME}`);
+  if (!boxen.length) {
+    console.log(`▸ Storage Box „${STORAGE_BOX_NAME}“ bei Hetzner bestellen (mit dem Schlüssel des Servers)`);
+    const tmp = mkdtempSync(join(tmpdir(), 'dmos-'));
+    try {
+      writeFileSync(join(tmp, 'server.pub'), `${pubKey}\n`);
+      const skript = join(dirname(fileURLToPath(import.meta.url)), 'hetzner.mjs');
+      const r = spawnSync(process.execPath, [skript, 'storage-box', '--name', STORAGE_BOX_NAME, '--ssh-datei', join(tmp, 'server.pub')], { stdio: 'inherit' });
+      if (r.status !== 0) abbrechen('Die Storage Box konnte nicht angelegt werden.');
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  } else {
+    console.log(`▸ Storage Box „${STORAGE_BOX_NAME}“ gibt es schon`);
+  }
+  for (let i = 0; i < 60; i++) {
+    ({ storage_boxes: boxen } = await api('GET', `/storage_boxes?name=${STORAGE_BOX_NAME}`));
+    const b = boxen[0];
+    if (b?.status === 'active' && b.username && b.server) return b;
+    await warten(5000);
+  }
+  abbrechen('Die Storage Box ist nach fünf Minuten noch nicht bereit. Später erneut ausführen.');
+}
+
+async function datenbankContainer() {
+  if (typeof a['db-container'] === 'string') return a['db-container'];
+  const basis = `${brauche('COOLIFY_URL').replace(/\/+$/, '')}/api/v1`;
+  const dbs = await aufruf(basis, brauche('COOLIFY_TOKEN'), 'GET', '/databases');
+  const db = (Array.isArray(dbs) ? dbs : []).find((d) => d.name === 'plattform-datenbank');
+  if (!db) abbrechen('Datenbank „plattform-datenbank“ in Coolify nicht gefunden. Ist die Plattform eingerichtet?');
+  return db.uuid; // Coolify benennt den Container der Datenbank nach ihrer uuid
+}
+
+async function restoreTest() {
+  console.log('▸ Restore-Test des server-starter (neuestes Archiv zurückholen, Dumps prüfen)');
+  const r = playbook('playbooks/restore-test.yml', '-e restore_cleanup=false');
+  if (r.status !== 0) abbrechen('Der Restore-Test des server-starter ist fehlgeschlagen. Ausgabe oben lesen.');
+
+  console.log('▸ Probe: Dump in eine frische Test-Datenbank einspielen und Einträge zählen');
+  const probe = fern(
+    [
+      'set -e',
+      'dir=$(ls -dt /var/tmp/restore-test-* | head -1)',
+      'dump=$(find "$dir" -name "*-postgres.sql.gz" ! -name "*-globals.sql.gz" | head -1)',
+      '[ -n "$dump" ] || { echo "Kein Datenbank-Dump im Archiv gefunden." >&2; exit 3; }',
+      'quelle=$(basename "$dump" | sed "s/-postgres.sql.gz$//")',
+      'bild=$(docker inspect -f "{{.Config.Image}}" "$quelle" 2>/dev/null || echo postgres:17-alpine)',
+      'docker rm -f dmos-restore-test >/dev/null 2>&1 || true',
+      'docker run -d --name dmos-restore-test -e POSTGRES_PASSWORD=restore-test "$bild" >/dev/null',
+      'for i in $(seq 1 30); do docker exec dmos-restore-test pg_isready -U postgres >/dev/null 2>&1 && break; sleep 2; done',
+      'zcat "$dump" | docker exec -i dmos-restore-test psql -q -U postgres -d postgres >/dev/null',
+      'tabellen=$(docker exec dmos-restore-test psql -tA -U postgres -d postgres -c "select count(*) from information_schema.tables where table_schema=\'public\'")',
+      'nutzer=$(docker exec dmos-restore-test psql -tA -U postgres -d postgres -c "select count(*) from nutzer" 2>/dev/null || echo "keine Tabelle nutzer")',
+      'docker rm -f dmos-restore-test >/dev/null',
+      'rm -rf "$dir"',
+      'echo "tabellen=$tabellen nutzer=$nutzer"',
+    ].join('\n'),
+  );
+  const ergebnis = oderAbbrechen(probe, 'Die Probe in der Test-Datenbank');
+  const tabellen = Number(ergebnis.match(/tabellen=(\d+)/)?.[1] ?? 0);
+  if (tabellen < 1) abbrechen(`Die Test-Datenbank ist nach dem Einspielen leer (${ergebnis}).`);
+  const heute = new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  console.log(`  ✓ Dump eingespielt: ${ergebnis.replace('tabellen=', '').replace(' nutzer=', ' Tabellen, Personen in „nutzer“: ')}`);
+  console.log(`\nRestore-Test bestanden am ${heute}. Bitte in docs/plattform.md unter „Dienste“ eintragen (Letzter Restore-Test).`);
+}
+
+switch (befehl) {
+  case 'einrichten': {
+    brauche('BACKUP_PASSPHRASE');
+    console.log('▸ Backup-Schlüssel auf dem Server');
+    const pubKey = oderAbbrechen(
+      fern(`[ -f ${SCHLUESSEL} ] || ssh-keygen -q -t ed25519 -N "" -C "backup@plattform" -f ${SCHLUESSEL}\ncat ${SCHLUESSEL}.pub`),
+      'Anlegen des Backup-Schlüssels',
+    ).split('\n').pop();
+
+    const box = await storageBox(pubKey);
+    const repository = `ssh://${box.username}@${box.server}:23/./backups/plattform`;
+
+    console.log('▸ Datenbank und Dateien der Plattform finden');
+    const container = await datenbankContainer();
+    const volume = oderAbbrechen(
+      fern(`docker volume ls --format '{{.Name}}' | grep -m1 'plattform-dateien' || true`),
+      'Suche nach dem Volume',
+    );
+    if (!volume) abbrechen('Das Volume „plattform-dateien“ wurde nicht gefunden. Ist die Plattform ausgerollt?');
+    const quellen = ['/etc', '/opt/stacks', '/var/backups/staging', `/var/lib/docker/volumes/${volume}/_data`];
+
+    console.log('▸ Inventar ergänzen');
+    const zeilen = [
+      '# --- Backup (Digitalmacher-OS, scripts/einrichten/backup.mjs) ---',
+      'backup_enabled: true',
+      `backup_repository: ${JSON.stringify(repository)}`,
+      `backup_source_directories: ${JSON.stringify(quellen)}`,
+      `backup_postgres_dumps: ${JSON.stringify([{ container, user: 'postgres', database: 'postgres' }])}`,
+      `backup_healthcheck_url: ${JSON.stringify(typeof a.healthcheck === 'string' ? a.healthcheck : '')}`,
+    ];
+    oderAbbrechen(
+      fern(
+        [
+          'set -e',
+          `sed -i '/^# --- Backup (Digitalmacher-OS/,$d' ${HOST_VARS}`,
+          `cat >> ${HOST_VARS} <<'DMOS_ENDE'\n${zeilen.join('\n')}\nDMOS_ENDE`,
+        ].join('\n'),
+      ),
+      'Ergänzen des Inventars',
+    );
+
+    console.log('▸ Baustein „backup“ des server-starter einrichten');
+    const r = playbook('playbooks/site.yml', '--tags backup', {
+      admin_password: brauche('ADMIN_SUDO_PASSWORT'),
+      backup_passphrase: brauche('BACKUP_PASSPHRASE'),
+    });
+    if (r.status !== 0) abbrechen('Einrichten des Backups ist fehlgeschlagen. Ausgabe oben lesen.');
+
+    console.log('▸ Erstes Backup (kann einige Minuten dauern)');
+    oderAbbrechen(fern('systemctl start backup.service && date -d @"$(cat /var/lib/backup/last-success)" "+%d.%m.%Y %H:%M"'), 'Das erste Backup');
+    console.log('  ✓ Backup gelaufen');
+
+    await restoreTest();
+    console.log('\nBackup eingerichtet: täglich um 0.30 Uhr, verschlüsselt, auf der Storage Box.');
+    console.log('Die Passphrase (BACKUP_PASSPHRASE) muss im Passwort-Manager liegen. Ohne sie ist das Backup wertlos, wenn der Server weg ist.');
+    break;
+  }
+
+  case 'sichern':
+    oderAbbrechen(fern('systemctl start backup.service && date -d @"$(cat /var/lib/backup/last-success)" "+%d.%m.%Y %H:%M"'), 'Das Backup');
+    console.log('✓ Backup gelaufen');
+    break;
+
+  case 'restore-test':
+    await restoreTest();
+    break;
+
+  default:
+    console.log('Aufruf: npm run einrichten:backup -- einrichten | sichern | restore-test --server <ip>');
+}

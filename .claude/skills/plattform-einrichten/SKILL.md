@@ -153,9 +153,9 @@ liegen).
 3. Mit der Person Servertyp und Ort festlegen (Ausgabe von `pruefen`),
    dann `npm run einrichten:hetzner -- server --name plattform --typ <typ> --ort <ort>`.
    Die IP-Adresse in `docs/plattform.md` eintragen.
-4. Backup-Speicher gleich mit anlegen (Empfehlung):
-   `npm run einrichten:hetzner -- storage-box --name backup --ssh-datei ~/.ssh/id_ed25519.pub`.
-   Die Person übernimmt `STORAGE_BOX_PASSWORT` in den Passwort-Manager.
+
+Den Backup-Speicher (Storage Box) **nicht** hier anlegen. Das macht
+`npm run einrichten:backup` in Abschnitt 8, mit dem Schlüssel des Servers.
 
 **Anderer Anbieter oder Server im Haus:** durch die Oberfläche führen bzw.
 mit der IT klären. Ubuntu LTS in der Version, die der server-starter
@@ -171,8 +171,10 @@ zweite Sitzung. Nichts aus dem server-starter in dieses Repo kopieren.
    Fehl-Logins, automatische Sicherheitsupdates, Kernel-Härtung.
 2. Fragen mit Vorgaben, eine Runde:
    - Name des Admin-Users (Vorgabe `admin`)
-   - Meldungen bei Problemen: ntfy-Adresse oder vorerst keine
-     (Empfehlung: ntfy, sonst bleibt ein ausgefallenes Backup unbemerkt)
+   - Meldungen bei Problemen: ntfy-Adresse (**Pflicht**, Pflichtpunkt L7:
+     sonst bleibt ein fehlgeschlagenes Backup unbemerkt). Bei Bedarf mit der
+     Person ein ntfy-Thema anlegen (App oder ntfy.sh, Thema mit
+     zufälligem Namen).
    - Notzugang: Konsole bei Hetzner ausprobiert? (Pflichtpunkt S6)
 3. `npm run geheimnisse` (legt `ADMIN_SUDO_PASSWORT` an, falls noch
    nicht da). Die Person übernimmt es im eigenen Terminal in den
@@ -258,8 +260,30 @@ Empfehlen, eine zweite Person als Admin einzuladen (Pflichtpunkt L8, gelb).
 Harte Regel: **Die Plattform ist erst fertig, wenn ein Backup von Datenbank
 und hochgeladenen Dateien gelaufen ist, außer Haus liegt, bei Fehlern eine
 Meldung kommt und ein Restore-Test mit Datum in `docs/plattform.md` steht**
-(Pflichtpunkte L5 bis L7). Ablauf nach `docs/backup.md`, Ziel ist die
-Storage Box aus Abschnitt 4.
+(Pflichtpunkte L5 bis L7).
+
+1. Assistent: `npm run assistent:zeige -- --etappe F --titel "Backup einrichten" --hinweis "Das dauert einige Minuten. Du musst nichts tun." --zugang BACKUP_PASSPHRASE`
+2. `npm run geheimnisse` (legt `BACKUP_PASSPHRASE` an). Die Person
+   übernimmt die Passphrase per Knopf im Assistenten in den
+   Passwort-Manager. **Ohne sie ist das Backup wertlos, wenn der Server
+   weg ist.** Erst weiter, wenn sie bestätigt, dass sie dort liegt.
+3. Optional (Empfehlung, gelb): Warnung, wenn das Backup ganz ausbleibt,
+   über healthchecks.io. Die Person legt dort einen Check an (täglich,
+   Kulanz 2 Stunden) und nennt die Ping-Adresse. Sie ist kein Geheimnis.
+4. `npm run einrichten:backup -- einrichten --server <ip> [--admin <name>] [--healthcheck <url>]`
+   Das Skript legt den Backup-Schlüssel auf dem Server an, bestellt die
+   Storage Box bei Hetzner mit diesem Schlüssel, findet Datenbank und
+   Volume, richtet den Baustein „backup“ des server-starter ein, lässt das
+   erste Backup laufen und macht den Restore-Test, inklusive Probe in einer
+   frischen Test-Datenbank.
+5. Meldung bei Fehlern prüfen (L7): die Person bekommt eine Testmeldung
+   über ntfy. Auf dem Server: `server-notify "Test" "Meldung kommt an"`
+   (als root über den Admin-User).
+6. In `docs/plattform.md` eintragen: Backup-Ziel, Datum des ersten Backups
+   und des Restore-Tests (Tabelle „Dienste“), Pflichtpunkte L5 bis L7.
+
+Später: `npm run einrichten:backup -- restore-test --server <ip>` mindestens
+alle drei Monate (erinnert `/plattform-check`). Hintergrund: `docs/backup.md`.
 
 Will die Person das verschieben: unter „Offene Punkte“ mit Datum „Plattform
 läuft ohne geprüftes Backup“ eintragen und bei jeder Sitzung erinnern.

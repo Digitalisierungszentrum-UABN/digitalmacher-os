@@ -26,6 +26,7 @@ export const BEKANNT = {
   SMTP_PASSWORT: 'Passwort für den Mailversand',
   SMTP_ABSENDER: 'Absenderadresse, z. B. plattform@firma.de',
   STORAGE_BOX_PASSWORT: 'Passwort des Backup-Speichers (erzeugt beim Anlegen)',
+  BACKUP_PASSPHRASE: 'Passphrase, mit der das Backup verschlüsselt ist. Ohne sie ist das Backup wertlos (erzeugt von npm run geheimnisse)',
 };
 
 export function lesen() {
