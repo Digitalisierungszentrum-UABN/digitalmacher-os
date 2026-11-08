@@ -45,7 +45,8 @@ test('der Stand wird den Schritten zugeordnet', async () => {
   expect(stand.ausgefuellt).toBe(true);
   expect(stand.schritte.map((s) => s.ampel)).toEqual(['erledigt', 'erledigt', 'gelb', 'offen', 'offen', 'offen']);
   expect(stand.aktuell?.nr).toBe('2');
-  expect(stand.aktuell?.offen[0]).toBe('S2');
+  // S2 fehlt in docs/plattform.md: Der Name kommt aus der Liste der Pflichtpunkte.
+  expect(stand.aktuell?.offen[0]).toBe('S2 Kein Login als root mit Passwort');
   expect(stand.sicherheitshinweise).toEqual(['Coolify aktualisieren']);
   expect(stand.offenePunkte).toEqual(['Zweiten Admin eintragen']);
 });
