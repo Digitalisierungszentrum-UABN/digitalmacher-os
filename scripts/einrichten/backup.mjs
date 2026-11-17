@@ -180,7 +180,20 @@ switch (befehl) {
       'Suche nach dem Volume',
     );
     if (!volume) abbrechen('Das Volume „plattform-dateien“ wurde nicht gefunden. Ist die Plattform ausgerollt?');
-    const quellen = ['/etc', '/opt/stacks', '/var/backups/staging', `/var/lib/docker/volumes/${volume}/_data`];
+    // Coolify selbst mitsichern (Entscheidung 17.11.2026): /data/coolify enthält APP_KEY
+    // (source/.env, verschlüsselt die Geheimnisse in der Datenbank von Coolify), SSH-Schlüssel und
+    // Proxy-Einstellungen. Dazu ein Dump der Datenbank von Coolify. Beides zusammen braucht die
+    // Wiederherstellung laut Doku von Coolify („Back up Coolify“). Eigene Dumps von Coolify unter
+    // /data/coolify/backups sind dann doppelt und bleiben draußen.
+    const coolifyNutzer = oderAbbrechen(
+      fern(`docker ps --format '{{.Names}}' | grep -qx coolify-db && sed -n 's/^DB_USERNAME=//p' /data/coolify/source/.env | tr -d "\\"'" || true`),
+      'Suche nach der Datenbank von Coolify',
+    );
+    const dumps = [{ container, user: 'postgres', database: 'postgres' }];
+    if (coolifyNutzer) dumps.push({ container: 'coolify-db', user: coolifyNutzer, database: 'coolify' });
+    else console.log('  ! Datenbank von Coolify nicht gefunden, nur die Plattform wird gesichert.');
+    const quellen = ['/etc', '/opt/stacks', '/var/backups/staging', `/var/lib/docker/volumes/${volume}/_data`, '/data/coolify'];
+    const ausnahmen = ['/data/coolify/backups'];
 
     console.log('▸ Inventar ergänzen');
     const zeilen = [
@@ -188,7 +201,8 @@ switch (befehl) {
       'backup_enabled: true',
       `backup_repository: ${JSON.stringify(repository)}`,
       `backup_source_directories: ${JSON.stringify(quellen)}`,
-      `backup_postgres_dumps: ${JSON.stringify([{ container, user: 'postgres', database: 'postgres' }])}`,
+      `backup_exclude_patterns: ${JSON.stringify(ausnahmen)}`,
+      `backup_postgres_dumps: ${JSON.stringify(dumps)}`,
       `backup_healthcheck_url: ${JSON.stringify(typeof a.healthcheck === 'string' ? a.healthcheck : '')}`,
     ];
     oderAbbrechen(

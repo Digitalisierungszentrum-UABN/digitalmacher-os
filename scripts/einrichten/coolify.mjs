@@ -51,6 +51,13 @@ switch (befehl) {
       try {
         await api('POST', `/servers/${server[0].uuid}/validate`, {});
         console.log(`✓ Schlüssel darf schreiben, Server „${server[0].name}“ wird geprüft.`);
+        // Ergebnis der Prüfung abwarten: Erreicht Coolify den Server noch (z. B. nach root-begrenzen)?
+        await warten(15_000);
+        const s = await api('GET', `/servers/${server[0].uuid}`);
+        const erreichbar = s.settings?.is_reachable ?? s.is_reachable;
+        const nutzbar = s.settings?.is_usable ?? s.is_usable;
+        console.log(`  ${erreichbar && nutzbar ? '✓' : '✖'} Coolify erreicht den Server (erreichbar: ${erreichbar ? 'ja' : 'nein'}, nutzbar: ${nutzbar ? 'ja' : 'nein'})`);
+        if (!(erreichbar && nutzbar)) abbrechen('Coolify erreicht den Server nicht. In Coolify unter Servers → localhost „Validate“ ansehen.');
       } catch (e) {
         if (e.status === 403) abbrechen('Dem Schlüssel fehlt das Recht „write“. In Coolify unter Keys & Tokens einen neuen anlegen, mit „read“, „write“ und „deploy“, dann neu eintragen.');
         throw e;

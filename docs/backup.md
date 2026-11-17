@@ -13,7 +13,8 @@ Ein Backup, das nie zurückgespielt wurde, ist eine Hoffnung, kein Backup.
 |---|---|---|
 | Datenbank | PostgreSQL in Coolify | alle Daten von Kern und Modulen |
 | Hochgeladene Dateien | Volume der API (`/data/dateien`) | Logos und Dateien aus Modulen |
-| Umgebungsvariablen | in Coolify | gehören in den Passwort-Manager, nicht ins Backup |
+| Coolify | `/data/coolify` (mit `APP_KEY` in `source/.env`, SSH-Schlüssel, Proxy) und ein Dump der Datenbank von Coolify | damit Coolify nach einem Totalausfall samt Einstellungen zurückkommt. Ohne `APP_KEY` sind die Geheimnisse in der Datenbank von Coolify nicht lesbar |
+| Umgebungsvariablen | in Coolify | stecken im Backup von Coolify; die wichtigen gehören trotzdem in den Passwort-Manager |
 
 Code und Migrationen liegen in GitHub und brauchen kein Server-Backup.
 

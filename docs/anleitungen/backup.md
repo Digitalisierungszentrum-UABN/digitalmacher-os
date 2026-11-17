@@ -7,7 +7,7 @@ Claude richtet jetzt das Backup ein. Du musst dabei nur eines tun: die
 
 | | |
 |---|---|
-| **Was gesichert wird** | die Datenbank (alle Daten der Plattform) und hochgeladene Dateien |
+| **Was gesichert wird** | die Datenbank (alle Daten der Plattform), hochgeladene Dateien und Coolify mit seinen Einstellungen |
 | **Wohin** | in einen eigenen Speicher bei Hetzner (Storage Box), getrennt vom Server |
 | **Wann** | jede Nacht um 0.30 Uhr |
 | **Wie lange** | 7 Tage täglich, 4 Wochen wöchentlich, 6 Monate monatlich |
