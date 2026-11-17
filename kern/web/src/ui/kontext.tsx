@@ -66,10 +66,10 @@ export function useProfilSetzen() {
   return wert.setProfil;
 }
 
-/** Setzt Farben und Schrift aus dem Profil als CSS-Variablen. */
+/** Setzt die Farben aus den Einstellungen der Plattform als CSS-Variablen. Schriften kommen aus gestaltung/thema.css. */
 export function farbenSetzen(profil: { erscheinungsbild: Profil['erscheinungsbild'] }) {
   const stil = document.documentElement.style;
-  const { primaerfarbe, aktionsfarbe, akzentfarbe, schrift } = profil.erscheinungsbild;
+  const { primaerfarbe, aktionsfarbe, akzentfarbe } = profil.erscheinungsbild;
   // --marke: Markenfarbe für Flächen und Akzente. --primaer: lesbare Farbe für Knöpfe, Links, Text.
   const aktion = aktionsfarbe ?? primaerfarbe;
   if (primaerfarbe) {
@@ -88,9 +88,6 @@ export function farbenSetzen(profil: { erscheinungsbild: Profil['erscheinungsbil
   }
   if (akzentfarbe) stil.setProperty('--akzent', akzentfarbe);
   else stil.removeProperty('--akzent');
-  // Nur Schriften, die auf den Rechnern vorhanden oder selbst eingebunden sind. Keine Schriften von fremden Servern.
-  if (schrift) stil.setProperty('--schrift', `'${schrift.replace(/'/g, '')}', system-ui, sans-serif`);
-  else stil.removeProperty('--schrift');
 }
 
 /** Weiß oder Schwarz, je nachdem, was auf der Farbe besser lesbar ist. */

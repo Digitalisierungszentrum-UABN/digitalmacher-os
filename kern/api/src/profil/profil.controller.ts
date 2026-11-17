@@ -42,7 +42,7 @@ export class ProfilController {
     private readonly dateien: DateienService,
   ) {}
 
-  /** Für die Anmeldeseite: nur, was ohnehin öffentlich ist (Name, Farben, Logo, rechtliche Links). */
+  /** Für die Anmeldeseite: Name, Farben, Logo, Ansprache, rechtliche Links. Nichts davon ist geheim. */
   @Get('oeffentlich')
   async oeffentlich() {
     const p = await this.profil.lesen();
@@ -117,27 +117,5 @@ export class ProfilController {
     return this.profil.aendern((p) => {
       p.erscheinungsbild[art === 'hell' ? 'logoHell' : 'logoDunkel'] = false;
     }, person.id);
-  }
-
-  @Get('vorschlaege')
-  @UseGuards(AnmeldungGuard, RollenGuard)
-  @Rollen('admin')
-  vorschlaege() {
-    return this.profil.offeneVorschlaege();
-  }
-
-  @Post('vorschlaege/:id/uebernehmen')
-  @UseGuards(AnmeldungGuard, RollenGuard)
-  @Rollen('admin')
-  uebernehmen(@Param('id') id: string, @Person() person: AngemeldetePerson) {
-    return this.profil.vorschlagUebernehmen(id, person.id);
-  }
-
-  @Post('vorschlaege/:id/verwerfen')
-  @UseGuards(AnmeldungGuard, RollenGuard)
-  @Rollen('admin')
-  async verwerfen(@Param('id') id: string, @Person() person: AngemeldetePerson) {
-    await this.profil.vorschlagVerwerfen(id, person.id);
-    return { ok: true };
   }
 }

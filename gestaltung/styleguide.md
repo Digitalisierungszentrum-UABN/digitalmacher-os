@@ -1,8 +1,9 @@
 # Styleguide
 
 Beschreibt, wie die Plattform aussieht und sich anfühlt. Entsteht im Schritt
-Profil (`/profil`) aus Website, vorhandenem Styleguide oder CI-Handbuch des
-Unternehmens. Claude liest ihn vor jedem neuen Modul.
+„Rahmen und Gestaltung“ (`/profil`) aus Website, vorhandenem Styleguide oder
+CI-Handbuch des Unternehmens. Claude liest ihn vor jedem neuen Modul,
+zusammen mit `gestaltung/unternehmen.md`.
 
 Solange hier nichts eingetragen ist, gilt das Grunddesign des Kerns.
 
@@ -18,7 +19,7 @@ klar; viel Weißraum, kräftige Überschriften“. -->
 
 ## Farben
 
-Stehen im Profil (Admin → Profil), nicht hier:
+Werte stehen in den Einstellungen der Plattform (Admin → Plattform, Startwerte in `gestaltung/plattform.json`), hier nur die Rollen:
 
 | Rolle | Wert | Wofür |
 |---|---|---|
@@ -46,7 +47,7 @@ warum sie gewählt wurde. Schriftdateien mit Weblizenz können später in
 
 ## Texte
 
-Ansprache und Tonalität stehen im Profil. Hier nur, was für Oberflächen gilt,
+Ansprache, Ton und Begriffe stehen in `gestaltung/unternehmen.md`. Hier nur, was für Oberflächen gilt,
 z. B. „Knöpfe als Verb: Speichern, Anlegen, Senden“.
 
 ## Für neue Module

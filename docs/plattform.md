@@ -25,7 +25,8 @@ Tokens). Nur, wo sie liegen (z. B. „Passwort-Manager, Eintrag Coolify“).
 ## Vision
 
 Im ersten Schritt der Einrichtung festgelegt, nur das Minimum. Name und Zweck
-gehen ins Profil (Bereich „Plattform“).
+gehen in die Einstellungen der Plattform (`gestaltung/plattform.json`,
+später Admin → Plattform).
 
 | | |
 |---|---|

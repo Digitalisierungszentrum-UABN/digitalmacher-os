@@ -1,11 +1,12 @@
 /*
   Thema des Unternehmens. Wird nach dem Grunddesign des Kerns geladen und überschreibt dessen
-  Stellschrauben (Liste mit Erklärung: kern/web/src/ui/stil.css). Entsteht im Schritt Profil
-  (/profil) aus Website und Styleguide des Unternehmens; Beschreibung in gestaltung/styleguide.md.
+  Stellschrauben (Liste mit Erklärung: kern/web/src/ui/stil.css). Entsteht im Schritt „Rahmen und
+  Gestaltung“ (/profil) aus Website und Styleguide des Unternehmens; Beschreibung in gestaltung/styleguide.md.
 
   Regeln:
-  - Farben NICHT hier, sondern im Profil (Primärfarbe, Farbe für Knöpfe und Links, Akzentfarbe).
-    Ausnahme: Farben, die nicht im Profil stehen, z. B. --seite oder --nav-hintergrund.
+  - Farben NICHT hier, sondern in den Einstellungen der Plattform (Admin → Plattform: Markenfarbe,
+    Farbe für Knöpfe und Links, Akzentfarbe; Startwerte in gestaltung/plattform.json).
+    Ausnahme: Farben, die dort nicht stehen, z. B. --seite oder --nav-hintergrund.
   - Schriften nur aus gestaltung/schriften/ (selbst gehostet), nie von fremden Servern.
   - Nur Variablen setzen, keine Klassen umbauen. Dann bleiben Module und Updates des Kerns heil.
 

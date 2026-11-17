@@ -265,8 +265,8 @@ for (const id of alleModule) {
 schritt('UI-Regeln in den Modulen');
 const UI_REGELN = [
   [/<(button|input|select|textarea|table|form)\b/g, (t) => `rohes <${t[1]}>. Bausteine aus @kern/ui verwenden (Knopf, Textfeld, Tabelle, Formular …).`],
-  [/#[0-9a-fA-F]{3,8}\b(?![\w-])/g, (t) => `eigener Farbwert ${t[0]}. Farben kommen aus dem Profil.`],
-  [/\b(rgba?|hsla?)\s*\(/g, (t) => `eigener Farbwert ${t[1]}(…). Farben kommen aus dem Profil.`],
+  [/#[0-9a-fA-F]{3,8}\b(?![\w-])/g, (t) => `eigener Farbwert ${t[0]}. Farben kommen aus Admin → Plattform.`],
+  [/\b(rgba?|hsla?)\s*\(/g, (t) => `eigener Farbwert ${t[1]}(…). Farben kommen aus Admin → Plattform.`],
   [/\bstyle\s*=\s*[{"']/g, () => 'eigenes Layout per style=. Stapel, Reihe, Raster und Karte verwenden.'],
   [/import\s+['"][^'"]+\.css['"]/g, () => 'eigene CSS-Datei. Module bringen keine eigenen Stile mit.'],
   [/process\.env/g, () => 'process.env im Frontend. Geheimnisse gehören ins Backend.'],

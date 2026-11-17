@@ -53,16 +53,17 @@ Bestätigung), nicht im Modul nachgebaut.
   Weiterleitung ins Leere.
 - **Fachbegriffe** immer in derselben Sprache und Schreibweise. Was im
   Modul „Kunde“ heißt, heißt nicht an anderer Stelle „Klient“.
-- **Ansprache** nach dem Profil (`useProfil().ansprache`): du oder Sie,
-  durchgehend.
+- **Ansprache und Ton** nach `gestaltung/unternehmen.md`: du oder Sie,
+  durchgehend, Begriffe wie dort festgelegt.
 - **Datum** in der Oberfläche als `08.11.2026`, Uhrzeit als `9.30 Uhr`.
 
-## Design-Tokens aus dem Profil
+## Design-Tokens
 
-Farben, Logo und Schrift kommen aus dem Unternehmensprofil. Der Kern setzt
-sie als CSS-Variablen, die Bausteine nutzen sie. Module setzen **keine
-eigenen Farben, Schriften oder Abstände.** Ändert sich das Profil, ändern
-sich alle Module mit.
+Farben und Logo kommen aus den Einstellungen der Plattform (Admin →
+Plattform), Schriften, Rundungen und Abstände aus `gestaltung/thema.css`.
+Der Kern setzt beides als CSS-Variablen, die Bausteine nutzen sie. Module
+setzen **keine eigenen Farben, Schriften oder Abstände.** Ändert sich etwas
+davon, ändern sich alle Module mit.
 
 ## Was `npm run pruefen` in Modulen meldet
 

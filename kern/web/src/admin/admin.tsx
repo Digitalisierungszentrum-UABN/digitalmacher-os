@@ -8,7 +8,6 @@ import { ModulUebersicht } from './module';
 import { ProfilBearbeiten } from './profil';
 import { Sicherheit } from './sicherheit';
 import { Team } from './team';
-import { Vorschlaege } from './vorschlaege';
 import { Zugang } from './zugang';
 
 const modulEinstellungen = new Map<string, React.LazyExoticComponent<ComponentType>>();
@@ -46,10 +45,9 @@ export function AdminSeite() {
     inhalt = (
       <Reiter
         eintraege={[
-          { id: 'profil', titel: 'Profil', inhalt: <ProfilBearbeiten /> },
+          { id: 'plattform', titel: 'Plattform', inhalt: <ProfilBearbeiten /> },
           { id: 'team', titel: 'Team', inhalt: <Team /> },
           { id: 'zugang', titel: 'Zugang', inhalt: <Zugang /> },
-          { id: 'vorschlaege', titel: 'Vorschläge', inhalt: <Vorschlaege /> },
         ]}
       />
     );
@@ -79,7 +77,7 @@ export function AdminSeite() {
   }
 
   return (
-    <Seite titel="Admin" beschreibung="Profil, Team und Zugang, Module mit Freigaben, Sicherheit und die Einstellungen der Module.">
+    <Seite titel="Admin" beschreibung="Plattform, Team und Zugang, Module mit Freigaben, Sicherheit und die Einstellungen der Module.">
       <nav className="k-reiter-leiste" aria-label="Bereiche">
         {reiter.map((r) => (
           <Link key={r.id} to={`/admin/${r.id}`} className={`k-reiter${r.id === bereich ? ' aktiv' : ''}`} aria-current={r.id === bereich ? 'page' : undefined}>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vorschau der Gestaltung</title>
-<!-- Genau die Gestaltung der Plattform: Grunddesign des Kerns, Thema des Unternehmens, Farben aus docs/profil.json.
+<!-- Genau die Gestaltung der Plattform: Grunddesign des Kerns, Thema des Unternehmens, Farben aus gestaltung/plattform.json.
      Die Bausteine unten bilden die Ausgabe von @kern/ui nach (gleiche Klassen). -->
 <link rel="stylesheet" href="/vorschau/kern.css">
 <link rel="stylesheet" href="/vorschau/thema.css">
@@ -95,11 +95,10 @@
     const e = p.erscheinungsbild ?? {};
     const stil = document.documentElement.style;
     const aktion = e.aktionsfarbe || e.primaerfarbe;
-    for (const k of ['--marke', '--marke-text', '--primaer', '--primaer-text', '--akzent', '--schrift']) stil.removeProperty(k);
+    for (const k of ['--marke', '--marke-text', '--primaer', '--primaer-text', '--akzent']) stil.removeProperty(k);
     if (e.primaerfarbe) { stil.setProperty('--marke', e.primaerfarbe); stil.setProperty('--marke-text', textFarbe(e.primaerfarbe)); }
     if (aktion) { stil.setProperty('--primaer', aktion); stil.setProperty('--primaer-text', textFarbe(aktion)); }
     if (e.akzentfarbe) stil.setProperty('--akzent', e.akzentfarbe);
-    if (e.schrift) stil.setProperty('--schrift', `'${e.schrift.replace(/'/g, '')}', system-ui, sans-serif`);
     const name = p.plattform?.name || p.identitaet?.name || 'Plattform';
     const sie = p.ansprache?.form === 'Sie';
     document.getElementById('kopf').innerHTML = '';

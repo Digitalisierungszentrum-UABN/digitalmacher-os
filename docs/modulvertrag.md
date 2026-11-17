@@ -63,7 +63,7 @@ export default defineModul({
 | `icon` | ja | Name aus der Icon-Liste des Kerns (`kern/web/src/ui/icons.tsx`) |
 | `standardRollen` | ja | Rollen, die das Modul ohne Einzelfreigabe benutzen dürfen: `team`, `leitung`, `admin` |
 | `adminReiter` | nein | Titel des eigenen Reiters im Admin. Dann ist `web/Einstellungen.tsx` Pflicht |
-| `liest` | ja | was das Modul aus dem Profil liest, z. B. `profil.name`, `profil.ansprache`, `profil.farben`, `team`. Leere Liste, wenn nichts |
+| `liest` | ja | was das Modul aus den Einstellungen der Plattform liest, z. B. `profil.ansprache`, `profil.plattform`, `team`. Leere Liste, wenn nichts |
 | `bietetAn` | nein | Schnittstellen, die das Modul anderen anbietet, mit Beschreibung, Eingabe und Antwort. Siehe „Verbindungen zwischen Modulen“ |
 | `nutzt` | nein | Namen von Schnittstellen anderer Module, die das Modul nutzt, wenn sie installiert sind, z. B. `aufgabe.anlegen` |
 | `meldet` | nein | Ereignisse, die das Modul meldet, mit Beschreibung und Daten, z. B. `aufgabe.erledigt` |
@@ -79,7 +79,7 @@ von Frontend und Backend gleichermaßen gelesen.
 - Rollen beschreiben Rechte, keine Hierarchie:
   - `team`: Mitarbeitende, die Module benutzen
   - `leitung`: wie `team`, dazu Auswertungen und Einstellungen, die das Modul ausdrücklich für die Leitung vorsieht
-  - `admin`: verwaltet Plattform, Profil, Nutzende und Freigaben
+  - `admin`: verwaltet Plattform, Nutzende und Freigaben
 - **Rolle = Voreinstellung, Person = Ausnahme.** `standardRollen` legt fest,
   wer ein Modul benutzen darf. Im Admin kann eine einzelne Person zusätzlich
   freigeschaltet oder ausgeschlossen werden.
@@ -101,8 +101,11 @@ von Frontend und Backend gleichermaßen gelesen.
 - Daten kommen nur über die API: `api.get('/module/<id>/...')` aus `@kern/ui`.
   Kein direkter Zugriff auf Datenbank, Geheimnisse oder fremde Dienste aus
   dem Browser.
-- Unternehmensdaten nur über `useProfil()`. Die angemeldete Person über
+- Einstellungen der Plattform (Name, Ansprache, Farben, Logo, rechtliche
+  Links) nur über `useProfil()`. Die angemeldete Person über
   `useSitzung()`.
+- Texte schreibt Claude nach `gestaltung/unternehmen.md` (Ton, Begriffe)
+  fest ins Modul.
 - `web/Einstellungen.tsx` exportiert als `default` den Inhalt des
   Admin-Reiters. Speichern über die API des Moduls.
 
@@ -117,7 +120,7 @@ von Frontend und Backend gleichermaßen gelesen.
 - Eingaben prüfen mit `pruefen(schema, body)` und `z` (zod), beides aus
   `@kern/api`. Bei Fehlern antwortet die API mit verständlichen Meldungen.
 - Datenbankzugriff über `PrismaService` aus `@kern/api`.
-- Unternehmensdaten über `ProfilService` aus `@kern/api`, Mails über
+- Einstellungen der Plattform über `ProfilService` aus `@kern/api`, Mails über
   `MailService`. Keine eigene Mail-Konfiguration im Modul.
 - Einstellungen des Admin-Reiters über
   `EinstellungenService.modul('<id>', standardwerte)` aus `@kern/api`.
@@ -368,8 +371,8 @@ Mitarbeitende sind das Team im Kern, nie eine eigene Tabelle.
 
 ## Texte für Externe
 
-Die Ansprache im Profil (du oder Sie) gilt für die Bedienung der
-Plattform. Texte, die nach außen gehen (Datenschutzerklärung, Mails an
+Die Ansprache der Plattform (du oder Sie, `gestaltung/unternehmen.md` und
+Admin → Plattform) gilt für die Bedienung. Texte, die nach außen gehen (Datenschutzerklärung, Mails an
 Kundschaft, Dokumente), folgen meist einer anderen Ansprache, oft „Sie“.
 Das im Modul getrennt festlegen und im Plan nennen.
 

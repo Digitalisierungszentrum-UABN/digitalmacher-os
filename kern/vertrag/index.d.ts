@@ -87,9 +87,15 @@ export declare function defineModul<T extends Modul>(modul: T): Readonly<T>;
 /** Name der Plattform für Kopfzeile, Mails und Titel: Plattformname, sonst Name des Unternehmens. */
 export declare function plattformName(profil: Pick<Profil, 'plattform' | 'identitaet'>): string;
 
-/** Unternehmensprofil: das gemeinsame Gedächtnis. Gelesen über useProfil() bzw. ProfilService. */
+/**
+ * Einstellungen der Plattform, die sie beim Laufen braucht: Name, Ansprache, Farben, Logo, rechtliche Links.
+ * Gepflegt im Admin (Reiter „Plattform“), Startwerte aus gestaltung/plattform.json.
+ * Gelesen über useProfil() bzw. ProfilService.
+ *
+ * Alles, wonach Claude Module baut (Ton, Kernaussagen, Begriffe, Leistungen, Gestaltung), steht nicht
+ * hier, sondern im Repo unter gestaltung/ (unternehmen.md, styleguide.md, thema.css).
+ */
 export interface Profil {
-  /** Die Plattform selbst, festgelegt im Schritt „Vision“ der Einrichtung */
   plattform: {
     /** Name der Plattform in Kopfzeile, Mails und Titel, z. B. „Werkbank“. Leer = Name des Unternehmens */
     name?: string;
@@ -97,12 +103,8 @@ export interface Profil {
     zweck?: string;
   };
   identitaet: {
+    /** Name des Unternehmens, z. B. im Fuß („Betrieben von …“) */
     name: string;
-    rechtsform?: string;
-    adresse?: string;
-    standorte?: string[];
-    region?: string;
-    gruendungsjahr?: number;
   };
   erscheinungsbild: {
     /** Markenfarbe, z. B. aus dem Logo, als #rrggbb. Für Flächen und Hervorhebungen */
@@ -114,38 +116,17 @@ export interface Profil {
     aktionsfarbe?: string;
     /** zweite Markenfarbe, als #rrggbb */
     akzentfarbe?: string;
-    /** Name einer frei nutzbaren Schrift, sonst Systemschrift */
-    schrift?: string;
     /** gesetzt, wenn ein Logo hochgeladen ist */
     logoHell?: boolean;
     logoDunkel?: boolean;
   };
   ansprache: {
+    /** Für Texte und Mails des Kerns. Module haben ihre Texte fest im Code (gestaltung/unternehmen.md) */
     form: 'du' | 'Sie';
-    tonalitaet?: string;
-    beispieltexte?: string[];
-    verboteneBegriffe?: string[];
-  };
-  kernaussagen: {
-    leitsatz?: string;
-    aussagen?: string[];
-    nieSagen?: string[];
-  };
-  angebot: {
-    leistungen?: string[];
-    branche?: string;
-    zielgruppen?: string[];
-    unterscheidung?: string;
-  };
-  kanaele: {
-    website?: string;
-    social?: { name: string; adresse: string }[];
-    newsletter?: string;
   };
   rechtliches: {
     impressum?: string;
     datenschutz?: string;
-    verantwortlich?: string;
   };
 }
 

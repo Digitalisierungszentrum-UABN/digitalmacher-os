@@ -31,8 +31,8 @@ Runde heraus, wie viel sie weiß, und passe Tiefe und Fachsprache an.
   erreicht werden, was ist wichtig, welche Voraussetzungen gelten?
 - **Nichts erfinden.** Weiß die Person etwas nicht, als offen notieren und
   weitermachen.
-- Ansprache: siehe Unternehmensprofil (Feld Ansprache). Bis das Profil
-  steht: „du“. Immer Deutsch mit echten Umlauten.
+- Ansprache: siehe `gestaltung/unternehmen.md` (Ansprache und Ton). Bis
+  das steht: „du“. Immer Deutsch mit echten Umlauten.
 
 ## Zuerst lesen
 
@@ -120,10 +120,13 @@ Runde heraus, wie viel sie weiß, und passe Tiefe und Fachsprache an.
   Felder bekommt. „Fahrzeuge pflegst du schon im Modul Fahrzeugstamm. Dort
   ergänzen, verbinden oder neu?“ Naheliegende Verbindungen von dir aus
   vorschlagen; die Person entscheidet.
-- **Unternehmensdaten nur aus dem Profil lesen** (`useProfil()` im Frontend,
-  `ProfilService` im Backend). Module speichern keine Kopien davon. Ein
-  Modul darf Änderungen am Profil vorschlagen, übernommen werden sie erst
-  nach Bestätigung im Admin.
+- **Rahmen für Module: `gestaltung/`.** Vor jedem Modul `unternehmen.md`
+  (Ton, Begriffe, Kernaussagen, Angebot) und `styleguide.md` lesen und
+  danach bauen. Gepflegt im Repo, im Chat mit Claude.
+- **Einstellungen der Plattform nur über `useProfil()` bzw.
+  `ProfilService` lesen:** Name, Ansprache (du/Sie), Farben, Logo,
+  rechtliche Links. Gepflegt im Admin (Admin → Plattform), Module speichern
+  keine Kopien davon.
 - **UI nur aus den Bausteinen des Kerns** (`@kern/ui`). Keine rohen
   `<button>`, keine eigenen Farben, keine eigenen Layouts. Speichern unten
   rechts, Löschen immer mit Bestätigung, Listen immer mit Leerzustand.

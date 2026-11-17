@@ -12,13 +12,13 @@ const SCHLUESSEL = 'kern.profil';
 const LOGO_ENDUNGEN = ['svg', 'png', 'webp', 'jpg'];
 
 /**
- * Startprofil: Beim allerersten Start übernimmt die Plattform das Profil aus dem Repo
- * (docs/profil.json und Logos aus docs/profil-dateien/). So stimmen Name, Texte und Gestaltung
- * schon bei der ersten Mail. Danach ist das Profil in der Datenbank maßgeblich und wird im Admin
- * gepflegt; die Datei wird nie wieder gelesen, auch wenn sie sich ändert.
+ * Startwerte: Beim allerersten Start übernimmt die Plattform ihre Einstellungen aus dem Repo
+ * (gestaltung/plattform.json und Logos gestaltung/logo-hell.<endung>, logo-dunkel.<endung>).
+ * So stimmen Name, Farben und Logo schon bei der ersten Mail. Danach sind die Einstellungen in der
+ * Datenbank maßgeblich (Admin → Plattform); die Datei wird nie wieder gelesen.
  *
- * Ort der Dateien: Umgebungsvariable STARTPROFIL_ORDNER, sonst „docs“ zwei Ebenen über dem
- * Arbeitsverzeichnis der API (im Container /app/docs).
+ * Ort der Dateien: Umgebungsvariable STARTPROFIL_ORDNER, sonst „gestaltung“ zwei Ebenen über dem
+ * Arbeitsverzeichnis der API (im Container /app/gestaltung).
  */
 @Injectable()
 export class StartprofilService implements OnApplicationBootstrap {
@@ -45,23 +45,23 @@ export class StartprofilService implements OnApplicationBootstrap {
     const vorhanden = await this.prisma.einstellung.findUnique({ where: { schluessel: SCHLUESSEL } });
     if (vorhanden) return;
 
-    const ordner = process.env.STARTPROFIL_ORDNER ?? resolve(process.cwd(), '../../docs');
-    const datei = join(ordner, 'profil.json');
+    const ordner = process.env.STARTPROFIL_ORDNER ?? resolve(process.cwd(), '../../gestaltung');
+    const datei = join(ordner, 'plattform.json');
     if (!existsSync(datei)) return;
 
     const { stand: _stand, ...roh } = JSON.parse(readFileSync(datei, 'utf8')) as Record<string, unknown>;
     const ergebnis = profilSchema.safeParse(roh);
     if (!ergebnis.success) {
-      this.logger.warn(`docs/profil.json passt nicht zum Profil: ${ergebnis.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`);
+      this.logger.warn(`gestaltung/plattform.json passt nicht zu den Einstellungen: ${ergebnis.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`);
       return;
     }
     const profil = ergebnis.data;
 
     for (const variante of ['hell', 'dunkel'] as const) {
-      const endung = LOGO_ENDUNGEN.find((e) => existsSync(join(ordner, 'profil-dateien', `logo-${variante}.${e}`)));
+      const endung = LOGO_ENDUNGEN.find((e) => existsSync(join(ordner, `logo-${variante}.${e}`)));
       const feld = variante === 'hell' ? 'logoHell' : 'logoDunkel';
       if (endung) {
-        await this.dateien.speichern('kern', `logo-${variante}.${endung}`, readFileSync(join(ordner, 'profil-dateien', `logo-${variante}.${endung}`)));
+        await this.dateien.speichern('kern', `logo-${variante}.${endung}`, readFileSync(join(ordner, `logo-${variante}.${endung}`)));
         profil.erscheinungsbild[feld] = true;
       } else {
         profil.erscheinungsbild[feld] = false;

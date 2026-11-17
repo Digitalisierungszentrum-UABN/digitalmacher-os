@@ -184,7 +184,7 @@ function vorschauDatei(pfad) {
     '/vorschau': [join(dirname(fileURLToPath(import.meta.url)), 'vorschau.html'), 'text/html; charset=utf-8'],
     '/vorschau/kern.css': [join(wurzel, 'kern', 'web', 'src', 'ui', 'stil.css'), 'text/css; charset=utf-8'],
     '/vorschau/thema.css': [join(gestaltung, 'thema.css'), 'text/css; charset=utf-8'],
-    '/vorschau/profil.json': [join(wurzel, 'docs', 'profil.json'), 'application/json; charset=utf-8'],
+    '/vorschau/profil.json': [join(gestaltung, 'plattform.json'), 'application/json; charset=utf-8'],
   };
   if (fest[pfad]) {
     const [datei, typ] = fest[pfad];
@@ -205,7 +205,7 @@ function vorschauDatei(pfad) {
   const logo = pfad.match(/^\/vorschau\/logo\/(hell|dunkel)$/);
   if (logo) {
     for (const endung of ['svg', 'png', 'webp', 'jpg']) {
-      const datei = join(wurzel, 'docs', 'profil-dateien', `logo-${logo[1]}.${endung}`);
+      const datei = join(gestaltung, `logo-${logo[1]}.${endung}`);
       if (existsSync(datei)) return { typ: TYPEN[`.${endung}`], inhalt: readFileSync(datei) };
     }
   }
@@ -262,7 +262,7 @@ const server = createServer(async (anfrage, antwort) => {
     return;
   }
 
-  // ---------- Vorschau der Gestaltung: Grunddesign des Kerns + gestaltung/thema.css + Farben aus docs/profil.json
+  // ---------- Vorschau der Gestaltung: Grunddesign des Kerns + gestaltung/thema.css + Farben aus gestaltung/plattform.json
   if (anfrage.method === 'GET' && url.pathname.startsWith('/vorschau')) {
     const vorschau = vorschauDatei(url.pathname);
     if (!vorschau) {

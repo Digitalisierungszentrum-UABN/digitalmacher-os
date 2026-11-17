@@ -60,13 +60,13 @@ Claude liest das Ergebnis und trägt es ein.
 | L10 | API ohne öffentliche Domain, nur der Web-Dienst spricht mit ihr | rot | Coolify: bei der API keine Domain eingetragen |
 | L11 | GitHub meldet Sicherheitslücken in Paketen (Dependabot alerts an) | gelb | `gh api repos/<repo>/vulnerability-alerts` antwortet ohne Fehler |
 
-## Nach Schritt 4: Profil
+## Nach Schritt 4: Rahmen und Gestaltung
 
 | Nr. | Punkt | Farbe | Wie prüfen |
 |---|---|---|---|
-| U1 | Name, Logo und Farben im Profil (ohne Profil fehlt den Modulen das Design) | gelb | Profil im Admin |
-| U2 | Ansprache festgelegt (du oder Sie) | rot | Profil im Admin |
-| U3 | Impressum und Datenschutzerklärung verlinkt | rot | Profil, Links im Fuß der Plattform |
+| U1 | Name, Logo und Farben gesetzt, Unternehmen und Styleguide beschrieben | gelb | `gestaltung/plattform.json` bzw. Admin → Plattform, `gestaltung/unternehmen.md`, `gestaltung/styleguide.md` |
+| U2 | Ansprache festgelegt (du oder Sie) | rot | `gestaltung/unternehmen.md` und Admin → Plattform |
+| U3 | Impressum und Datenschutzerklärung verlinkt | rot | Admin → Plattform, Links im Fuß der Plattform |
 | U4 | Checkliste Datenschutz durchgesehen (`docs/datenschutz-checkliste.md`) | gelb | Datum in `docs/plattform.md` |
 
 ## Für jedes Modul

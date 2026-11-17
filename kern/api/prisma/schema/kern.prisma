@@ -72,20 +72,6 @@ model Einstellung {
   @@map("einstellung")
 }
 
-/// Vorschlag eines Moduls für eine Änderung am Unternehmensprofil. Wird erst nach Bestätigung übernommen.
-model ProfilVorschlag {
-  id          String   @id @default(cuid())
-  modulId     String
-  /// Pfad im Profil, z. B. "identitaet.adresse"
-  feld        String
-  wert        Json
-  begruendung String?
-  status      String   @default("offen")
-  erstelltAm  DateTime @default(now())
-
-  @@map("profil_vorschlag")
-}
-
 /// Protokoll der Änderungen an Admin-Einstellungen und Zugängen.
 model AdminProtokoll {
   id        String   @id @default(cuid())

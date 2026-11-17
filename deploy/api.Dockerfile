@@ -18,8 +18,8 @@ COPY --from=bau --chown=node:node /app/kern/vertrag ./kern/vertrag
 COPY --from=bau --chown=node:node /app/kern/api/package.json /app/kern/api/prisma.config.ts ./kern/api/
 COPY --from=bau --chown=node:node /app/kern/api/prisma ./kern/api/prisma
 COPY --from=bau --chown=node:node /app/kern/api/dist ./kern/api/dist
-# Startprofil (docs/profil.json, docs/profil-dateien/): nur beim allerersten Start gelesen.
-COPY --from=bau --chown=node:node /app/docs ./docs
+# Startwerte (gestaltung/plattform.json, gestaltung/logo-*): nur beim allerersten Start gelesen.
+COPY --from=bau --chown=node:node /app/gestaltung ./gestaltung
 # Hochgeladene Dateien: in Coolify ein dauerhaftes Volume auf /data/dateien legen.
 RUN mkdir -p /data/dateien && chown node:node /data/dateien
 USER node
