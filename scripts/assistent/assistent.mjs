@@ -3,8 +3,16 @@
 //
 //   npm run assistent                    startet die Seite auf http://localhost:4321
 //                                        (in der Claude-Desktop-App: Vorschau „assistent“ aus .claude/launch.json)
-//   npm run assistent:zeige -- --etappe D --titel "Coolify vorbereiten" --anleitung coolify-api-token
-//                              [--zugang COOLIFY_URL --zugang COOLIFY_TOKEN] [--hinweis "…"]
+//   npm run assistent:zeige -- --art du --etappe D --titel "Coolify vorbereiten" --anleitung coolify-api-token
+//                              [--aufgabe "…" --aufgabe "…"] [--zugang COOLIFY_URL --zugang COOLIFY_TOKEN]
+//                              [--hinweis "…"] [--dauer "ca. 5 Minuten"] [--fertig-wenn "…"]
+//
+// Art des Schritts (was die Person gerade tun soll, oben groß und farbig):
+//   du      Du bist dran: Aufgaben abarbeiten, Felder ausfüllen
+//   frage   Claude hat dir im Chat eine Frage gestellt
+//   claude  Claude arbeitet, du musst nichts tun (mit --dauer)
+//   info    Nur zur Info, nichts zu tun
+//   fertig  Schritt erledigt
 //   npm run assistent:zeige -- --etappe E --titel "Gestaltung" --vorschau   zeigt die Vorschau der Gestaltung
 //   npm run assistent:zeige -- --leeren  zurück zur Übersicht
 //
@@ -54,16 +62,26 @@ if (befehl === 'zeige') {
     console.log('Assistent zeigt wieder die Übersicht.');
     process.exit(0);
   }
-  // mehrere --zugang erlauben
+  // mehrere --zugang und --aufgabe erlauben
   const zugaenge = [];
+  const aufgaben = [];
   const liste = process.argv.slice(3);
   liste.forEach((w, i) => w === '--zugang' && liste[i + 1] && zugaenge.push(liste[i + 1]));
+  liste.forEach((w, i) => w === '--aufgabe' && liste[i + 1] && aufgaben.push(liste[i + 1]));
+  const ARTEN = ['du', 'frage', 'claude', 'info', 'fertig'];
+  if (a.art && !ARTEN.includes(a.art)) { console.error(`--art ist eins von: ${ARTEN.join(', ')}`); process.exit(1); }
+  // Ohne --art: Gibt es etwas zu tun (Felder, Aufgaben, SSH-Schlüssel), ist die Person dran, sonst Info.
+  const art = a.art ?? (zugaenge.length || aufgaben.length || a['ssh-schluessel'] ? 'du' : 'info');
   for (const z of zugaenge) if (!/^[A-Z][A-Z0-9_]*$/.test(z)) { console.error(`Ungültiger Name: ${z}`); process.exit(1); }
   if (a.anleitung && !existsSync(join(anleitungen, `${a.anleitung}.md`))) {
     console.error(`Anleitung docs/anleitungen/${a.anleitung}.md gibt es nicht.`);
     process.exit(1);
   }
   const status = {
+    art,
+    aufgaben,
+    dauer: typeof a.dauer === 'string' ? a.dauer : null,
+    fertigWenn: typeof a['fertig-wenn'] === 'string' ? a['fertig-wenn'] : null,
     sshSchluessel: Boolean(a['ssh-schluessel']),
     vorschau: Boolean(a.vorschau),
     etappe: typeof a.etappe === 'string' ? a.etappe : null,
@@ -74,7 +92,7 @@ if (befehl === 'zeige') {
     seit: new Date().toISOString(),
   };
   writeFileSync(statusDatei, `${JSON.stringify(status, null, 2)}\n`);
-  console.log(`Assistent zeigt: ${status.titel ?? status.anleitung ?? 'Übersicht'}${zugaenge.length ? `, Felder für ${zugaenge.join(', ')}` : ''}.`);
+  console.log(`Assistent zeigt [${art}]: ${status.titel ?? status.anleitung ?? 'Übersicht'}${zugaenge.length ? `, Felder für ${zugaenge.join(', ')}` : ''}${aufgaben.length ? `, ${aufgaben.length} Aufgaben` : ''}.`);
   process.exit(0);
 }
 
@@ -227,6 +245,20 @@ const server = createServer(async (anfrage, antwort) => {
     const text = /^[a-z0-9-]+$/.test(name) ? lesenText(join(anleitungen, `${name}.md`)) : null;
     if (!text) return json(antwort, 404, { fehler: 'Anleitung nicht gefunden' });
     json(antwort, 200, { html: zuHtml(text, '/anleitungen') });
+    return;
+  }
+
+  // Schriften und Logo des Assistenten (scripts/assistent/medien)
+  if (anfrage.method === 'GET' && url.pathname.startsWith('/medien/')) {
+    const ordner = join(dirname(fileURLToPath(import.meta.url)), 'medien');
+    const ziel = resolve(ordner, normalize(decodeURIComponent(url.pathname.slice('/medien/'.length))));
+    const typ = SCHRIFT_TYPEN[extname(ziel).toLowerCase()] ?? TYPEN[extname(ziel).toLowerCase()];
+    if (!ziel.startsWith(ordner + sep) || !typ || !existsSync(ziel)) {
+      antwort.writeHead(404, SICHERHEIT).end();
+      return;
+    }
+    antwort.writeHead(200, { ...SICHERHEIT, 'Content-Type': typ, 'Cache-Control': 'max-age=3600' });
+    antwort.end(readFileSync(ziel));
     return;
   }
 

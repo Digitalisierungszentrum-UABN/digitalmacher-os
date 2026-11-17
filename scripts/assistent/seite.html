@@ -3,64 +3,137 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Einrichtung</title>
+<title>Einrichtung · Digitalmacher-OS</title>
 <style>
-  :root { --primaer:#2f5d8a; --seite:#f5f6f8; --flaeche:#fff; --text:#1c2230; --leise:#5a6373; --linie:#dde1e7; --gut:#1e7a48; --warn:#8f5d00; --fehler:#b42318; color-scheme: light dark; }
-  @media (prefers-color-scheme: dark) { :root { --primaer:#6c9ccc; --seite:#12151b; --flaeche:#1b1f27; --text:#e7e9ee; --leise:#a3abb9; --linie:#323947; --gut:#4cc38a; --warn:#e0a63a; --fehler:#f07167; } }
+  /* Gestaltung des Herausgebers (Digitalisierungszentrum): Markenfarben, eckige Formen,
+     Überschriften in Archivo Black, Text in Public Sans. Beide Schriften frei (OFL), liegen in medien/. */
+  @font-face { font-family: 'Public Sans'; src: url('/medien/public-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'Public Sans'; src: url('/medien/public-sans-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+  @font-face { font-family: 'Public Sans'; src: url('/medien/public-sans-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+  @font-face { font-family: 'Archivo Black'; src: url('/medien/archivo-black-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+
+  :root {
+    --tuerkis: #24b9ce; --gelb: #fabc43; --rot: #eb573f; --gruen: #009878; --lila: #753088;
+    --gruen-dunkel: #13612e; --rot-dunkel: #b82105; --amber: #f5a524;
+    --text: #111; --leise: #555b66; --linie: #e3e5e8; --seite: #f4f5f6; --flaeche: #fff;
+    --schatten: 0 15px 15px -10px rgb(0 0 0 / 6%), 0 1px 3px rgb(0 0 0 / 6%);
+    --titel: 'Archivo Black', 'Arial Black', sans-serif;
+    color-scheme: light;
+  }
   * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size:15px; line-height:1.5; background:var(--seite); color:var(--text); }
-  header { padding:12px 16px; background:var(--primaer); color:#fff; font-weight:600; display:flex; justify-content:space-between; align-items:center; }
-  header small { font-weight:400; opacity:.85; }
-  main { padding:14px; max-width:820px; margin:0 auto; display:flex; flex-direction:column; gap:12px; }
-  .karte { background:var(--flaeche); border:1px solid var(--linie); border-radius:10px; padding:14px 16px; }
-  .karte h2 { margin:0 0 6px; font-size:17px; }
-  .leise { color:var(--leise); font-size:13px; }
-  .etappen { display:flex; flex-wrap:wrap; gap:6px; }
-  .etappe { font-size:12.5px; padding:3px 9px; border-radius:999px; border:1px solid var(--linie); color:var(--leise); white-space:nowrap; }
-  .etappe.erledigt { color:var(--gut); border-color:color-mix(in srgb, var(--gut) 40%, transparent); }
-  .etappe.teilweise { color:var(--warn); border-color:color-mix(in srgb, var(--warn) 40%, transparent); }
-  .etappe.jetzt { background:var(--primaer); color:#fff; border-color:var(--primaer); }
-  .warnung { border-left:4px solid var(--fehler); }
-  .hinweis { border-left:4px solid var(--primaer); }
-  .anleitung h2, .anleitung h3, .anleitung h4 { margin:14px 0 6px; font-size:16px; }
-  .anleitung h2:first-child { margin-top:0; font-size:18px; }
-  .anleitung p { margin:6px 0; }
-  .anleitung img, .anleitung video { max-width:100%; border-radius:8px; border:1px solid var(--linie); margin:6px 0; }
-  .anleitung code { background:color-mix(in srgb, var(--leise) 15%, transparent); padding:1px 5px; border-radius:4px; font-size:13px; }
-  .anleitung pre { background:color-mix(in srgb, var(--leise) 12%, transparent); padding:10px; border-radius:8px; overflow-x:auto; }
-  .anleitung pre code { background:none; padding:0; }
-  .anleitung blockquote { margin:8px 0; padding:4px 12px; border-left:3px solid var(--linie); color:var(--leise); }
-  .anleitung table { border-collapse:collapse; width:100%; font-size:13.5px; margin:6px 0; }
-  .anleitung th, .anleitung td { border:1px solid var(--linie); padding:5px 7px; text-align:left; vertical-align:top; }
-  .anleitung a { color:var(--primaer); }
-  .feld { margin:10px 0; }
-  .feld label { display:block; font-weight:600; font-size:14px; }
-  .feld .erkl { font-size:12.5px; color:var(--leise); margin-bottom:4px; }
-  .zeile { display:flex; gap:8px; }
-  input[type=password] { flex:1; min-width:0; padding:8px 10px; border:1px solid var(--linie); border-radius:6px; background:var(--flaeche); color:var(--text); font:inherit; }
-  button { background:var(--primaer); color:#fff; border:0; border-radius:6px; padding:8px 14px; font:inherit; font-weight:600; cursor:pointer; }
-  button.leise { background:none; color:var(--primaer); padding:4px 0; font-weight:500; }
-  .ok { color:var(--gut); font-weight:600; }
-  .meldung { font-size:13px; margin-top:4px; }
-  .meldung.fehler { color:var(--fehler); }
-  details summary { cursor:pointer; color:var(--leise); font-size:13.5px; }
-  ul.liste { margin:6px 0; padding-left:18px; }
+  body { margin: 0; font-family: 'Public Sans', system-ui, sans-serif; font-size: 15px; line-height: 1.5; background: var(--seite); color: var(--text); }
+  a { color: var(--rot-dunkel); }
+  a:hover { color: var(--gruen-dunkel); }
+  code { background: #eef0f2; padding: 1px 5px; font-size: 13px; }
+
+  /* Kopf */
+  .kopf { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--flaeche); border-bottom: 4px solid var(--tuerkis); position: sticky; top: 0; z-index: 5; }
+  .kopf img { height: 34px; width: auto; }
+  .kopf .marke { font-family: var(--titel); font-size: 16px; line-height: 1.1; }
+  .kopf .marke small { display: block; font-family: 'Public Sans', sans-serif; font-weight: 600; font-size: 12px; color: var(--leise); }
+  .kopf .verbindung { margin-left: auto; font-size: 12px; color: var(--rot-dunkel); font-weight: 600; }
+
+  main { padding: 16px; max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  .karte { background: var(--flaeche); box-shadow: var(--schatten); padding: 18px 20px; }
+  .karte > h2 { font-family: var(--titel); font-weight: 400; font-size: 18px; margin: 0 0 8px; }
+  .leise { color: var(--leise); font-size: 13px; }
+
+  /* Fortschritt: Würfel je Etappe */
+  .fortschritt { display: flex; flex-direction: column; gap: 8px; }
+  .wuerfel { display: flex; gap: 6px; flex-wrap: wrap; }
+  .wuerfel span { width: 30px; height: 30px; display: grid; place-items: center; font-family: var(--titel); font-size: 13px; background: #e8eaed; color: #8a9099; cursor: default; }
+  .wuerfel span.erledigt { background: var(--gruen); color: #fff; }
+  .wuerfel span.teilweise { background: var(--gelb); color: #111; }
+  .wuerfel span.jetzt { background: var(--tuerkis); color: #111; outline: 3px solid #111; outline-offset: -3px; }
+  .fortschritt .wo { font-size: 13px; color: var(--leise); }
+  .fortschritt .wo b { color: var(--text); }
+
+  /* Statuskarte: oben groß, was die Person gerade tun soll */
+  .status { padding: 0; overflow: hidden; }
+  .status .band { display: flex; align-items: center; gap: 10px; padding: 10px 20px; font-family: var(--titel); font-size: 15px; letter-spacing: .02em; text-transform: uppercase; }
+  .status .band small { font-family: 'Public Sans', sans-serif; text-transform: none; letter-spacing: 0; font-weight: 600; font-size: 13px; margin-left: auto; opacity: .85; }
+  .art-du .band { background: var(--gelb); color: #111; }
+  .art-frage .band { background: var(--lila); color: #fff; }
+  .art-claude .band { background: var(--tuerkis); color: #111; }
+  .art-info .band { background: #e8eaed; color: #333; }
+  .art-fertig .band { background: var(--gruen); color: #fff; }
+  .status .inhalt { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .status h1 { font-family: var(--titel); font-weight: 400; font-size: 24px; line-height: 1.2; margin: 0; }
+  .status .etappe-name { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--leise); }
+  .status p { margin: 0; }
+  .punkte { display: inline-flex; gap: 4px; }
+  .punkte i { width: 7px; height: 7px; background: currentColor; display: inline-block; animation: puls 1.2s infinite ease-in-out; }
+  .punkte i:nth-child(2) { animation-delay: .2s; } .punkte i:nth-child(3) { animation-delay: .4s; }
+  @keyframes puls { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+
+  .aufgaben { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; counter-reset: a; }
+  .aufgaben li { counter-increment: a; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; background: #fff8e8; border-left: 4px solid var(--gelb); cursor: pointer; }
+  .aufgaben li::before { content: counter(a); font-family: var(--titel); min-width: 18px; }
+  .aufgaben li.erledigt { background: #eef7f4; border-left-color: var(--gruen); color: var(--leise); text-decoration: line-through; }
+  .aufgaben li.erledigt::before { content: '✓'; color: var(--gruen); text-decoration: none; }
+  .chat-hinweis { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; background: #f3edf5; border-left: 4px solid var(--lila); font-size: 14px; }
+  .chat-hinweis b { white-space: nowrap; }
+
+  /* Felder */
+  .feld { padding: 12px 0; border-top: 1px solid var(--linie); }
+  .feld:first-of-type { border-top: 0; }
+  .feld label { display: block; font-weight: 700; font-size: 14px; font-family: ui-monospace, Consolas, monospace; }
+  .feld .erkl { font-size: 13px; color: var(--leise); margin: 2px 0 6px; }
+  .zeile { display: flex; gap: 8px; }
+  input[type=password] { flex: 1; min-width: 0; padding: 10px 12px; border: 2px solid #c9cdd3; background: #fff; color: var(--text); font: inherit; border-radius: 0; }
+  input[type=password]:focus { outline: none; border-color: var(--tuerkis); }
+  button { background: var(--gelb); color: #111; border: 0; border-radius: 0; padding: 10px 18px; font: inherit; font-weight: 700; cursor: pointer; transition: background .15s; }
+  button:hover { background: var(--amber); }
+  button.zweit { background: transparent; border: 3px solid #111; padding: 7px 15px; }
+  button.zweit:hover { border-color: var(--tuerkis); color: #0b7f90; background: transparent; }
+  button.leise { background: none; color: var(--rot-dunkel); padding: 2px 0; font-weight: 600; }
+  button.leise:hover { color: var(--gruen-dunkel); background: none; }
+  .ok { color: var(--gruen-dunkel); font-weight: 700; }
+  .meldung { font-size: 13px; margin-top: 4px; color: var(--gruen-dunkel); }
+  .meldung.fehler { color: var(--rot-dunkel); }
+
+  /* Anleitung */
+  details.anleitung-klappe > summary { cursor: pointer; font-weight: 700; list-style: none; display: flex; align-items: center; gap: 8px; }
+  details.anleitung-klappe > summary::before { content: '+'; font-family: var(--titel); width: 22px; height: 22px; display: grid; place-items: center; background: var(--tuerkis); }
+  details.anleitung-klappe[open] > summary::before { content: '–'; }
+  .anleitung h2, .anleitung h3, .anleitung h4 { font-family: var(--titel); font-weight: 400; margin: 18px 0 6px; font-size: 17px; }
+  .anleitung > h1:first-child, .anleitung > h2:first-child { margin-top: 0; }
+  .anleitung h1 { font-family: var(--titel); font-weight: 400; font-size: 20px; margin: 4px 0 8px; }
+  .anleitung p { margin: 6px 0; }
+  .anleitung img, .anleitung video { max-width: 100%; border: 1px solid var(--linie); margin: 6px 0; }
+  .anleitung pre { background: #eef0f2; padding: 10px; overflow-x: auto; }
+  .anleitung pre code { background: none; padding: 0; }
+  .anleitung blockquote { margin: 8px 0; padding: 6px 12px; border-left: 4px solid var(--tuerkis); background: #effafc; }
+  .anleitung table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 6px 0; }
+  .anleitung th, .anleitung td { border: 1px solid var(--linie); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .anleitung th { background: #f4f5f6; }
+
+  .warnung { border-top: 4px solid var(--rot); }
+  .warnung h2 { color: var(--rot-dunkel); }
+  ul.liste { margin: 6px 0; padding-left: 18px; }
+  .fuss summary { cursor: pointer; font-weight: 600; color: var(--leise); }
+  .unten { font-size: 12.5px; color: var(--leise); text-align: center; }
 </style>
 </head>
 <body>
-<header>Digitalmacher-OS · Einrichtung <small id="verbindung"></small></header>
+<header class="kopf">
+  <img src="/medien/dz-logo.svg" alt="Digitalisierungszentrum">
+  <div class="marke">Digitalmacher-OS<small>Einrichtung deiner Plattform</small></div>
+  <span class="verbindung" id="verbindung"></span>
+</header>
 <main>
   <div id="sicherheit"></div>
-  <section class="karte"><div class="etappen" id="etappen"></div></section>
+  <section class="karte fortschritt" id="fortschritt"></section>
   <div id="schritt"></div>
   <div id="zugaenge"></div>
-  <section class="karte">
+  <div id="anleitung"></div>
+  <section class="karte fuss">
     <details>
       <summary>Alle Zugänge und Anleitungen</summary>
       <div id="alle"></div>
     </details>
   </section>
-  <p class="leise">Claude im Chat führt dich. Diese Seite zeigt, was gerade zu tun ist. Werte, die du hier eingibst, bleiben auf deinem Rechner. Claude sieht sie nicht.</p>
+  <p class="unten">Claude im Chat führt dich, diese Seite zeigt, was gerade zu tun ist. Werte, die du hier eingibst, bleiben auf deinem Rechner. Claude sieht sie nicht.<br>Digitalmacher-OS, herausgegeben vom Digitalisierungszentrum Ulm | Alb-Donau | Biberach. Ohne Gewähr.</p>
 </main>
 <script>
   let ANLEITUNGEN = [];
@@ -69,6 +142,14 @@
   const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (z) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[z]);
   let letzterSchritt = '';
   let zusatzAnleitung = null;
+
+  const ARTEN = {
+    du: { band: 'Du bist dran', unter: '' },
+    frage: { band: 'Antworte im Chat', unter: 'Claude hat dir eine Frage gestellt' },
+    claude: { band: 'Claude arbeitet', unter: 'du musst nichts tun' },
+    info: { band: 'Zur Info', unter: 'nichts zu tun' },
+    fertig: { band: 'Erledigt', unter: '' },
+  };
 
   // Eingefügte, noch nicht gespeicherte Werte dürfen beim Neuzeichnen nie verloren gehen.
   // Früher schützte das nur das Feld mit dem Fokus; beim Klick auf „Speichern“ hat aber der Knopf
@@ -83,36 +164,73 @@
     return a && a.tagName === 'INPUT' && a.value;
   }
 
-  function etappen(stand) {
+  function seit(iso) {
+    if (!iso) return '';
+    const min = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+    return min < 1 ? 'gerade eben' : min < 60 ? `seit ${min} Min.` : `seit ${Math.round(min / 60)} Std.`;
+  }
+
+  function fortschritt(stand) {
     const aktuell = stand.status?.etappe;
     const liste = stand.plattform?.etappen ?? [];
-    $('etappen').innerHTML = liste.length
-      ? liste.map((e) => `<span class="etappe ${e.id === aktuell ? 'jetzt' : e.ampel}" title="${esc(e.offen.join(', '))}">${e.ampel === 'erledigt' ? '✓' : e.id} ${esc(e.titel)}</span>`).join('')
-      : '<span class="leise">Noch nicht begonnen. In Claude mit /plattform-einrichten starten.</span>';
+    if (!liste.length) {
+      $('fortschritt').innerHTML = '<div class="wo">Noch nicht begonnen. Im Chat mit <code>/plattform-einrichten</code> starten.</div>';
+    } else {
+      const fertig = liste.filter((e) => e.ampel === 'erledigt').length;
+      $('fortschritt').innerHTML = `<div class="wuerfel">${liste
+        .map((e) => `<span class="${e.id === aktuell ? 'jetzt' : e.ampel}" title="${esc(e.titel)}${e.offen.length ? ' – offen: ' + esc(e.offen.join(', ')) : ''}">${e.ampel === 'erledigt' && e.id !== aktuell ? '✓' : e.id}</span>`)
+        .join('')}</div><div class="wo">${fertig} von ${liste.length} Etappen erledigt</div>`;
+    }
     const hinweise = stand.plattform?.sicherheitshinweise ?? [];
     $('sicherheit').innerHTML = hinweise.length
       ? `<section class="karte warnung"><h2>${hinweise.length === 1 ? '1 Sicherheitshinweis offen' : hinweise.length + ' Sicherheitshinweise offen'}</h2><ul class="liste">${hinweise.map((h) => `<li>${esc(h)}</li>`).join('')}</ul></section>`
       : '';
   }
 
+  function aufgabeSchluessel(s, i) { return `aufgabe:${s.seit}:${i}`; }
+  function aufgabeErledigt(s, i) { try { return localStorage.getItem(aufgabeSchluessel(s, i)) === '1'; } catch { return false; } }
+
   function schritt(stand) {
     const s = stand.status;
-    const schluessel = JSON.stringify([s, stand.anleitung, zusatzAnleitung]);
+    const schluessel = JSON.stringify([s, stand.anleitung, zusatzAnleitung, Math.floor(Date.now() / 60000)]);
     if (schluessel === letzterSchritt) return;
     letzterSchritt = schluessel;
     let html = '';
+    let anleitung = '';
     if (zusatzAnleitung) {
-      html = `<section class="karte anleitung"><button class="leise" id="zurueck">← zurück zum aktuellen Schritt</button>${zusatzAnleitung}</section>`;
+      anleitung = `<section class="karte anleitung"><button class="leise" id="zurueck">← zurück zum aktuellen Schritt</button>${zusatzAnleitung}</section>`;
     } else if (s) {
-      html = `<section class="karte hinweis"><div class="leise">${s.etappe ? 'Etappe ' + esc(s.etappe) : 'Jetzt'}</div><h2>${esc(s.titel ?? 'Aktueller Schritt')}</h2>${s.hinweis ? `<p>${esc(s.hinweis)}</p>` : ''}</section>`;
-      if (s.vorschau) html += `<section class="karte"><h2>Vorschau der Gestaltung</h2><p class="leise">So sieht die Plattform mit eurem Profil und Thema aus. Sie aktualisiert sich, während Claude daran arbeitet. <a href="/vorschau" target="_blank" rel="noopener">In eigenem Fenster öffnen</a></p><iframe src="/vorschau" title="Vorschau der Gestaltung" style="width:100%;height:760px;border:1px solid #ddd;border-radius:8px;background:#fff"></iframe></section>`;
-      if (stand.anleitung) html += `<section class="karte anleitung">${stand.anleitung}</section>`;
+      const art = ARTEN[s.art] ? s.art : 'info';
+      const etappe = (stand.plattform?.etappen ?? []).find((e) => e.id === s.etappe);
+      const unter = s.art === 'claude' && s.dauer ? `du musst nichts tun · ${esc(s.dauer)}` : esc(ARTEN[art].unter);
+      html = `<section class="karte status art-${art}">
+        <div class="band">${esc(ARTEN[art].band)}${art === 'claude' ? ' <span class="punkte"><i></i><i></i><i></i></span>' : ''}<small>${unter}</small></div>
+        <div class="inhalt">
+          ${etappe ? `<div class="etappe-name">Etappe ${esc(etappe.id)} · ${esc(etappe.titel)} · ${seit(s.seit)}</div>` : `<div class="etappe-name">${seit(s.seit)}</div>`}
+          <h1>${esc(s.titel ?? 'Aktueller Schritt')}</h1>
+          ${s.hinweis ? `<p>${esc(s.hinweis)}</p>` : ''}
+          ${(s.aufgaben ?? []).length ? `<ol class="aufgaben">${s.aufgaben.map((a, i) => `<li data-aufgabe="${i}" class="${aufgabeErledigt(s, i) ? 'erledigt' : ''}" title="Antippen zum Abhaken">${esc(a)}</li>`).join('')}</ol>` : ''}
+          ${art === 'du' || art === 'frage' ? `<div class="chat-hinweis"><b>Danach:</b> <span>${s.fertigWenn ? `Schreib im Chat „${esc(s.fertigWenn)}“.` : art === 'frage' ? 'Die Frage steht im Chat. Antworte dort.' : 'Sag Claude im Chat, wenn du fertig bist oder nicht weiterkommst.'}</span></div>` : ''}
+        </div>
+      </section>`;
+      if (s.vorschau) html += `<section class="karte"><h2>Vorschau der Gestaltung</h2><p class="leise">So sieht die Plattform mit eurem Profil und Thema aus. Sie aktualisiert sich, während Claude daran arbeitet. <a href="/vorschau" target="_blank" rel="noopener">In eigenem Fenster öffnen</a></p><iframe src="/vorschau" title="Vorschau der Gestaltung" style="width:100%;height:760px;border:1px solid var(--linie);background:#fff;margin-top:8px"></iframe></section>`;
+      if (stand.anleitung) {
+        // Bei „du“ gleich offen, sonst als Hintergrund zum Aufklappen
+        anleitung = `<section class="karte"><details class="anleitung-klappe"${art === 'du' ? ' open' : ''}><summary>${art === 'du' ? 'Anleitung zu diesem Schritt' : 'Hintergrund zu diesem Schritt'}</summary><div class="anleitung" style="margin-top:12px">${stand.anleitung}</div></details></section>`;
+      }
     } else {
-      html = `<section class="karte hinweis"><h2>Willkommen</h2><p>Hier erscheint während der Einrichtung jeweils, was gerade zu tun ist: Anleitung, Bilder und Felder für deine Zugänge.</p><p>Starte im Chat mit <code>/plattform-einrichten</code>.</p></section>`;
+      html = `<section class="karte status art-info"><div class="band">Willkommen</div><div class="inhalt"><h1>Hier siehst du, was gerade zu tun ist</h1><p>Während der Einrichtung zeigt diese Seite jeden Schritt: ob du dran bist oder Claude arbeitet, eine Anleitung mit Bildern und Felder für deine Zugänge.</p><div class="chat-hinweis"><b>Start:</b> <span>Gib im Chat <code>/plattform-einrichten</code> ein.</span></div></div></section>`;
     }
     $('schritt').innerHTML = html;
+    $('anleitung').innerHTML = anleitung;
     $('zurueck')?.addEventListener('click', () => { zusatzAnleitung = null; laden(); });
     document.querySelectorAll('[data-anleitung]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); anleitungZeigen(a.dataset.anleitung); }));
+    document.querySelectorAll('[data-aufgabe]').forEach((li) => li.addEventListener('click', () => {
+      const k = aufgabeSchluessel(s, li.dataset.aufgabe);
+      const neu = !li.classList.contains('erledigt');
+      li.classList.toggle('erledigt', neu);
+      try { neu ? localStorage.setItem(k, '1') : localStorage.removeItem(k); } catch { /* egal */ }
+    }));
   }
 
   let letzteZugaenge = '';
@@ -128,7 +246,7 @@
         <label for="f-${esc(z.name)}">${esc(z.name)}</label>
         ${z.erklaerung ? `<div class="erkl">${esc(z.erklaerung)}</div>` : ''}
         ${z.eingetragen
-          ? `<div><span class="ok">✓ eingetragen</span> <button class="leise" data-kopieren="${esc(z.name)}">in Zwischenablage kopieren</button> · <button class="leise" data-aendern="${esc(z.name)}">ändern</button></div>`
+          ? `<div><span class="ok">✓ eingetragen</span> · <button class="leise" data-kopieren="${esc(z.name)}">in Zwischenablage kopieren</button> · <button class="leise" data-aendern="${esc(z.name)}">ändern</button></div>`
           : `<div class="zeile"><input type="password" id="f-${esc(z.name)}" autocomplete="off" spellcheck="false" placeholder="hier einfügen"><button data-speichern="${esc(z.name)}">Speichern</button></div>`}
         <div class="meldung" id="m-${esc(z.name)}"></div>
       </div>`;
@@ -139,8 +257,8 @@
         ? `<section class="karte"><h2>SSH-Schlüssel</h2><p><span class="ok">✓ Es gibt schon einen SSH-Schlüssel auf diesem Rechner.</span> Sag Claude im Chat: „Schlüssel ist da.“</p></section>`
         : `<section class="karte"><h2>SSH-Schlüssel anlegen</h2>
             <p class="leise">Mit diesem Schlüssel meldest du dich später am Server an. Er wird nur auf diesem Rechner gespeichert und durch eine Passphrase geschützt. Die Passphrase brauchst du später bei der Anmeldung: in den Passwort-Manager damit.</p>
-            <div class="feld"><label for="p1">Passphrase (mindestens 10 Zeichen)</label><input type="password" id="p1" autocomplete="new-password"></div>
-            <div class="feld"><label for="p2">Passphrase wiederholen</label><input type="password" id="p2" autocomplete="new-password"></div>
+            <div class="feld"><label for="p1">Passphrase (mindestens 10 Zeichen)</label><div class="zeile"><input type="password" id="p1" autocomplete="new-password"></div></div>
+            <div class="feld"><label for="p2">Passphrase wiederholen</label><div class="zeile"><input type="password" id="p2" autocomplete="new-password"></div></div>
             <button id="ssh-anlegen">Schlüssel anlegen</button><div class="meldung" id="m-ssh"></div></section>`;
     }
     const offen = gefragteFelder.filter((z) => !z.eingetragen).length;
@@ -148,7 +266,7 @@
     $('zugaenge').innerHTML =
       ssh +
       (gefragteFelder.length
-        ? `<section class="karte"><h2>Jetzt eintragen</h2><p class="leise">Einfügen und speichern. Der Wert wird verdeckt angezeigt und nur auf deinem Rechner gespeichert. Sag Claude danach im Chat: „Ist eingetragen.“</p>${gefragteFelder.map(feld).join('')}${offen > 1 ? '<button id="alle-speichern">Alle speichern</button>' : ''}</section>`
+        ? `<section class="karte"><h2>Hier eintragen</h2><p class="leise">Einfügen und speichern. Der Wert wird verdeckt angezeigt und nur auf deinem Rechner gespeichert.</p>${gefragteFelder.map(feld).join('')}${offen > 1 ? '<button id="alle-speichern" style="margin-top:8px">Alle speichern</button>' : ''}</section>`
         : '');
     for (const [id, wert] of Object.entries(gemerkt)) { const i = $(id); if (i && i.tagName === 'INPUT') i.value = wert; }
     $('alle-speichern')?.addEventListener('click', async () => {
@@ -168,7 +286,7 @@
       document.querySelector(`[data-speichern="${b.dataset.aendern}"]`).addEventListener('click', () => speichern(b.dataset.aendern));
       $('f-' + b.dataset.aendern).focus();
     }));
-    document.querySelectorAll('input[type=password]').forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') speichern(i.id.slice(2)); }));
+    document.querySelectorAll('input[type=password]').forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter' && i.id.startsWith('f-')) speichern(i.id.slice(2)); }));
   }
 
   async function speichern(name, { neuLaden = true } = {}) {
@@ -237,7 +355,7 @@
     try {
       const stand = await (await fetch('/api/stand', { cache: 'no-store' })).json();
       $('verbindung').textContent = '';
-      etappen(stand);
+      fortschritt(stand);
       schritt(stand);
       zugaenge(stand);
     } catch {

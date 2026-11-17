@@ -20,9 +20,24 @@ Grundhaltung (gilt für jeden Abschnitt):
 - **Der Einrichtungs-Assistent zeigt, was gerade zu tun ist.** Er läuft
   neben dem Chat (Desktop-App: Vorschau „assistent“ aus
   `.claude/launch.json`; sonst `npm run assistent` und
-  http://localhost:4321 im Browser). Bei jedem Schritt setzt du, was er
-  zeigt:
-  `npm run assistent:zeige -- --etappe <A–H> --titel "<kurz>" [--anleitung <name>] [--zugang <NAME> …] [--hinweis "<ein Satz>"]`.
+  http://localhost:4321 im Browser). Er muss **immer zu dem passen, was
+  gerade passiert**. Oben zeigt er groß, wer dran ist:
+
+  | `--art` | Wann | Was du zusätzlich setzt |
+  |---|---|---|
+  | `du` | Die Person muss etwas tun (Konto anlegen, klicken, eintragen) | `--aufgabe "…"` je Handgriff (kurz, in Reihenfolge), `--fertig-wenn "<was sie im Chat schreibt>"`, ggf. `--zugang`, `--anleitung` |
+  | `frage` | Du hast im Chat eine Frage gestellt und wartest auf Antwort | `--titel` mit dem Thema der Frage |
+  | `claude` | Du arbeitest (Skript läuft, du liest, baust) | `--dauer "ca. 5 Minuten"`, `--hinweis` was passiert |
+  | `info` | Nur Hintergrund, nichts zu tun | `--anleitung` |
+  | `fertig` | Schritt abgeschlossen | `--hinweis` mit dem Ergebnis |
+
+  **Regel: Bei jedem Wechsel sofort umstellen**, bevor du etwas anderes
+  tust: vor jedem längeren Skript auf `claude`, vor jeder Frage im Chat auf
+  `frage`, wenn die Person dran ist auf `du`, danach kurz `fertig`. Nie
+  „du bist dran“ stehen lassen, während du arbeitest, und nie „Claude
+  arbeitet“, während du auf die Person wartest.
+
+  `npm run assistent:zeige -- --art <art> --etappe <A–H> --titel "<kurz>" [--aufgabe "…" …] [--fertig-wenn "…"] [--anleitung <name>] [--zugang <NAME> …] [--hinweis "<ein Satz>"] [--dauer "…"] [--vorschau]`.
   Am Ende `npm run assistent:zeige -- --leeren`. Der Chat bleibt der Ort
   für Fragen und Entscheidungen, der Assistent für Anleitung, Bilder und
   Eingaben. Läuft er nicht, geht alles auch ohne ihn.
@@ -78,7 +93,7 @@ statt.
 **0.2 Assistent öffnen**, sobald Node.js da ist: `npm install`, dann in der
 Desktop-App die Vorschau „assistent“ öffnen (sonst `npm run assistent` im
 Hintergrund und http://localhost:4321 im Browser). Zeigen:
-`npm run assistent:zeige -- --etappe A --titel "Willkommen" --anleitung was-du-brauchst`.
+`npm run assistent:zeige -- --art info --etappe A --titel "Willkommen" --anleitung was-du-brauchst`.
 Kurz erklären: „Rechts siehst du immer, was gerade zu tun ist, und trägst
 Zugänge dort ein, nicht im Chat.“
 
@@ -118,17 +133,19 @@ passende Seite, eine kurze anlegen.
 
 | Schritt | Aufruf (`npm run assistent:zeige -- …`) |
 |---|---|
-| Hetzner-Token | `--etappe B --titel "Token bei Hetzner" --anleitung hetzner-token --zugang HETZNER_TOKEN` |
-| Mailversand | `--etappe B --titel "Mailversand eintragen" --anleitung smtp --zugang SMTP_HOST --zugang SMTP_PORT --zugang SMTP_BENUTZER --zugang SMTP_PASSWORT --zugang SMTP_ABSENDER` |
-| Passwörter sichern | `--etappe B --titel "Passwörter in den Passwort-Manager" --anleitung zugaenge-eingeben --zugang COOLIFY_ADMIN_PASSWORT --zugang ADMIN_SUDO_PASSWORT` |
-| SSH-Schlüssel | `--etappe B --titel "SSH-Schlüssel anlegen" --anleitung ssh-schluessel --ssh-schluessel` |
-| Meldungen | `--etappe C --titel "Meldungen aufs Handy" --anleitung meldungen-ntfy` |
-| Server absichern | `--etappe C --titel "Server wird abgesichert" --anleitung server-absichern --hinweis "Das dauert einige Minuten. Du musst nichts tun."` |
-| DNS von Hand | `--etappe D --titel "DNS-Einträge anlegen" --anleitung dns-von-hand --hinweis "IP-Adresse: <ip>"` |
-| Coolify-Handgriffe | `--etappe D --titel "Coolify vorbereiten" --anleitung coolify-api-token --zugang COOLIFY_URL --zugang COOLIFY_TOKEN` |
-| Profil und Gestaltung | `--etappe E --titel "Profil und Gestaltung" --vorschau` (Ablauf in `/profil`) |
-| Plattform ausrollen | `--etappe F --titel "Plattform wird eingerichtet" --anleitung plattform-ausrollen` |
-| Backup | `--etappe G --titel "Backup einrichten" --anleitung backup --zugang BACKUP_PASSPHRASE` |
+| Vision | `--art frage --etappe A --titel "Wofür ist eure Plattform da?"` |
+| Hetzner-Token | `--art du --etappe B --titel "Token bei Hetzner" --anleitung hetzner-token --aufgabe "Bei Hetzner anmelden, Projekt anlegen" --aufgabe "Token mit Lesen und Schreiben erzeugen" --aufgabe "Token unten einfügen und speichern" --zugang HETZNER_TOKEN --fertig-wenn "Token ist eingetragen"` |
+| Mailversand | `--art du --etappe B --titel "Mailversand eintragen" --anleitung smtp --zugang SMTP_HOST --zugang SMTP_PORT --zugang SMTP_BENUTZER --zugang SMTP_PASSWORT --zugang SMTP_ABSENDER --fertig-wenn "Mail ist eingetragen"` |
+| Passwörter sichern | `--art du --etappe B --titel "Passwörter in den Passwort-Manager" --anleitung zugaenge-eingeben --aufgabe "Je Passwort auf „in Zwischenablage kopieren“" --aufgabe "Im Passwort-Manager als neuen Eintrag speichern" --zugang COOLIFY_ADMIN_PASSWORT --zugang ADMIN_SUDO_PASSWORT --fertig-wenn "Passwörter sind gesichert"` |
+| SSH-Schlüssel | `--art du --etappe B --titel "SSH-Schlüssel anlegen" --anleitung ssh-schluessel --ssh-schluessel` |
+| Meldungen | `--art du --etappe C --titel "Meldungen aufs Handy" --anleitung meldungen-ntfy --aufgabe "App ntfy installieren" --aufgabe "Thema <thema> abonnieren" --fertig-wenn "Thema ist abonniert"` |
+| Server absichern | `--art claude --etappe C --titel "Server wird abgesichert" --anleitung server-absichern --dauer "ca. 10 Minuten" --hinweis "Claude sichert den Server mit dem server-starter ab."` |
+| DNS von Hand | `--art du --etappe D --titel "DNS-Einträge anlegen" --anleitung dns-von-hand --aufgabe "…" --hinweis "IP-Adresse: <ip>" --fertig-wenn "DNS ist eingetragen"` |
+| Coolify-Handgriffe | `--art du --etappe D --titel "Coolify vorbereiten" --anleitung coolify-api-token --aufgabe "Anmelden, Zwei-Faktor einschalten" --aufgabe "Startassistent: Continue, This Machine, Projekt überspringen" --aufgabe "Domain für Coolify setzen" --aufgabe "API einschalten, Token erzeugen" --zugang COOLIFY_URL --zugang COOLIFY_TOKEN --fertig-wenn "Coolify-Token ist eingetragen"` |
+| Profil und Gestaltung | `--art claude --etappe E --titel "Profil und Gestaltung" --vorschau` beim Arbeiten, `--art frage … --vorschau` beim Abstimmen (Ablauf in `/profil`) |
+| Plattform ausrollen | `--art claude --etappe F --titel "Plattform wird eingerichtet" --anleitung plattform-ausrollen --dauer "ca. 5 Minuten"` |
+| Erste Anmeldung | `--art du --etappe F --titel "Erste Anmeldung" --aufgabe "<adresse> öffnen" --aufgabe "Mailadresse eingeben, Code aus der Mail eintragen" --fertig-wenn "Ich bin drin"` |
+| Backup | `--art du --etappe G --titel "Backup einrichten" --anleitung backup --zugang BACKUP_PASSPHRASE --aufgabe "Passphrase in den Passwort-Manager kopieren" --fertig-wenn "Passphrase ist gesichert"`, danach `--art claude … --dauer "ca. 10 Minuten"` |
 
 ## Abschnitt 1: Begrüßung und Haftungsausschluss
 
@@ -213,7 +230,7 @@ Passwort-Manager (Pflichtpunkte K1, K2, K3).
    in den Passwort-Manager zu übernehmen (dazu `--zugang COOLIFY_ADMIN_PASSWORT --zugang ADMIN_SUDO_PASSWORT` zeigen). Den Knopf
    bedient nur die Person; die Zwischenablage liest du nie.
 4. **SSH-Schlüssel** des Arbeitsrechners: gibt es keinen, im Assistenten
-   anlegen lassen: `npm run assistent:zeige -- --etappe B --titel "SSH-Schlüssel anlegen" --ssh-schluessel`.
+   anlegen lassen: `npm run assistent:zeige -- --art du --etappe B --titel "SSH-Schlüssel anlegen" --ssh-schluessel`.
    Die Person wählt dort eine Passphrase (mindestens 10 Zeichen) und legt
    sie im Passwort-Manager ab. Der private Schlüssel verlässt den Rechner
    nie. Rückfallebene: im Terminal `ssh-keygen -t ed25519`.
@@ -386,7 +403,7 @@ und hochgeladenen Dateien gelaufen ist, außer Haus liegt, bei Fehlern eine
 Meldung kommt und ein Restore-Test mit Datum in `docs/plattform.md` steht**
 (Pflichtpunkte L5 bis L7).
 
-1. Assistent: `npm run assistent:zeige -- --etappe G --titel "Backup einrichten" --hinweis "Das dauert einige Minuten. Du musst nichts tun." --zugang BACKUP_PASSPHRASE`
+1. Assistent: `npm run assistent:zeige -- --art claude --etappe G --titel "Backup einrichten" --hinweis "Das dauert einige Minuten. Du musst nichts tun." --zugang BACKUP_PASSPHRASE`
 2. `npm run geheimnisse` (legt `BACKUP_PASSPHRASE` an). Die Person
    übernimmt die Passphrase per Knopf im Assistenten in den
    Passwort-Manager. **Ohne sie ist das Backup wertlos, wenn der Server
