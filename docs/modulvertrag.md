@@ -86,8 +86,11 @@ von Frontend und Backend gleichermaßen gelesen.
 - **Geschützt wird im Backend.** Jeder Endpunkt eines Moduls trägt die
   Modul-Prüfung (`@Modul('<id>')`). Die Navigation blendet nur aus, sie
   schützt nichts.
-- Freigaben regeln, wer ein Modul **benutzen** darf. Die Sperre regelt, ob es
-  **weiterentwickelt** werden darf.
+- Freigaben regeln, wer ein Modul **benutzen** darf (Admin → Module →
+  Freigaben). Die Sperre regelt, ob es **weiterentwickelt** werden darf.
+  Admin → Module → Übersicht zeigt beides je Modul: gesperrt seit wann oder
+  in Arbeit, welche Rollen und wie viele Personen Zugriff haben, die
+  Verbindungen und die letzte Änderung aus `HISTORIE.md`.
 
 ## Frontend: `web/`
 

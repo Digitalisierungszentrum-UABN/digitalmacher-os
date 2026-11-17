@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Get, Put, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Inject, Put, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
 import type { AngemeldetePerson } from '../anmeldung/anfrage';
 import { Person, Rollen } from '../anmeldung/dekoratoren';
@@ -6,6 +6,10 @@ import { AnmeldungGuard, RollenGuard } from '../anmeldung/guards';
 import { PrismaService } from '../datenbank/prisma.service';
 import { ProtokollService } from '../protokoll/protokoll.service';
 import { ModulRegistryService } from './modul-registry.service';
+
+/** Sperre und Historie je Modul, eingesammelt beim Build (scripts/module-einsammeln.mjs). */
+export const MODUL_STAND_TOKEN = 'kern:modul-stand';
+export type ModulStand = Record<string, { gesperrtAm: string | null; historie: string[] }>;
 
 const rollenFreigabe = z.object({
   modulId: z.string().min(1),
@@ -27,12 +31,36 @@ export class ModuleController {
     private readonly registry: ModulRegistryService,
     private readonly prisma: PrismaService,
     private readonly protokoll: ProtokollService,
+    @Inject(MODUL_STAND_TOKEN) private readonly stand: ModulStand,
   ) {}
 
   /** Alle Module mit Manifest. Was die Person benutzen darf, steht in /anmeldung/ich. */
   @Get('module')
   module() {
     return this.registry.alle();
+  }
+
+  /**
+   * Admin → Module → Übersicht: je Modul Manifest, Sperre, Historie, Rollen und wie viele aktive
+   * Personen es benutzen dürfen. Nur Anzeige; gesperrt wird im Repo (npm run modul:sperren).
+   */
+  @Get('admin/module')
+  @UseGuards(RollenGuard)
+  @Rollen('admin')
+  async uebersicht() {
+    const nutzende = await this.prisma.nutzer.findMany({ where: { aktiv: true }, select: { id: true, rolle: true } });
+    const freigegeben = await Promise.all(nutzende.map((n) => this.registry.freigegebene(n.id, n.rolle)));
+    const rollen = await this.registry.rollenJeModul();
+    return {
+      module: this.registry.alle().map((m) => ({
+        modul: m,
+        rollen: rollen[m.id],
+        personen: freigegeben.filter((ids) => ids.includes(m.id)).length,
+        gesperrtAm: this.stand[m.id]?.gesperrtAm ?? null,
+        historie: this.stand[m.id]?.historie ?? [],
+      })),
+      aktivePersonen: nutzende.length,
+    };
   }
 
   @Get('freigaben')

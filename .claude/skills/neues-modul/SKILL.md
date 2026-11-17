@@ -218,8 +218,9 @@ Erst nach Bestätigung bauen. Lieber klein anfangen und erweitern.
 
 - `HISTORIE.md` ergänzen, Modul in `docs/plattform.md` unter „Module“
   eintragen.
-- Fragen, ob das Modul fürs Team freigegeben werden soll (Freigaben im
-  Admin).
+- Fragen, ob das Modul fürs Team freigegeben werden soll (Admin → Module
+  → Freigaben). Dort zeigt die Übersicht auch Stand, Zugriff und
+  Verbindungen aller Module.
 - Ist das Modul fertig, Sperre anbieten: erst `HISTORIE.md` ergänzen
   („<Datum>: fertig, gesperrt“), dann `npm run modul:sperren -- <id>`.
   Erklären: Danach ändert Claude es nur noch nach `/modul-entsperren`.

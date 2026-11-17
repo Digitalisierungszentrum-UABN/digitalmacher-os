@@ -52,6 +52,26 @@ function plattformStand() {
   };
 }
 
+// --- Stand der Module: Sperre und Historie (für die Modulübersicht im Admin) ---
+
+function modulStand(id) {
+  const ordner = join(modulOrdner, id);
+  let gesperrtAm = null;
+  try {
+    if (existsSync(join(ordner, 'sperre.json'))) gesperrtAm = JSON.parse(readFileSync(join(ordner, 'sperre.json'), 'utf8')).gesperrtAm ?? null;
+  } catch {
+    // beschädigte Sperre meldet npm run pruefen
+  }
+  const historie = existsSync(join(ordner, 'HISTORIE.md'))
+    ? readFileSync(join(ordner, 'HISTORIE.md'), 'utf8')
+        .split(/\r?\n/)
+        .filter((z) => z.startsWith('- '))
+        .map((z) => z.slice(2).trim())
+        .slice(0, 20)
+    : [];
+  return { gesperrtAm, historie };
+}
+
 // --- Erzeugen ---
 
 export function einsammeln({ leise = false } = {}) {
@@ -80,6 +100,9 @@ ${importe.join('\n')}
 export const MANIFESTE: readonly Modul[] = [${manifeste.join(', ')}];
 
 export const MODUL_BACKENDS = [${backends.join(', ')}];
+
+/** Sperre und Historie je Modul beim Build (Admin → Module). */
+export const MODUL_STAND: Record<string, { gesperrtAm: string | null; historie: string[] }> = ${JSON.stringify(Object.fromEntries(ids.map((id) => [id, modulStand(id)])), null, 2)};
 
 /** Stand aus docs/plattform.md beim Build. */
 export const PLATTFORM_STAND = ${JSON.stringify(plattformStand(), null, 2)} as const;
