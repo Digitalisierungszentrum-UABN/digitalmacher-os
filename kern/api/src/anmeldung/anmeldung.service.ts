@@ -116,6 +116,15 @@ export class AnmeldungService implements OnApplicationBootstrap {
   }
 
   /** Löst Code oder Link ein. Gibt die Person zurück, für die die Sitzung gesetzt wird. */
+  /** Macht alle Sitzungstoken der Person ungültig (Abmelden). Nur, wenn die Version noch passt. */
+  async sitzungenBeenden(nutzerId: string, version: number) {
+    const ergebnis = await this.prisma.nutzer.updateMany({
+      where: { id: nutzerId, sitzungVersion: version },
+      data: { sitzungVersion: { increment: 1 } },
+    });
+    if (ergebnis.count) await this.protokoll.schreiben('anmeldung.abgemeldet', nutzerId);
+  }
+
   async einloesen(eingabe: { email?: unknown; code?: unknown; token?: unknown }, ip: string) {
     if (!this.ipBremseEinloesen.erlaubt(ip)) this.zuViele();
     const jetzt = new Date();
@@ -135,13 +144,18 @@ export class AnmeldungService implements OnApplicationBootstrap {
         orderBy: { erstelltAm: 'desc' },
       });
       if (!eintrag) throw new BadRequestException('Kein gültiger Code. Bitte fordere einen neuen an.');
+      // Versuch atomar verbuchen, BEVOR der Code verglichen wird. Sonst kämen viele gleichzeitige
+      // Anfragen alle durch die Prüfung „weniger als 5 Fehlversuche“ (Sicherheitsprüfung 17.11.2026).
+      // Jeder Versuch zählt, auch der richtige; mehr als MAX_FEHLVERSUCHE Vergleiche gibt es nie.
+      const verbucht = await this.prisma.anmeldeToken.updateMany({
+        where: { id: eintrag.id, eingeloestAm: null, fehlversuche: { lt: MAX_FEHLVERSUCHE } },
+        data: { fehlversuche: { increment: 1 } },
+      });
+      if (verbucht.count !== 1) throw new BadRequestException('Zu viele Versuche. Bitte fordere einen neuen Code an.');
       if (!gleich(eintrag.codeHash, this.codePruefsumme(email, code))) {
-        const neu = await this.prisma.anmeldeToken.update({
-          where: { id: eintrag.id },
-          data: { fehlversuche: { increment: 1 } },
-        });
+        const neu = await this.prisma.anmeldeToken.findUnique({ where: { id: eintrag.id }, select: { fehlversuche: true } });
         await this.protokoll.schreiben('anmeldung.code-falsch', null, { email, ip });
-        const rest = MAX_FEHLVERSUCHE - neu.fehlversuche;
+        const rest = MAX_FEHLVERSUCHE - (neu?.fehlversuche ?? MAX_FEHLVERSUCHE);
         throw new BadRequestException(
           rest > 0 ? `Der Code stimmt nicht. Noch ${rest} Versuche.` : 'Zu viele falsche Versuche. Bitte fordere einen neuen Code an.',
         );

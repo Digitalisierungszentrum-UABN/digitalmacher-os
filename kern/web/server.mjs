@@ -48,10 +48,13 @@ const SICHERHEIT = {
 const NICHT_WEITERREICHEN = new Set(['connection', 'keep-alive', 'proxy-connection', 'transfer-encoding', 'upgrade', 'host', 'x-besucher-ip']);
 
 function besucherIp(anfrage) {
-  // Coolify (Traefik) setzt X-Forwarded-For; der erste Eintrag ist die Adresse der Besucherin bzw. des Besuchers.
+  // Coolify (Traefik) hängt die Adresse, von der die Verbindung kommt, HINTEN an X-Forwarded-For an.
+  // Nur dieser letzte Eintrag ist vertrauenswürdig; die vorderen kann jeder Besucher selbst
+  // mitschicken und so die Bremse je Adresse umgehen (Sicherheitsprüfung 17.11.2026).
+  // Steht ein weiterer Proxy vor Traefik (z. B. ein CDN), ist das hier dessen Adresse.
   const weitergeleitet = anfrage.headers['x-forwarded-for'];
-  const erste = (Array.isArray(weitergeleitet) ? weitergeleitet[0] : weitergeleitet)?.split(',')[0]?.trim();
-  return erste || anfrage.socket.remoteAddress || 'unbekannt';
+  const eintraege = (Array.isArray(weitergeleitet) ? weitergeleitet.join(',') : weitergeleitet ?? '').split(',').map((e) => e.trim()).filter(Boolean);
+  return eintraege.at(-1) || anfrage.socket.remoteAddress || 'unbekannt';
 }
 
 function weiterreichen(anfrage, antwort) {

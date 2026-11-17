@@ -38,7 +38,11 @@ export class AnmeldungController {
 
   @Post('abmelden')
   @HttpCode(200)
-  abmelden(@Res({ passthrough: true }) antwort: Response) {
+  async abmelden(@Req() anfrage: Request, @Res({ passthrough: true }) antwort: Response) {
+    // Nicht nur das Cookie löschen: Das Token selbst wird ungültig, auch wenn es kopiert wurde
+    // (Sicherheitsprüfung 17.11.2026). Folge: Abmelden beendet die Sitzungen auf allen Geräten.
+    const daten = await this.sitzung.lesen(anfrage);
+    if (daten) await this.anmeldung.sitzungenBeenden(daten.nutzerId, daten.version);
     this.sitzung.beenden(antwort);
     return { ok: true };
   }
