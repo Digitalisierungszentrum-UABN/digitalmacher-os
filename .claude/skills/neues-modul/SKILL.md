@@ -1,6 +1,6 @@
 ---
 name: neues-modul
-description: Baut aus einer Idee ein neues Modul der Plattform - Interview zur Idee, Abgleich mit vorhandenen Modulen, Plan, Gerüst aus module/_vorlage nach Modulvertrag, Bauen mit den UI-Bausteinen, Prüfen, Freigabe fürs Team. Aufrufen mit /neues-modul, auch für "ich brauche ein Werkzeug für", "bau mir ein Modul", "neue Funktion für die Plattform".
+description: Baut aus einer Idee ein neues Modul der Plattform - Interview zur Idee, fachliche Einordnung mit Recherche auf Wunsch und Vorschlag in drei Stufen, Abgleich und Verbindungen zu vorhandenen Modulen, Plan, Gerüst aus module/_vorlage nach Modulvertrag, Bauen mit den UI-Bausteinen, Prüfen, Freigabe fürs Team. Aufrufen mit /neues-modul, auch für "ich brauche ein Werkzeug für", "bau mir ein Modul", "neue Funktion für die Plattform".
 ---
 
 # Neues Modul
@@ -48,18 +48,58 @@ Beschäftigten, auf Mitbestimmung hinweisen (Pflichtpunkt M4). Braucht es KI,
 klären, welchen Anbieter das Unternehmen nutzt und welche Daten dorthin
 gehen (`docs/datenschutz-checkliste.md`).
 
-## 2. Abgleichen
+## 2. Fachlich einordnen (nicht überspringen)
 
-Mit den vorhandenen Modulen vergleichen (Manifeste, `stelltBereit`):
+Die Anforderung der Person ist der Anfang, nicht der Bauplan. Bevor du
+planst, denk mit: Was braucht so ein Werkzeug wirklich?
+
+1. **Einordnen:** In ein paar Sätzen sagen, worum es fachlich geht. Was
+   gehört typischerweise dazu? Welche Pflichten, Fristen, Nachweise oder
+   Rollen gibt es (z. B. beim Datenschutz: Verzeichnis der
+   Verarbeitungstätigkeiten, Auftragsverarbeitungsverträge, Löschfristen,
+   Betroffenenanfragen mit Monatsfrist)? Was machen Unternehmen dieser
+   Größe in der Praxis, was ist übertrieben?
+2. **Recherche anbieten**, wenn das Thema fachlich ist (Recht, Normen,
+   Förderung, Arbeitsschutz, Steuern, Branchenregeln) oder du unsicher bist:
+   „Soll ich das Thema kurz recherchieren, bevor wir planen? Dann stütze
+   ich mich auf aktuelle Quellen statt auf mein Gedächtnis.“ Bei Zustimmung
+   mit der Websuche recherchieren, Quellen nennen, Ergebnis in zwei, drei
+   Absätzen zusammenfassen und unter `docs/module/<id>-recherche.md`
+   ablegen. Rechtliche Aussagen immer als Orientierung kennzeichnen, nicht
+   als Rechtsberatung. Bei einfachen Werkzeugen (Liste, Übersicht) nicht
+   recherchieren, nur mitdenken.
+3. **Vorschlag in drei Stufen:**
+   - **Minimum:** was es braucht, damit das Werkzeug von Anfang an nützt
+   - **Sinnvoll:** was den Alltag spürbar erleichtert (Erinnerungen,
+     Export, Verbindungen zu anderen Modulen)
+   - **Später:** was erst lohnt, wenn das Werkzeug läuft
+   Mit Empfehlung, welche Stufe jetzt gebaut wird. Auch sagen, was du
+   **nicht** empfiehlst und warum (z. B. „eine eigene Benutzerverwaltung
+   braucht es nicht, das macht der Kern“).
+
+## 3. Abgleichen und verbinden
+
+Mit den vorhandenen Modulen vergleichen: Manifeste (`module/*/modul.ts`)
+mit `stelltBereit`, `bietetAn` und `nutzt`, dazu „Module“ in
+`docs/plattform.md`.
 
 - Gibt es das schon ganz oder teilweise? „Fahrzeuge pflegst du schon im
   Modul Fahrzeugstamm. Dort ergänzen, verbinden oder neu?“
-- Stellt ein anderes Modul Objekte bereit, die dieses braucht? Dann lesen
-  über dessen öffentlichen Service, nicht doppelt halten.
+- **Verbindungen vorschlagen, von dir aus.** Entstehen in diesem Modul
+  Aufgaben, Termine, Kontakte, Dokumente oder Meldungen, die ein anderes
+  Modul schon führt? Dann über dessen Schnittstelle (`bietetAn`) gehen
+  statt doppelt halten. Beispiel: Ein Modul Datenschutz legt „AVV prüfen“
+  als Aufgabe im Modul Aufgaben an (`nutzt: ['aufgabe.anlegen']`), mit Link
+  zurück. Fehlt die passende Schnittstelle beim anderen Modul, vorschlagen,
+  sie dort zu ergänzen (bei gesperrten Modulen über `/modul-entsperren`).
+- Bietet das neue Modul selbst etwas, das andere brauchen könnten? Dann
+  `bietetAn` vorsehen.
+- Stellt ein anderes Modul Objekte zum Lesen bereit (`stelltBereit`), über
+  dessen öffentlichen Service lesen, nicht doppelt halten.
 - Ist das Vorhaben eher ein Ausbau eines gesperrten Moduls, auf
   `/modul-entsperren` hinweisen.
 
-## 3. Plan
+## 4. Plan
 
 Kurz und in Alltagssprache vorlegen:
 
@@ -69,27 +109,32 @@ Kurz und in Alltagssprache vorlegen:
 - Daten: welche Tabellen mit welchen Feldern
 - Einstellungen im Admin-Reiter, falls nötig
 - Was es aus dem Profil liest (`liest`), was es bereitstellt (`stelltBereit`)
+- Verbindungen: welche Schnittstellen es nutzt (`nutzt`) und anbietet
+  (`bietetAn`), und was passiert, wenn das andere Modul fehlt
+- Ansprache: Bedienung nach Profil; Texte nach außen (Dokumente, Mails an
+  Kundschaft) getrennt festlegen
+- Gestaltung nach `gestaltung/styleguide.md`
 - Nachvollziehbarkeit nach `docs/plattform.md`: bei „alle Daten“ je Tabelle
   wer und wann angelegt und geändert, bei Bedarf ein Änderungsprotokoll
 - Was bewusst **nicht** drin ist (für später)
 
 Erst nach Bestätigung bauen. Lieber klein anfangen und erweitern.
 
-## 4. Gerüst
+## 5. Gerüst
 
 1. `npm run modul:anlegen -- <id> "<Name>"`. Das Skript kopiert
    `module/_vorlage/` und ersetzt alle Platzhalter in der richtigen
    Schreibweise (id, Klassen, Prisma-Zugriff, Tabellennamen, Datum in
    `HISTORIE.md`). Nicht von Hand kopieren.
 2. Manifest `modul.ts` vollständig ausfüllen (Beschreibung, Icon, Rollen,
-   `liest`, `stelltBereit`, Nachvollziehbarkeit).
+   `liest`, `stelltBereit`, `nutzt`, `bietetAn`, Nachvollziehbarkeit).
 3. Nicht benötigte Teile entfernen: `api/` ganz, wenn das Modul keine
    eigenen Daten hat; `api/daten.prisma` ohne Tabellen;
    `web/Einstellungen.tsx` und `adminReiter` ohne Einstellungen.
 4. Mit Tabellen: `npm run db:migration -- <id>-anlegen`.
 5. `npm run pruefen`. Erst wenn das Gerüst grün ist, Inhalte bauen.
 
-## 5. Bauen
+## 6. Bauen
 
 - Datenmodell in `api/daten.prisma` nach den Regeln im Modulvertrag, dann
   `npm run db:migration -- <kurzname>`.
@@ -101,9 +146,13 @@ Erst nach Bestätigung bauen. Lieber klein anfangen und erweitern.
 - `kern/` nicht ändern. Fehlt ein Baustein, anhalten und vorschlagen, ihn
   im Kern zu ergänzen. Das ist eine bewusste Kernänderung und braucht die
   Bestätigung der Person.
+- Schnittstellen nach „Schnittstellen zwischen Modulen“ im Modulvertrag:
+  anbieten mit `schnittstellen.anbieten()`, nutzen mit
+  `schnittstellen.aufrufen()`, im Frontend mit `useSchnittstelle()`
+  ausblenden, wenn es sie nicht gibt.
 - In kleinen Schritten bauen und nach jedem Schritt `npm run pruefen`.
 
-## 6. Prüfen
+## 7. Prüfen
 
 1. `npm run pruefen` ohne Fehler (Pflichtpunkt M1).
 2. Mit der Person das Ergebnis durchgehen: was das Modul kann, wer es sieht.
@@ -114,7 +163,7 @@ Erst nach Bestätigung bauen. Lieber klein anfangen und erweitern.
 5. Daten im Backup? Tabellen liegen in der gemeinsamen Datenbank, Dateien
    unter `/data/dateien` (Pflichtpunkt M3).
 
-## 7. Abschluss
+## 8. Abschluss
 
 - `HISTORIE.md` ergänzen, Modul in `docs/plattform.md` unter „Module“
   eintragen.

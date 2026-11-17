@@ -2,6 +2,7 @@ import { Body, Controller, Get, HttpCode, Post, Req, Res, UseGuards } from '@nes
 import type { Request, Response } from 'express';
 import type { Sitzung } from '@kern/vertrag';
 import { ModulRegistryService } from '../module/modul-registry.service';
+import { SchnittstellenService } from '../schnittstellen/schnittstellen.service';
 import type { AngemeldetePerson } from './anfrage';
 import { AnmeldungService } from './anmeldung.service';
 import { besucherIp } from './bremse';
@@ -15,6 +16,7 @@ export class AnmeldungController {
     private readonly anmeldung: AnmeldungService,
     private readonly sitzung: SitzungService,
     private readonly registry: ModulRegistryService,
+    private readonly schnittstellen: SchnittstellenService,
   ) {}
 
   @Post('anfordern')
@@ -50,6 +52,7 @@ export class AnmeldungController {
   @Get('ich')
   @UseGuards(AnmeldungGuard)
   async ich(@Person() person: AngemeldetePerson): Promise<Sitzung> {
-    return { ...person, module: await this.registry.freigegebene(person.id, person.rolle) };
+    const module = await this.registry.freigegebene(person.id, person.rolle);
+    return { ...person, module, schnittstellen: await this.schnittstellen.fuer(person, module) };
   }
 }

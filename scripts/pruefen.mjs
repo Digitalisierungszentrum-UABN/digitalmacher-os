@@ -98,6 +98,7 @@ const apiGebaut =
 // ---------------------------------------------------------------- 2
 schritt('Manifeste und Modulvertrag');
 const require = createRequire(import.meta.url);
+const schnittstellen = []; // { id, bietetAn, nutzt, ordner } für die Prüfung über alle Module
 for (const id of alleModule) {
   const ordner = join(modulOrdner, id);
   const vorlage = id.startsWith('_');
@@ -136,6 +137,15 @@ for (const id of alleModule) {
       const einstellungen = existsSync(join(ordner, 'web/Einstellungen.tsx'));
       if (m.adminReiter && !einstellungen) fehlt('adminReiter ist gesetzt, aber web/Einstellungen.tsx fehlt.');
       if (!m.adminReiter && einstellungen) fehlt('web/Einstellungen.tsx gibt es, aber adminReiter ist nicht gesetzt.');
+      // Schnittstellen zwischen Modulen (docs/modulvertrag.md)
+      const SCHNITTSTELLE = /^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$/;
+      for (const feld of ['bietetAn', 'nutzt']) {
+        if (m[feld] === undefined) continue;
+        if (!Array.isArray(m[feld]) || m[feld].some((n) => typeof n !== 'string' || !SCHNITTSTELLE.test(n))) {
+          fehlt(`${feld} muss eine Liste von Namen der Form objekt.taetigkeit sein, z. B. 'aufgabe.anlegen'.`);
+        }
+      }
+      schnittstellen.push({ id, bietetAn: m.bietetAn ?? [], nutzt: m.nutzt ?? [], ordner });
       if (m.stelltBereit?.length && !existsSync(join(ordner, `api/${id}.oeffentlich.ts`))) {
         warnungen.push(`${ort}: stelltBereit ist gesetzt, aber api/${id}.oeffentlich.ts fehlt. Andere Module lesen die Objekte nur über diesen Service.`);
       }
@@ -172,6 +182,28 @@ for (const id of alleModule) {
       if (!map || !map[1].startsWith(tabelle)) fehler.push(`${rel(schema)}: Tabelle ${t[1]} braucht @@map("${tabelle}<name>").`);
     }
     if (/^\s*(generator|datasource)\s/m.test(text)) fehler.push(`${rel(schema)}: generator und datasource gehören nur in den Kern.`);
+  }
+}
+
+// Schnittstellen über alle Module: jede angebotene wird im Code angeboten, keine doppelt,
+// genutzte ohne Anbieter sind erlaubt (das Modul blendet den Teil aus), werden aber genannt.
+{
+  const anbieter = new Map();
+  for (const { id, bietetAn, ordner } of schnittstellen) {
+    const code = dateien(join(ordner, 'api'), (p) => p.endsWith('.ts')).map((d) => readFileSync(d, 'utf8')).join('\n');
+    for (const name of bietetAn) {
+      if (anbieter.has(name)) fehler.push(`Schnittstelle „${name}“ bieten zwei Module an: ${anbieter.get(name)} und ${id}.`);
+      anbieter.set(name, id);
+      const aufruf = new RegExp(String.raw`anbieten(?:<[^>]*>)?\(\s*['"]` + id + String.raw`['"]\s*,\s*['"]` + name.replace('.', String.raw`\.`) + `['"]`);
+      if (!aufruf.test(code)) {
+        fehler.push(`module/${id}: bietetAn nennt „${name}“, aber im Backend fehlt schnittstellen.anbieten('${id}', '${name}', …).`);
+      }
+    }
+  }
+  for (const { id, nutzt } of schnittstellen) {
+    for (const name of nutzt) {
+      if (!anbieter.has(name)) warnungen.push(`module/${id}: nutzt „${name}“, das bietet gerade kein Modul an. Der Teil bleibt ausgeblendet.`);
+    }
   }
 }
 

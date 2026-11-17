@@ -1,6 +1,6 @@
-import { BadRequestException, Body, Controller, Delete, Get, Injectable, Module, NotFoundException, Param, Patch, Post, UseGuards } from '@nestjs/common';
-import { AnmeldungGuard, EinstellungenService, Modul, ModulGuard, NutzendeService, Person, PrismaService, pruefen, z } from '@kern/api';
-import type { AngemeldetePerson } from '@kern/api';
+import { BadRequestException, Body, Controller, Delete, Get, Injectable, Module, NotFoundException, OnModuleInit, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { AnmeldungGuard, EinstellungenService, Modul, ModulGuard, NutzendeService, Person, PrismaService, pruefen, SchnittstellenService, z } from '@kern/api';
+import type { AngemeldetePerson, Aufrufer } from '@kern/api';
 
 /** Einstellungen aus dem Admin-Reiter „Aufgaben“. */
 export interface AufgabenEinstellungen {
@@ -24,13 +24,28 @@ const neueAufgabe = z.object({
 
 const aenderung = neueAufgabe.partial().extend({ erledigt: z.boolean().optional() });
 
+/** Eingabe der Schnittstelle aufgabe.anlegen: wie eine neue Aufgabe, dazu ein Link zurück zur Quelle. */
+const aufgabeVonModul = neueAufgabe.extend({
+  herkunftLink: z.string().regex(/^\/[a-z0-9][a-z0-9/_-]*$/, 'Pfad in der Plattform, z. B. /datenschutz/dienstleister/abc').max(300).optional(),
+});
+
 @Injectable()
-export class AufgabenService {
+export class AufgabenService implements OnModuleInit {
   constructor(
     private readonly prisma: PrismaService,
     private readonly einstellungen: EinstellungenService,
     private readonly nutzende: NutzendeService,
+    private readonly schnittstellen: SchnittstellenService,
   ) {}
+
+  /** Schnittstelle für andere Module (Manifest: bietetAn). Rechte prüft der Kern, Eingaben prüfen wir. */
+  onModuleInit() {
+    this.schnittstellen.anbieten('aufgaben', 'aufgabe.anlegen', async (eingabe: unknown, person: AngemeldetePerson, aufrufer: Aufrufer) => {
+      const daten = pruefen(aufgabeVonModul, eingabe);
+      const aufgabe = await this.anlegen(daten, person, { herkunft: aufrufer.name, herkunftLink: daten.herkunftLink ?? null });
+      return { id: aufgabe.id, link: `/aufgaben/${aufgabe.id}` };
+    });
+  }
 
   async liste() {
     const { erledigteTage } = await this.einstellungen.modul('aufgaben', STANDARD_EINSTELLUNGEN);
@@ -54,7 +69,7 @@ export class AufgabenService {
     if (!team.some((n) => n.id === zustaendigId)) throw new BadRequestException('Die zuständige Person ist nicht im Team.');
   }
 
-  async anlegen(daten: z.infer<typeof neueAufgabe>, person: AngemeldetePerson) {
+  async anlegen(daten: z.infer<typeof neueAufgabe>, person: AngemeldetePerson, quelle?: { herkunft: string; herkunftLink: string | null }) {
     await this.zustaendigPruefen(daten.zustaendigId);
     return this.prisma.aufgabenAufgabe.create({
       data: {
@@ -63,6 +78,8 @@ export class AufgabenService {
         zustaendigId: daten.zustaendigId || null,
         faelligAm: daten.faelligAm ? new Date(daten.faelligAm) : null,
         erstelltVon: person.id,
+        herkunft: quelle?.herkunft ?? null,
+        herkunftLink: quelle?.herkunftLink ?? null,
       },
     });
   }

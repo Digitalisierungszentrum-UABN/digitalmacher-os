@@ -25,6 +25,10 @@ export interface Modul {
   liest: string[];
   /** Objekte, die das Modul für andere Module führt */
   stelltBereit: string[];
+  /** Schnittstellen, die das Modul anderen anbietet, z. B. 'aufgabe.anlegen' (Form objekt.taetigkeit) */
+  bietetAn?: string[];
+  /** Schnittstellen anderer Module, die das Modul nutzt, wenn sie installiert sind */
+  nutzt?: string[];
   /** Nachvollziehbarkeit von Änderungen nach docs/plattform.md */
   nachvollziehbarkeit: Nachvollziehbarkeit;
 }
@@ -104,4 +108,6 @@ export interface Sitzung {
   rolle: Rolle;
   /** Module, die diese Person benutzen darf */
   module: string[];
+  /** Schnittstellen zwischen Modulen, die diese Person nutzen kann, z. B. 'aufgabe.anlegen' */
+  schnittstellen: string[];
 }

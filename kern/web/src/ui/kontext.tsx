@@ -17,6 +17,15 @@ export function SitzungProvider({ wert, children }: { wert: SitzungWert; childre
 }
 
 /** Die angemeldete Person: id, email, name, rolle und die Module, die sie benutzen darf. */
+/**
+ * Kann die angemeldete Person eine Schnittstelle eines anderen Moduls nutzen?
+ *   const aufgabenDa = useSchnittstelle('aufgabe.anlegen');
+ * Ist sie nicht da (Modul fehlt oder kein Zugang), den Teil ausblenden.
+ */
+export function useSchnittstelle(name: string): boolean {
+  return useSitzung().schnittstellen?.includes(name) ?? false;
+}
+
 export function useSitzung(): Sitzung {
   const wert = useContext(SitzungKontext);
   if (!wert) throw new Error('useSitzung() nur innerhalb der angemeldeten Plattform verwenden.');

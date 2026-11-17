@@ -14,5 +14,7 @@ export default defineModul({
   adminReiter: 'Aufgaben',
   liest: ['profil.ansprache', 'team'],
   stelltBereit: [],
+  // Andere Module können Aufgaben anlegen, z. B. „Auftragsverarbeitung prüfen“ aus einem Modul Datenschutz.
+  bietetAn: ['aufgabe.anlegen'],
   nachvollziehbarkeit: 'keine',
 });

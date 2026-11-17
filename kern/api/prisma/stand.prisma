@@ -113,6 +113,10 @@ model AufgabenAufgabe {
   faelligAm    DateTime? @db.Date
   erledigtAm   DateTime?
   erstelltVon  String
+  /// Name des Moduls, aus dem die Aufgabe angelegt wurde (über die Schnittstelle aufgabe.anlegen)
+  herkunft     String?
+  /// Pfad in der Plattform, der zur Quelle führt, z. B. /datenschutz/dienstleister/abc
+  herkunftLink String?
   erstelltAm   DateTime  @default(now())
   geaendertAm  DateTime  @updatedAt
 

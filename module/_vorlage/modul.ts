@@ -16,5 +16,8 @@ export default defineModul({
   adminReiter: 'Vorlage',
   liest: [],
   stelltBereit: [],
+  // Schnittstellen zu anderen Modulen (docs/modulvertrag.md), z. B. Aufgaben anlegen:
+  // nutzt: ['aufgabe.anlegen'],
+  // bietetAn: ['<objekt>.<taetigkeit>'],
   nachvollziehbarkeit: 'keine',
 });

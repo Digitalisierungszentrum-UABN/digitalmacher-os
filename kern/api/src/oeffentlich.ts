@@ -8,6 +8,7 @@ export type { MailInhalt } from './mail/vorlage';
 export { EinstellungenService } from './einstellungen/einstellungen.service';
 export { DateienService } from './dateien/dateien.service';
 export { NutzendeService } from './nutzende/nutzende.service';
+export { SchnittstellenService, type Aufrufer } from './schnittstellen/schnittstellen.service';
 export { AnmeldungGuard, ModulGuard, RollenGuard } from './anmeldung/guards';
 export { Modul, Person, Rollen } from './anmeldung/dekoratoren';
 export type { AngemeldetePerson } from './anmeldung/anfrage';

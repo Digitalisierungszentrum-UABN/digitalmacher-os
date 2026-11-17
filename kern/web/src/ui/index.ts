@@ -9,5 +9,5 @@ export { Stapel, Reihe, Raster, Karte, Ueberschrift, Text, Statusmarke, Hinweis,
 export { useBestaetigung, useMeldung, type BestaetigungFrage } from './dialog';
 export { Icon, ICON_NAMEN, type IconName } from './icons';
 export { api, ApiFehler, useDaten } from './daten';
-export { useSitzung, useProfil, useModulEinstellungen } from './kontext';
+export { useSitzung, useSchnittstelle, useProfil, useModulEinstellungen } from './kontext';
 export { datumText, zeitText, datumZeitText } from './format';

@@ -7,6 +7,7 @@ import {
   datumText,
   Fehlermeldung,
   Formular,
+  Hinweis,
   Knopf,
   Laden,
   Reihe,
@@ -29,6 +30,9 @@ interface Aufgabe {
   zustaendigId: string | null;
   faelligAm: string | null;
   erledigtAm: string | null;
+  /** Name des Moduls, aus dem die Aufgabe kam, und Link zurück */
+  herkunft: string | null;
+  herkunftLink: string | null;
 }
 
 interface Person {
@@ -102,7 +106,11 @@ function Liste() {
             ),
           }}
           spalten={[
-            { titel: 'Aufgabe', wert: (a) => a.titel, sortieren: (a) => a.titel },
+            {
+              titel: 'Aufgabe',
+              wert: (a) => (a.herkunft ? <Reihe abstand="klein">{a.titel}<Statusmarke>aus {a.herkunft}</Statusmarke></Reihe> : a.titel),
+              sortieren: (a) => a.titel,
+            },
             {
               titel: 'Zuständig',
               wert: (a) => (a.zustaendigId === sitzung.id ? <Statusmarke>ich</Statusmarke> : name(a.zustaendigId)),
@@ -201,6 +209,15 @@ function Bearbeiten() {
           navigieren('/aufgaben');
         }}
       >
+        {vorhanden.daten?.herkunft ? (
+          <Hinweis titel={`Angelegt aus dem Modul ${vorhanden.daten.herkunft}`}>
+            {vorhanden.daten.herkunftLink ? (
+              <Knopf art="sekundaer" zu={vorhanden.daten.herkunftLink} icon="pfeilRechts">
+                Zur Quelle
+              </Knopf>
+            ) : null}
+          </Hinweis>
+        ) : null}
         <Textfeld label="Titel" pflicht wert={titel} onAendern={setTitel} fehler={titelFehler} autoFokus={neu} />
         <Textbereich label="Beschreibung" wert={beschreibung} onAendern={setBeschreibung} />
         <Auswahl

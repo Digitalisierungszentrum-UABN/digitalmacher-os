@@ -41,7 +41,8 @@ export default defineModul({
   standardRollen: ['team', 'leitung', 'admin'],
   adminReiter: 'Aufgaben',
   liest: ['profil.ansprache', 'team'],
-  stelltBereit: ['aufgabe'],
+  stelltBereit: [],
+  bietetAn: ['aufgabe.anlegen'],
   nachvollziehbarkeit: 'keine',
 });
 ```
@@ -56,6 +57,8 @@ export default defineModul({
 | `adminReiter` | nein | Titel des eigenen Reiters im Admin. Dann ist `web/Einstellungen.tsx` Pflicht |
 | `liest` | ja | was das Modul aus dem Profil liest, z. B. `profil.name`, `profil.ansprache`, `profil.farben`, `team`. Leere Liste, wenn nichts |
 | `stelltBereit` | ja | Objekte, die das Modul für andere führt, z. B. `fahrzeug`. Leere Liste, wenn keine |
+| `bietetAn` | nein | Schnittstellen, die das Modul anderen anbietet, z. B. `aufgabe.anlegen`. Siehe „Schnittstellen zwischen Modulen“ |
+| `nutzt` | nein | Schnittstellen anderer Module, die das Modul nutzt, wenn sie installiert sind, z. B. `aufgabe.anlegen` |
 | `nachvollziehbarkeit` | ja | `alle`, `einstellungen` oder `keine`, nach der Entscheidung in `docs/plattform.md` |
 
 Das Manifest enthält nur Daten, keinen Code und keine Komponenten. Es wird
@@ -107,7 +110,20 @@ von Frontend und Backend gleichermaßen gelesen.
   `EinstellungenService.modul('<id>', standardwerte)` aus `@kern/api`.
   Gespeichert werden sie vom Kern, wenn der Admin-Reiter speichert.
 - Hochgeladene Dateien über `DateienService` aus `@kern/api`, Bereich
-  gleich der Modul-`id`.
+  gleich der Modul-`id`. Upload mit `FileInterceptor` aus
+  `@nestjs/platform-express`, Größe begrenzen, Dateityp prüfen:
+  ```ts
+  @Post(':id/datei')
+  @UseInterceptors(FileInterceptor('datei', { limits: { fileSize: 10 * 1024 * 1024 } }))
+  async hochladen(@Param('id') id: string, @UploadedFile() datei: Express.Multer.File | undefined) {
+    if (!datei) throw new BadRequestException('Keine Datei erhalten.');
+    if (datei.mimetype !== 'application/pdf') throw new BadRequestException('Erlaubt sind nur PDF-Dateien.');
+    await this.dateien.speichern('<id>', `${id}.pdf`, datei.buffer);
+    return { ok: true };
+  }
+  ```
+  Im Frontend: Baustein `Datei` aus `@kern/ui`, gesendet als `FormData`
+  mit `api.post`.
 - Alle diese Dienste stehen in jedem Modul bereit. Das NestJS-Modul muss
   dafür nichts importieren.
 
@@ -162,6 +178,66 @@ Vermietung. Es trägt sie unter `stelltBereit` ein und bietet sie über einen
 Service in `api/<id>.oeffentlich.ts` an. Andere Module lesen sie nur über
 diesen Service, nie direkt aus den Tabellen. So bleibt klar, wem ein Objekt
 gehört.
+
+## Schnittstellen zwischen Modulen (`bietetAn`, `nutzt`)
+
+Module arbeiten zusammen, ohne Code voneinander zu importieren. Beispiel:
+Ein Modul Datenschutz legt „Auftragsverarbeitungsvertrag prüfen“ als
+Aufgabe im Modul Aufgaben an.
+
+**Anbieten** (Modul Aufgaben):
+```ts
+// modul.ts
+bietetAn: ['aufgabe.anlegen'],
+
+// api/aufgaben.module.ts, im Service
+onModuleInit() {
+  this.schnittstellen.anbieten('aufgaben', 'aufgabe.anlegen', async (eingabe, person, aufrufer) => {
+    const daten = pruefen(schema, eingabe);           // Eingaben prüft das anbietende Modul
+    const aufgabe = await this.anlegen(daten, person, { herkunft: aufrufer.name });
+    return { id: aufgabe.id, link: `/aufgaben/${aufgabe.id}` };
+  });
+}
+```
+
+**Nutzen** (Modul Datenschutz):
+```ts
+// modul.ts
+nutzt: ['aufgabe.anlegen'],
+
+// Backend
+const aufgabe = await this.schnittstellen.aufrufen<{ id: string; link: string }>(
+  'datenschutz', 'aufgabe.anlegen',
+  { titel: 'AVV mit Muster GmbH prüfen', faelligAm: '2026-12-01', herkunftLink: `/datenschutz/dienstleister/${id}` },
+  person,
+);
+
+// Frontend: Teil nur zeigen, wenn es die Schnittstelle gibt
+const aufgabenDa = useSchnittstelle('aufgabe.anlegen');
+{aufgabenDa ? <Knopf onClick={…}>Als Aufgabe anlegen</Knopf> : null}
+```
+
+Regeln:
+- Namen in der Form `objekt.taetigkeit`, klein, z. B. `aufgabe.anlegen`,
+  `kontakt.suchen`. Jede Schnittstelle bietet genau ein Modul an.
+- **Fehlt das anbietende Modul, bricht nichts:** `useSchnittstelle()` ist
+  `false`, der Teil wird ausgeblendet. `aufrufen()` antwortet dann mit einer
+  verständlichen Meldung.
+- Der Aufruf läuft mit der angemeldeten Person. Sie muss das anbietende
+  Modul benutzen dürfen; das prüft der Kern.
+- Was ein Aufruf erwartet und zurückgibt, steht als Kommentar beim
+  `anbieten()` und in der `HISTORIE.md` des anbietenden Moduls, wenn es sich
+  ändert. Bestehende Felder nicht umbenennen, nur ergänzen.
+- `npm run pruefen` meldet einen Fehler, wenn `bietetAn` einen Namen nennt,
+  den das Backend nicht anbietet, und einen Hinweis, wenn `nutzt` einen
+  Namen nennt, den gerade kein Modul anbietet.
+
+## Texte für Externe
+
+Die Ansprache im Profil (du oder Sie) gilt für die Bedienung der
+Plattform. Texte, die nach außen gehen (Datenschutzerklärung, Mails an
+Kundschaft, Dokumente), folgen meist einer anderen Ansprache, oft „Sie“.
+Das im Modul getrennt festlegen und im Plan nennen.
 
 ## Änderungshistorie: `HISTORIE.md`
 
