@@ -22,8 +22,8 @@ Lies das Modul vollständig: `modul.ts`, `HISTORIE.md`, `web/`, `api/`.
 
 **Modulvertrag** (`docs/modulvertrag.md`)
 - Manifest stimmt mit dem überein, was das Modul tut (`liest`,
-  `stelltBereit`, `adminReiter`, `standardRollen`)
-- Nur eigene Tabellen, fremde Objekte nur über deren öffentlichen Service
+  `adminReiter`, `standardRollen`, Verbindungen mit Beschreibung)
+- Nur eigene Tabellen, Daten anderer Module nur über deren Schnittstellen und Ereignisse
 - Keine Kopien von Profildaten
 
 **Sicherheit**

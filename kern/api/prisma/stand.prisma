@@ -112,9 +112,12 @@ model AufgabenAufgabe {
   zustaendigId String?
   faelligAm    DateTime? @db.Date
   erledigtAm   DateTime?
+  /// id der Person, oder modul:<id>, wenn ein Modul sie ohne Person angelegt hat (Zeitplan)
   erstelltVon  String
   /// Name des Moduls, aus dem die Aufgabe angelegt wurde (über die Schnittstelle aufgabe.anlegen)
   herkunft     String?
+  /// id des Moduls, aus dem die Aufgabe angelegt wurde, z. B. datenschutz (für das Ereignis aufgabe.erledigt)
+  herkunftModul String?
   /// Pfad in der Plattform, der zur Quelle führt, z. B. /datenschutz/dienstleister/abc
   herkunftLink String?
   erstelltAm   DateTime  @default(now())

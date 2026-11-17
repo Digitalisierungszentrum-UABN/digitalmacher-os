@@ -41,8 +41,16 @@ export default defineModul({
   standardRollen: ['team', 'leitung', 'admin'],
   adminReiter: 'Aufgaben',
   liest: ['profil.ansprache', 'team'],
-  stelltBereit: [],
-  bietetAn: ['aufgabe.anlegen'],
+  bietetAn: [
+    {
+      name: 'aufgabe.anlegen',
+      beschreibung: 'Legt eine Aufgabe an, mit Link zurück zur Quelle.',
+      eingabe: { titel: { typ: 'text', pflicht: true }, faelligAm: { typ: 'datum' } },
+      antwort: { id: { typ: 'text', pflicht: true }, link: { typ: 'text', pflicht: true } },
+      ohnePerson: true,
+    },
+  ],
+  meldet: [{ name: 'aufgabe.erledigt', beschreibung: 'Eine Aufgabe wurde als erledigt markiert.', daten: { id: { typ: 'text', pflicht: true } } }],
   nachvollziehbarkeit: 'keine',
 });
 ```
@@ -56,9 +64,11 @@ export default defineModul({
 | `standardRollen` | ja | Rollen, die das Modul ohne Einzelfreigabe benutzen dürfen: `team`, `leitung`, `admin` |
 | `adminReiter` | nein | Titel des eigenen Reiters im Admin. Dann ist `web/Einstellungen.tsx` Pflicht |
 | `liest` | ja | was das Modul aus dem Profil liest, z. B. `profil.name`, `profil.ansprache`, `profil.farben`, `team`. Leere Liste, wenn nichts |
-| `stelltBereit` | ja | Objekte, die das Modul für andere führt, z. B. `fahrzeug`. Leere Liste, wenn keine |
-| `bietetAn` | nein | Schnittstellen, die das Modul anderen anbietet, z. B. `aufgabe.anlegen`. Siehe „Schnittstellen zwischen Modulen“ |
-| `nutzt` | nein | Schnittstellen anderer Module, die das Modul nutzt, wenn sie installiert sind, z. B. `aufgabe.anlegen` |
+| `bietetAn` | nein | Schnittstellen, die das Modul anderen anbietet, mit Beschreibung, Eingabe und Antwort. Siehe „Verbindungen zwischen Modulen“ |
+| `nutzt` | nein | Namen von Schnittstellen anderer Module, die das Modul nutzt, wenn sie installiert sind, z. B. `aufgabe.anlegen` |
+| `meldet` | nein | Ereignisse, die das Modul meldet, mit Beschreibung und Daten, z. B. `aufgabe.erledigt` |
+| `hoert` | nein | Namen von Ereignissen anderer Module, auf die das Modul reagiert |
+| `stelltBereit` | veraltet | früher: Objekte für andere Module. Heute als Schnittstelle zum Lesen anbieten, z. B. `fahrzeug.liste` |
 | `nachvollziehbarkeit` | ja | `alle`, `einstellungen` oder `keine`, nach der Entscheidung in `docs/plattform.md` |
 
 Das Manifest enthält nur Daten, keinen Code und keine Komponenten. Es wird
@@ -171,41 +181,58 @@ export class AufgabenModul {}
 - Daten löschen nur mit Bestätigung in der Oberfläche. Tabellen eines Moduls
   werden nie ohne ausdrückliche Bestätigung der Person entfernt.
 
-## Gemeinsame Objekte (`stelltBereit`)
+## Verbindungen zwischen Modulen
 
-Ein Modul kann Objekte für andere führen, z. B. Fahrzeuge für ein Modul zur
-Vermietung. Es trägt sie unter `stelltBereit` ein und bietet sie über einen
-Service in `api/<id>.oeffentlich.ts` an. Andere Module lesen sie nur über
-diesen Service, nie direkt aus den Tabellen. So bleibt klar, wem ein Objekt
-gehört.
+Module arbeiten zusammen, ohne Code voneinander zu importieren und ohne in
+fremde Tabellen zu greifen. Jedes Modul bleibt Herr seiner Daten. Es gibt
+genau zwei Wege, beide laufen über den Kern:
 
-## Schnittstellen zwischen Modulen (`bietetAn`, `nutzt`)
+| Weg | Wofür | Beispiel |
+|---|---|---|
+| **Schnittstelle** (`bietetAn`, `nutzt`) | ein Modul fragt ein anderes oder lässt es etwas tun | Datenschutz legt eine Aufgabe an; Vermietung liest die Fahrzeuge aus dem Fuhrpark |
+| **Ereignis** (`meldet`, `hoert`) | ein Modul sagt Bescheid, dass etwas passiert ist, andere reagieren | Aufgaben meldet „erledigt“, Datenschutz hakt den Prüfpunkt ab |
 
-Module arbeiten zusammen, ohne Code voneinander zu importieren. Beispiel:
-Ein Modul Datenschutz legt „Auftragsverarbeitungsvertrag prüfen“ als
-Aufgabe im Modul Aufgaben an.
+**Vor jedem neuen Modul `docs/schnittstellen.md` lesen.** Dort stehen alle
+Schnittstellen und Ereignisse mit ihren Feldern, erzeugt von
+`npm run pruefen`.
+
+### Schnittstellen
 
 **Anbieten** (Modul Aufgaben):
 ```ts
-// modul.ts
-bietetAn: ['aufgabe.anlegen'],
+// modul.ts: beschreiben, damit andere wissen, was sie mitgeben und zurückbekommen
+bietetAn: [{
+  name: 'aufgabe.anlegen',
+  beschreibung: 'Legt eine Aufgabe an, mit Link zurück zur Quelle.',
+  eingabe: {
+    titel: { typ: 'text', pflicht: true },
+    faelligAm: { typ: 'datum', beschreibung: 'JJJJ-MM-TT' },
+    herkunftLink: { typ: 'text' },
+  },
+  antwort: { id: { typ: 'text', pflicht: true }, link: { typ: 'text', pflicht: true } },
+  ohnePerson: true,   // auch aus dem Zeitplan eines anderen Moduls
+}],
 
 // api/aufgaben.module.ts, im Service
 onModuleInit() {
   this.schnittstellen.anbieten('aufgaben', 'aufgabe.anlegen', async (eingabe, person, aufrufer) => {
-    const daten = pruefen(schema, eingabe);           // Eingaben prüft das anbietende Modul
-    const aufgabe = await this.anlegen(daten, person, { herkunft: aufrufer.name });
+    const daten = pruefen(schema, eingabe);          // Eingaben prüft das anbietende Modul
+    const aufgabe = await this.anlegen(daten, person?.id ?? `modul:${aufrufer.id}`, aufrufer);
     return { id: aufgabe.id, link: `/aufgaben/${aufgabe.id}` };
   });
 }
 ```
+
+Feldtypen: `text`, `zahl`, `datum`, `ja-nein`, `liste`, `objekt`. Sie
+beschreiben, was gemeint ist. Geprüft wird die Eingabe im anbietenden Modul
+mit `pruefen()`.
 
 **Nutzen** (Modul Datenschutz):
 ```ts
 // modul.ts
 nutzt: ['aufgabe.anlegen'],
 
-// Backend
+// Backend, mit der angemeldeten Person
 const aufgabe = await this.schnittstellen.aufrufen<{ id: string; link: string }>(
   'datenschutz', 'aufgabe.anlegen',
   { titel: 'AVV mit Muster GmbH prüfen', faelligAm: '2026-12-01', herkunftLink: `/datenschutz/dienstleister/${id}` },
@@ -217,20 +244,102 @@ const aufgabenDa = useSchnittstelle('aufgabe.anlegen');
 {aufgabenDa ? <Knopf onClick={…}>Als Aufgabe anlegen</Knopf> : null}
 ```
 
-Regeln:
+**Lesen** geht genauso: Ein Modul, das Objekte für andere führt (Fahrzeuge,
+Kontakte, Räume), bietet z. B. `fahrzeug.liste` oder `kontakt.suchen` an und
+gibt nur die Felder heraus, die es unter `antwort` beschreibt. Das ersetzt
+das frühere `stelltBereit` mit `<id>.oeffentlich.ts`.
+
+### Ohne angemeldete Person: Zeitplan
+
+Manches soll ohne Klick passieren, z. B. jeden Morgen Fristen prüfen und
+dafür Aufgaben anlegen. Dafür gibt es den Zeitplan des Kerns und den Aufruf
+ohne Person:
+
+```ts
+onModuleInit() {
+  this.zeitplan.taeglich('datenschutz', 'fristen-pruefen', '06:00', async () => {
+    if (!this.schnittstellen.installiert('aufgabe.anlegen')) return;
+    for (const vertrag of await this.baldAblaufende()) {
+      const aufgabe = await this.schnittstellen.aufrufenOhnePerson<{ id: string }>(
+        'datenschutz', 'aufgabe.anlegen', { titel: `${vertrag.name} läuft aus`, herkunftLink: `/datenschutz/vertraege/${vertrag.id}` },
+      );
+      await this.prisma.datenschutzVertrag.update({ where: { id: vertrag.id }, data: { aufgabeId: aufgabe.id } });
+    }
+  });
+}
+```
+
+- Läuft einmal am Tag ab der Uhrzeit (deutsche Zeit). War die Plattform zu
+  der Zeit aus, holt sie den Lauf nach. Ein Tag wird nie zweimal gestartet.
+- `aufrufenOhnePerson` geht nur bei Schnittstellen mit `ohnePerson: true`.
+  Das anbietende Modul bekommt dann `person = null` und entscheidet selbst,
+  was erlaubt ist. Es vermerkt das aufrufende Modul als Urheber, z. B.
+  `erstelltVon: 'modul:datenschutz'`.
+- Nichts doppelt anlegen: merken, was schon angelegt ist (im Beispiel die
+  `aufgabeId` am Vertrag), und nur Neues anlegen.
+
+### Ereignisse
+
+**Melden** (Modul Aufgaben), nachdem die Änderung gespeichert ist:
+```ts
+// modul.ts
+meldet: [{
+  name: 'aufgabe.erledigt',
+  beschreibung: 'Eine Aufgabe wurde als erledigt markiert.',
+  daten: { id: { typ: 'text', pflicht: true }, herkunftModul: { typ: 'text' }, erledigtAm: { typ: 'datum', pflicht: true } },
+}],
+
+// Backend
+this.ereignisse.melden('aufgaben', 'aufgabe.erledigt', { id, herkunftModul, erledigtAm }, person);
+```
+
+**Hören** (Modul Datenschutz):
+```ts
+// modul.ts
+hoert: ['aufgabe.erledigt'],
+
+// Backend, im Service
+onModuleInit() {
+  this.ereignisse.hoeren('datenschutz', 'aufgabe.erledigt', async (daten: { id: string; herkunftModul: string | null }) => {
+    if (daten.herkunftModul !== 'datenschutz') return;           // nur eigene Aufgaben
+    await this.prisma.datenschutzVertrag.updateMany({ where: { aufgabeId: daten.id }, data: { geprueftAm: new Date() } });
+  });
+}
+```
+
+- Ein hörendes Modul schreibt nur in **eigene** Tabellen. Will es in einem
+  anderen Modul etwas ändern, ruft es dessen Schnittstelle auf.
+- Zugestellt wird im Hintergrund. Das meldende Modul wartet nicht und
+  merkt keine Fehler der Hörenden; die stehen im Log.
+- Ereignisse werden nicht gespeichert. Startet die Plattform genau in dem
+  Moment neu, geht eines verloren. Ist das nicht verkraftbar, gleicht das
+  Modul zusätzlich im Zeitplan ab.
+
+### Regeln
+
 - Namen in der Form `objekt.taetigkeit`, klein, z. B. `aufgabe.anlegen`,
-  `kontakt.suchen`. Jede Schnittstelle bietet genau ein Modul an.
-- **Fehlt das anbietende Modul, bricht nichts:** `useSchnittstelle()` ist
-  `false`, der Teil wird ausgeblendet. `aufrufen()` antwortet dann mit einer
-  verständlichen Meldung.
-- Der Aufruf läuft mit der angemeldeten Person. Sie muss das anbietende
-  Modul benutzen dürfen; das prüft der Kern.
-- Was ein Aufruf erwartet und zurückgibt, steht als Kommentar beim
-  `anbieten()` und in der `HISTORIE.md` des anbietenden Moduls, wenn es sich
-  ändert. Bestehende Felder nicht umbenennen, nur ergänzen.
-- `npm run pruefen` meldet einen Fehler, wenn `bietetAn` einen Namen nennt,
-  den das Backend nicht anbietet, und einen Hinweis, wenn `nutzt` einen
-  Namen nennt, den gerade kein Modul anbietet.
+  `kontakt.suchen`, `aufgabe.erledigt`. Jede Schnittstelle und jedes
+  Ereignis gehört genau einem Modul.
+- **Fehlt das andere Modul, bricht nichts:** `useSchnittstelle()` ist
+  `false`, der Teil wird ausgeblendet. `aufrufen()` antwortet mit einer
+  verständlichen Meldung. Auf Ereignisse eines fehlenden Moduls wartet
+  niemand.
+- **Rechte:** Ein Aufruf mit Person geht nur, wenn sie das anbietende Modul
+  benutzen darf. Das prüft der Kern. Eingaben prüft das anbietende Modul
+  selbst, immer.
+- **Einmal angeboten, nur noch erweitern.** Neue freiwillige Eingabefelder,
+  neue Antwortfelder und neue Schnittstellen sind jederzeit in Ordnung.
+  Felder entfernen oder umbenennen, den Typ ändern oder ein Eingabefeld zur
+  Pflicht machen bricht andere Module. Stattdessen eine neue Schnittstelle
+  anbieten (`aufgabe.anlegen-2`) und die alte weiterlaufen lassen, bis
+  niemand sie mehr nutzt. `npm run pruefen` vergleicht dazu mit
+  `docs/schnittstellen.json` und stoppt, wenn ein anderes Modul betroffen
+  ist. Ist es wirklich gewollt und alle nutzenden Module sind angepasst:
+  `npm run pruefen -- --schnittstellen-aendern`.
+- Änderungen an Schnittstellen und Ereignissen stehen in der `HISTORIE.md`
+  des anbietenden Moduls.
+- `docs/schnittstellen.json` und `docs/schnittstellen.md` erzeugt
+  `npm run pruefen`. Beide gehören in den Commit.
 
 ## Texte für Externe
 
@@ -278,6 +387,9 @@ weiterentwickelt wird.
 - `web/index.tsx` vorhanden, `web/Einstellungen.tsx` genau dann, wenn
   `adminReiter` gesetzt ist
 - `HISTORIE.md` vorhanden und nicht leer
+- Verbindungen: Schnittstellen und Ereignisse beschrieben und im Backend
+  wirklich angeboten oder gehört, keine doppelt, nichts stillschweigend
+  inkompatibel geändert
 - jeder Controller im Modul trägt `@Modul('<id>')`
 - UI-Regeln eingehalten (`docs/ui-regeln.md`)
 - gesperrte Module unverändert

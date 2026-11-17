@@ -33,7 +33,8 @@ export function Freigaben() {
   }
 
   const name = (id: string) => daten.module.find((m) => m.id === id)?.name ?? id;
-  const anbieter = (schnittstelle: string) => daten.module.find((m) => m.bietetAn?.includes(schnittstelle));
+  const anbieter = (schnittstelle: string) => daten.module.find((m) => m.bietetAn?.some((s) => typeof s === 'object' && s.name === schnittstelle));
+  const melder = (ereignis: string) => daten.module.find((m) => m.meldet?.some((e) => typeof e === 'object' && e.name === ereignis));
 
   async function rolleWechseln(modul: Modul, rolle: Rolle) {
     const aktuell = daten!.rollen[modul.id] ?? modul.standardRollen;
@@ -114,11 +115,19 @@ export function Freigaben() {
                   const a = anbieter(s);
                   return a ? `nutzt ${a.name} (${s})` : `nutzt ${s}, nicht installiert`;
                 });
-                const bietet = (m.bietetAn ?? []).map((s) => {
-                  const nutzer = daten.module.filter((x) => x.nutzt?.includes(s)).map((x) => x.name);
-                  return `bietet ${s}${nutzer.length ? ` für ${nutzer.join(', ')}` : ''}`;
+                const bietet = (m.bietetAn ?? []).filter((s) => typeof s === 'object').map((s) => {
+                  const nutzer = daten.module.filter((x) => x.nutzt?.includes(s.name)).map((x) => x.name);
+                  return `bietet ${s.name}${nutzer.length ? ` für ${nutzer.join(', ')}` : ''}`;
                 });
-                const alle = [...nutzt, ...bietet];
+                const hoert = (m.hoert ?? []).map((e) => {
+                  const a = melder(e);
+                  return a ? `reagiert auf ${e} aus ${a.name}` : `reagiert auf ${e}, nicht installiert`;
+                });
+                const meldet = (m.meldet ?? []).filter((e) => typeof e === 'object').map((e) => {
+                  const hoerende = daten.module.filter((x) => x.hoert?.includes(e.name)).map((x) => x.name);
+                  return `meldet ${e.name}${hoerende.length ? ` an ${hoerende.join(', ')}` : ''}`;
+                });
+                const alle = [...nutzt, ...bietet, ...hoert, ...meldet];
                 return alle.length ? <Text klein leise>{alle.join(' · ')}</Text> : <Text klein leise>keine</Text>;
               },
             },

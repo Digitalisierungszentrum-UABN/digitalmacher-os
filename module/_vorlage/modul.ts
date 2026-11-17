@@ -15,9 +15,12 @@ export default defineModul({
   standardRollen: ['team', 'leitung', 'admin'],
   adminReiter: 'Vorlage',
   liest: [],
-  stelltBereit: [],
-  // Schnittstellen zu anderen Modulen (docs/modulvertrag.md), z. B. Aufgaben anlegen:
+  // Verbindungen zu anderen Modulen (docs/modulvertrag.md, Übersicht in docs/schnittstellen.md).
+  // Nutzen, z. B. Aufgaben anlegen, und reagieren, z. B. wenn eine Aufgabe erledigt ist:
   // nutzt: ['aufgabe.anlegen'],
-  // bietetAn: ['<objekt>.<taetigkeit>'],
+  // hoert: ['aufgabe.erledigt'],
+  // Selbst anbieten und melden, immer mit Beschreibung:
+  // bietetAn: [{ name: '<objekt>.<taetigkeit>', beschreibung: '…', eingabe: { … }, antwort: { … } }],
+  // meldet: [{ name: '<objekt>.<ereignis>', beschreibung: '…', daten: { … } }],
   nachvollziehbarkeit: 'keine',
 });

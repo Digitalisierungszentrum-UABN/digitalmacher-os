@@ -44,7 +44,8 @@ Runde heraus, wie viel sie weiß, und passe Tiefe und Fachsprache an.
 - **Offene Sicherheitshinweise** (Abschnitt „Sicherheitshinweise“ in
   `docs/plattform.md`) zu Beginn jeder Sitzung kurz nennen, bis sie erledigt
   sind.
-- Vor Arbeit an einem Modul: `docs/modulvertrag.md` und `docs/ui-regeln.md`.
+- Vor Arbeit an einem Modul: `docs/modulvertrag.md`, `docs/ui-regeln.md` und
+  `docs/schnittstellen.md` (Verbindungen zwischen den Modulen).
 - Vor einem Schritt mit Pflichtpunkten: `docs/pflichtpunkte.md`.
 
 ## Begriffe

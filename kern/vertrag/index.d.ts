@@ -23,14 +23,63 @@ export interface Modul {
   adminReiter?: string;
   /** Was das Modul aus dem Profil liest, z. B. 'profil.ansprache', 'team' */
   liest: string[];
-  /** Objekte, die das Modul für andere Module führt */
-  stelltBereit: string[];
-  /** Schnittstellen, die das Modul anderen anbietet, z. B. 'aufgabe.anlegen' (Form objekt.taetigkeit) */
-  bietetAn?: string[];
-  /** Schnittstellen anderer Module, die das Modul nutzt, wenn sie installiert sind */
+  /**
+   * @deprecated Gemeinsame Objekte bietet ein Modul jetzt über `bietetAn` zum Lesen an,
+   * z. B. `fahrzeug.liste`. Leer lassen oder weglassen.
+   */
+  stelltBereit?: string[];
+  /**
+   * Schnittstellen, die das Modul anderen anbietet, mit Beschreibung (docs/modulvertrag.md).
+   * Ein reiner Name (string) ist die alte Form; npm run pruefen erklärt, wie sie umzustellen ist.
+   */
+  bietetAn?: (Schnittstelle | string)[];
+  /** Namen von Schnittstellen anderer Module, die das Modul nutzt, wenn sie installiert sind */
   nutzt?: string[];
+  /** Ereignisse, die das Modul meldet, z. B. 'aufgabe.erledigt' */
+  meldet?: (Ereignis | string)[];
+  /** Namen von Ereignissen anderer Module, auf die das Modul reagiert */
+  hoert?: string[];
   /** Nachvollziehbarkeit von Änderungen nach docs/plattform.md */
   nachvollziehbarkeit: Nachvollziehbarkeit;
+}
+
+/** Typ eines Felds in Eingabe, Antwort oder Ereignis. Für Claude und die Prüfung, nicht zur Laufzeit. */
+export type FeldTyp = 'text' | 'zahl' | 'datum' | 'ja-nein' | 'liste' | 'objekt';
+
+export interface Feld {
+  typ: FeldTyp;
+  /** Muss immer gesetzt sein (Eingabe: der Aufruf muss es mitgeben; Antwort/Ereignis: ist immer da) */
+  pflicht?: boolean;
+  beschreibung?: string;
+}
+
+/**
+ * Eine Schnittstelle, die ein Modul anderen anbietet. Name in der Form objekt.taetigkeit.
+ * Einmal angeboten, wird sie nur noch erweitert, nie inkompatibel geändert (npm run pruefen wacht).
+ */
+export interface Schnittstelle {
+  /** z. B. 'aufgabe.anlegen', 'fahrzeug.liste' */
+  name: string;
+  /** Ein Satz: was die Schnittstelle tut */
+  beschreibung: string;
+  /** Was ein Aufruf mitgibt */
+  eingabe?: Record<string, Feld>;
+  /** Was zurückkommt */
+  antwort?: Record<string, Feld>;
+  /**
+   * Darf auch ohne angemeldete Person aufgerufen werden, z. B. aus einem Zeitplan oder einem Ereignis.
+   * Dann prüft das anbietende Modul selbst, was erlaubt ist.
+   */
+  ohnePerson?: boolean;
+}
+
+/** Ein Ereignis, das ein Modul meldet, z. B. 'aufgabe.erledigt'. Andere Module können darauf reagieren. */
+export interface Ereignis {
+  name: string;
+  /** Ein Satz: wann es gemeldet wird */
+  beschreibung: string;
+  /** Was mitgeliefert wird */
+  daten?: Record<string, Feld>;
 }
 
 export declare function defineModul<T extends Modul>(modul: T): Readonly<T>;

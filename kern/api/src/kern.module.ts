@@ -11,7 +11,9 @@ import { MANIFESTE, ModulRegistryService } from './module/modul-registry.service
 import { NutzendeService } from './nutzende/nutzende.service';
 import { ProfilService } from './profil/profil.service';
 import { StartprofilService } from './profil/startprofil.service';
+import { EreignisseService } from './schnittstellen/ereignisse.service';
 import { SchnittstellenService } from './schnittstellen/schnittstellen.service';
+import { ZeitplanService } from './schnittstellen/zeitplan.service';
 import { ProtokollService } from './protokoll/protokoll.service';
 
 const DIENSTE = [
@@ -25,6 +27,8 @@ const DIENSTE = [
   SitzungService,
   ModulRegistryService,
   SchnittstellenService,
+  EreignisseService,
+  ZeitplanService,
   AnmeldungService,
   NutzendeService,
   AnmeldungGuard,

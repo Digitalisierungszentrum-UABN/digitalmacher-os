@@ -11,11 +11,12 @@
 //  8. API startet ohne Datenbank (findet Fehler beim Zusammenstecken, die der Build nicht findet)
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { modulPruefsumme } from './lib/pruefsumme.mjs';
+import { inkompatibel, manifestPruefen, markdown, standErmitteln } from './lib/schnittstellen.mjs';
 import { einsammeln } from './module-einsammeln.mjs';
 
 // Echter Pfad (unter Windows mit korrekter Schreibweise), damit Node den Kern nicht doppelt lädt.
@@ -98,7 +99,7 @@ const apiGebaut =
 // ---------------------------------------------------------------- 2
 schritt('Manifeste und Modulvertrag');
 const require = createRequire(import.meta.url);
-const schnittstellen = []; // { id, bietetAn, nutzt, ordner } für die Prüfung über alle Module
+const schnittstellen = []; // { id, m, ordner } für die Prüfung der Verbindungen über alle Module
 for (const id of alleModule) {
   const ordner = join(modulOrdner, id);
   const vorlage = id.startsWith('_');
@@ -132,23 +133,16 @@ for (const id of alleModule) {
         fehlt(`standardRollen muss eine Liste aus ${ROLLEN.join(', ')} sein.`);
       }
       if (!Array.isArray(m.liest)) fehlt('liest fehlt (leere Liste, wenn nichts).');
-      if (!Array.isArray(m.stelltBereit)) fehlt('stelltBereit fehlt (leere Liste, wenn nichts).');
+      if (m.stelltBereit?.length) {
+        warnungen.push(`${ort}: stelltBereit ist veraltet. Gemeinsame Objekte zum Lesen über bietetAn anbieten, z. B. { name: '${m.stelltBereit[0]}.liste', … } (docs/modulvertrag.md).`);
+      }
       if (!NACHVOLLZIEHBARKEIT.includes(m.nachvollziehbarkeit)) fehlt(`nachvollziehbarkeit muss ${NACHVOLLZIEHBARKEIT.join(', ')} sein.`);
       const einstellungen = existsSync(join(ordner, 'web/Einstellungen.tsx'));
       if (m.adminReiter && !einstellungen) fehlt('adminReiter ist gesetzt, aber web/Einstellungen.tsx fehlt.');
       if (!m.adminReiter && einstellungen) fehlt('web/Einstellungen.tsx gibt es, aber adminReiter ist nicht gesetzt.');
-      // Schnittstellen zwischen Modulen (docs/modulvertrag.md)
-      const SCHNITTSTELLE = /^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$/;
-      for (const feld of ['bietetAn', 'nutzt']) {
-        if (m[feld] === undefined) continue;
-        if (!Array.isArray(m[feld]) || m[feld].some((n) => typeof n !== 'string' || !SCHNITTSTELLE.test(n))) {
-          fehlt(`${feld} muss eine Liste von Namen der Form objekt.taetigkeit sein, z. B. 'aufgabe.anlegen'.`);
-        }
-      }
-      schnittstellen.push({ id, bietetAn: m.bietetAn ?? [], nutzt: m.nutzt ?? [], ordner });
-      if (m.stelltBereit?.length && !existsSync(join(ordner, `api/${id}.oeffentlich.ts`))) {
-        warnungen.push(`${ort}: stelltBereit ist gesetzt, aber api/${id}.oeffentlich.ts fehlt. Andere Module lesen die Objekte nur über diesen Service.`);
-      }
+      // Verbindungen zwischen Modulen (docs/modulvertrag.md)
+      for (const meldung of manifestPruefen(m)) fehlt(meldung);
+      schnittstellen.push({ id, m, ordner });
     }
   }
 
@@ -185,24 +179,66 @@ for (const id of alleModule) {
   }
 }
 
-// Schnittstellen über alle Module: jede angebotene wird im Code angeboten, keine doppelt,
-// genutzte ohne Anbieter sind erlaubt (das Modul blendet den Teil aus), werden aber genannt.
+// Verbindungen über alle Module: Was im Manifest steht, steht auch im Code. Keine Schnittstelle doppelt.
+// Genutzte ohne Anbieter sind erlaubt (das Modul blendet den Teil aus), werden aber genannt.
+// Danach: Vergleich mit dem letzten Stand (docs/schnittstellen.json), Übersicht docs/schnittstellen.md.
 {
+  const code = (ordner) => dateien(join(ordner, 'api'), (p) => p.endsWith('.ts')).map((d) => ohneKommentare(readFileSync(d, 'utf8'))).join('\n');
+  const aufruf = (methode, id, name) => new RegExp(String.raw`\.${methode}(?:<[^>]*>)?\(\s*['"]` + id + String.raw`['"]\s*,\s*['"]` + name.replace('.', String.raw`\.`) + `['"]`);
   const anbieter = new Map();
-  for (const { id, bietetAn, ordner } of schnittstellen) {
-    const code = dateien(join(ordner, 'api'), (p) => p.endsWith('.ts')).map((d) => readFileSync(d, 'utf8')).join('\n');
-    for (const name of bietetAn) {
-      if (anbieter.has(name)) fehler.push(`Schnittstelle „${name}“ bieten zwei Module an: ${anbieter.get(name)} und ${id}.`);
-      anbieter.set(name, id);
-      const aufruf = new RegExp(String.raw`anbieten(?:<[^>]*>)?\(\s*['"]` + id + String.raw`['"]\s*,\s*['"]` + name.replace('.', String.raw`\.`) + `['"]`);
-      if (!aufruf.test(code)) {
-        fehler.push(`module/${id}: bietetAn nennt „${name}“, aber im Backend fehlt schnittstellen.anbieten('${id}', '${name}', …).`);
-      }
+  const melder = new Map();
+  for (const { id, m, ordner } of schnittstellen) {
+    const text = code(ordner);
+    for (const s of (m.bietetAn ?? []).filter((x) => typeof x === 'object')) {
+      if (anbieter.has(s.name)) fehler.push(`Schnittstelle „${s.name}“ bieten zwei Module an: ${anbieter.get(s.name)} und ${id}.`);
+      anbieter.set(s.name, id);
+      if (!aufruf('anbieten', id, s.name).test(text)) fehler.push(`module/${id}: bietetAn nennt „${s.name}“, aber im Backend fehlt schnittstellen.anbieten('${id}', '${s.name}', …).`);
+    }
+    for (const e of (m.meldet ?? []).filter((x) => typeof x === 'object')) {
+      if (melder.has(e.name)) fehler.push(`Ereignis „${e.name}“ melden zwei Module: ${melder.get(e.name)} und ${id}.`);
+      melder.set(e.name, id);
+      if (!aufruf('melden', id, e.name).test(text)) warnungen.push(`module/${id}: meldet nennt „${e.name}“, aber im Backend steht kein ereignisse.melden('${id}', '${e.name}', …).`);
+    }
+    for (const name of m.hoert ?? []) {
+      if (!aufruf('hoeren', id, name).test(text)) fehler.push(`module/${id}: hoert nennt „${name}“, aber im Backend fehlt ereignisse.hoeren('${id}', '${name}', …).`);
     }
   }
-  for (const { id, nutzt } of schnittstellen) {
-    for (const name of nutzt) {
-      if (!anbieter.has(name)) warnungen.push(`module/${id}: nutzt „${name}“, das bietet gerade kein Modul an. Der Teil bleibt ausgeblendet.`);
+  for (const { id, m } of schnittstellen) {
+    for (const name of m.nutzt ?? []) if (!anbieter.has(name)) warnungen.push(`module/${id}: nutzt „${name}“, das bietet gerade kein Modul an. Der Teil bleibt ausgeblendet.`);
+    for (const name of m.hoert ?? []) if (!melder.has(name)) warnungen.push(`module/${id}: hoert auf „${name}“, das meldet gerade kein Modul.`);
+  }
+
+  // Nichts stillschweigend inkompatibel ändern. Absichtlich (alle Nutzer sind angepasst): --schnittstellen-aendern
+  const standDatei = join(wurzel, 'docs/schnittstellen.json');
+  const uebersichtDatei = join(wurzel, 'docs/schnittstellen.md');
+  if (apiGebaut && schnittstellen.length === alleModule.filter((id) => !id.startsWith('_')).length) {
+    const neu = standErmitteln(schnittstellen.map((x) => x.m));
+    const alt = existsSync(standDatei) ? JSON.parse(readFileSync(standDatei, 'utf8')) : null;
+    const bewusst = process.argv.includes('--schnittstellen-aendern');
+    let blockiert = false;
+    for (const f of alt ? inkompatibel(alt, neu) : []) {
+      // Wer sie heute nutzt oder darauf hört (aktueller Stand, nicht der alte)
+      f.nutzer = schnittstellen.filter((x) => x.m.nutzt?.includes(f.name) || x.m.hoert?.includes(f.name)).map((x) => x.id);
+      const nutzer = f.nutzer.length ? ` Genutzt von: ${f.nutzer.join(', ')}.` : '';
+      if (f.nutzer.length && !bewusst) {
+        blockiert = true;
+        fehler.push(
+          `Verbindung inkompatibel geändert: ${f.text}${nutzer} Besser: nur erweitern oder eine neue Schnittstelle anbieten (z. B. ${f.name}-2) und die alte weiterlaufen lassen. ` +
+            'Sind alle Nutzer bereits angepasst: npm run pruefen -- --schnittstellen-aendern',
+        );
+      } else {
+        warnungen.push(`Verbindung geändert: ${f.text}${nutzer}${f.nutzer.length ? ' (bewusst bestätigt)' : ' Nutzt gerade niemand.'}`);
+      }
+    }
+    const json = `${JSON.stringify(neu, null, 2)}\n`;
+    const md = markdown(neu);
+    const veraltet = !alt || readFileSync(standDatei, 'utf8') !== json || !existsSync(uebersichtDatei) || readFileSync(uebersichtDatei, 'utf8') !== md;
+    if (veraltet && process.env.CI && fehler.length === 0) {
+      fehler.push('docs/schnittstellen.json oder docs/schnittstellen.md passt nicht zu den Manifesten. Auf dem Arbeitsrechner npm run pruefen ausführen und beide Dateien committen.');
+    } else if (veraltet && !blockiert && fehler.length === 0) {
+      writeFileSync(standDatei, json);
+      writeFileSync(uebersichtDatei, md);
+      console.log('  docs/schnittstellen.json und docs/schnittstellen.md aktualisiert (mit committen).');
     }
   }
 }

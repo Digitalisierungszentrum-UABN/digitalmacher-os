@@ -1,0 +1,71 @@
+{
+  "schnittstellen": {
+    "aufgabe.anlegen": {
+      "modul": "aufgaben",
+      "beschreibung": "Legt eine Aufgabe an, mit Herkunft und Link zurück zur Quelle im aufrufenden Modul.",
+      "ohnePerson": true,
+      "eingabe": {
+        "titel": {
+          "typ": "text",
+          "pflicht": true,
+          "beschreibung": "kurz, höchstens 200 Zeichen"
+        },
+        "beschreibung": {
+          "typ": "text"
+        },
+        "zustaendigId": {
+          "typ": "text",
+          "beschreibung": "id einer Person im Team; leer = niemand zugeordnet"
+        },
+        "faelligAm": {
+          "typ": "datum",
+          "beschreibung": "JJJJ-MM-TT"
+        },
+        "herkunftLink": {
+          "typ": "text",
+          "beschreibung": "Pfad in der Plattform zur Quelle, z. B. /datenschutz/dienstleister/abc"
+        }
+      },
+      "antwort": {
+        "id": {
+          "typ": "text",
+          "pflicht": true
+        },
+        "link": {
+          "typ": "text",
+          "pflicht": true,
+          "beschreibung": "Pfad zur Aufgabe, z. B. /aufgaben/abc"
+        }
+      },
+      "genutztVon": []
+    }
+  },
+  "ereignisse": {
+    "aufgabe.erledigt": {
+      "modul": "aufgaben",
+      "beschreibung": "Eine Aufgabe wurde als erledigt markiert.",
+      "daten": {
+        "id": {
+          "typ": "text",
+          "pflicht": true
+        },
+        "titel": {
+          "typ": "text",
+          "pflicht": true
+        },
+        "herkunftModul": {
+          "typ": "text",
+          "beschreibung": "id des Moduls, das die Aufgabe angelegt hat; leer bei Aufgaben von Hand"
+        },
+        "herkunftLink": {
+          "typ": "text"
+        },
+        "erledigtAm": {
+          "typ": "datum",
+          "pflicht": true
+        }
+      },
+      "gehoertVon": []
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import { BadRequestException, Body, Controller, Delete, Get, Injectable, Module, NotFoundException, OnModuleInit, Param, Patch, Post, UseGuards } from '@nestjs/common';
-import { AnmeldungGuard, EinstellungenService, Modul, ModulGuard, NutzendeService, Person, PrismaService, pruefen, SchnittstellenService, z } from '@kern/api';
+import { AnmeldungGuard, EinstellungenService, EreignisseService, Modul, ModulGuard, NutzendeService, Person, PrismaService, pruefen, SchnittstellenService, z } from '@kern/api';
 import type { AngemeldetePerson, Aufrufer } from '@kern/api';
 
 /** Einstellungen aus dem Admin-Reiter „Aufgaben“. */
@@ -36,13 +36,21 @@ export class AufgabenService implements OnModuleInit {
     private readonly einstellungen: EinstellungenService,
     private readonly nutzende: NutzendeService,
     private readonly schnittstellen: SchnittstellenService,
+    private readonly ereignisse: EreignisseService,
   ) {}
 
-  /** Schnittstelle für andere Module (Manifest: bietetAn). Rechte prüft der Kern, Eingaben prüfen wir. */
+  /**
+   * Schnittstelle für andere Module (Manifest: bietetAn, Felder dort beschrieben).
+   * Rechte prüft der Kern, Eingaben prüfen wir. Ohne Person (Zeitplan eines Moduls) steht das Modul als Ersteller.
+   */
   onModuleInit() {
-    this.schnittstellen.anbieten('aufgaben', 'aufgabe.anlegen', async (eingabe: unknown, person: AngemeldetePerson, aufrufer: Aufrufer) => {
+    this.schnittstellen.anbieten('aufgaben', 'aufgabe.anlegen', async (eingabe: unknown, person: AngemeldetePerson | null, aufrufer: Aufrufer) => {
       const daten = pruefen(aufgabeVonModul, eingabe);
-      const aufgabe = await this.anlegen(daten, person, { herkunft: aufrufer.name, herkunftLink: daten.herkunftLink ?? null });
+      const aufgabe = await this.anlegen(daten, person?.id ?? `modul:${aufrufer.id}`, {
+        herkunft: aufrufer.name,
+        herkunftModul: aufrufer.id,
+        herkunftLink: daten.herkunftLink ?? null,
+      });
       return { id: aufgabe.id, link: `/aufgaben/${aufgabe.id}` };
     });
   }
@@ -69,7 +77,7 @@ export class AufgabenService implements OnModuleInit {
     if (!team.some((n) => n.id === zustaendigId)) throw new BadRequestException('Die zuständige Person ist nicht im Team.');
   }
 
-  async anlegen(daten: z.infer<typeof neueAufgabe>, person: AngemeldetePerson, quelle?: { herkunft: string; herkunftLink: string | null }) {
+  async anlegen(daten: z.infer<typeof neueAufgabe>, erstelltVon: string, quelle?: { herkunft: string; herkunftModul: string; herkunftLink: string | null }) {
     await this.zustaendigPruefen(daten.zustaendigId);
     return this.prisma.aufgabenAufgabe.create({
       data: {
@@ -77,17 +85,18 @@ export class AufgabenService implements OnModuleInit {
         beschreibung: daten.beschreibung || null,
         zustaendigId: daten.zustaendigId || null,
         faelligAm: daten.faelligAm ? new Date(daten.faelligAm) : null,
-        erstelltVon: person.id,
+        erstelltVon,
         herkunft: quelle?.herkunft ?? null,
+        herkunftModul: quelle?.herkunftModul ?? null,
         herkunftLink: quelle?.herkunftLink ?? null,
       },
     });
   }
 
-  async aendern(id: string, daten: z.infer<typeof aenderung>) {
-    await this.eine(id);
+  async aendern(id: string, daten: z.infer<typeof aenderung>, person: AngemeldetePerson) {
+    const vorher = await this.eine(id);
     await this.zustaendigPruefen(daten.zustaendigId);
-    return this.prisma.aufgabenAufgabe.update({
+    const aufgabe = await this.prisma.aufgabenAufgabe.update({
       where: { id },
       data: {
         titel: daten.titel,
@@ -97,6 +106,16 @@ export class AufgabenService implements OnModuleInit {
         erledigtAm: daten.erledigt === undefined ? undefined : daten.erledigt ? new Date() : null,
       },
     });
+    // Andere Module erfahren davon, z. B. das Modul, das die Aufgabe angelegt hat (Manifest: meldet).
+    if (!vorher.erledigtAm && aufgabe.erledigtAm) {
+      this.ereignisse.melden(
+        'aufgaben',
+        'aufgabe.erledigt',
+        { id: aufgabe.id, titel: aufgabe.titel, herkunftModul: aufgabe.herkunftModul, herkunftLink: aufgabe.herkunftLink, erledigtAm: aufgabe.erledigtAm.toISOString().slice(0, 10) },
+        person,
+      );
+    }
+    return aufgabe;
   }
 
   async loeschen(id: string) {
@@ -132,12 +151,12 @@ export class AufgabenController {
 
   @Post()
   anlegen(@Body() body: unknown, @Person() person: AngemeldetePerson) {
-    return this.aufgaben.anlegen(pruefen(neueAufgabe, body), person);
+    return this.aufgaben.anlegen(pruefen(neueAufgabe, body), person.id);
   }
 
   @Patch(':id')
-  aendern(@Param('id') id: string, @Body() body: unknown) {
-    return this.aufgaben.aendern(id, pruefen(aenderung, body));
+  aendern(@Param('id') id: string, @Body() body: unknown, @Person() person: AngemeldetePerson) {
+    return this.aufgaben.aendern(id, pruefen(aenderung, body), person);
   }
 
   @Delete(':id')

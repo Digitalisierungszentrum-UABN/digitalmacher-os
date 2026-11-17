@@ -79,9 +79,9 @@ planst, denk mit: Was braucht so ein Werkzeug wirklich?
 
 ## 3. Abgleichen und verbinden
 
-Mit den vorhandenen Modulen vergleichen: Manifeste (`module/*/modul.ts`)
-mit `stelltBereit`, `bietetAn` und `nutzt`, dazu „Module“ in
-`docs/plattform.md`.
+Mit den vorhandenen Modulen vergleichen: Manifeste (`module/*/modul.ts`),
+**`docs/schnittstellen.md`** (alle Schnittstellen und Ereignisse mit
+Feldern) und „Module“ in `docs/plattform.md`.
 
 - Gibt es das schon ganz oder teilweise? „Fahrzeuge pflegst du schon im
   Modul Fahrzeugstamm. Dort ergänzen, verbinden oder neu?“
@@ -92,10 +92,20 @@ mit `stelltBereit`, `bietetAn` und `nutzt`, dazu „Module“ in
   als Aufgabe im Modul Aufgaben an (`nutzt: ['aufgabe.anlegen']`), mit Link
   zurück. Fehlt die passende Schnittstelle beim anderen Modul, vorschlagen,
   sie dort zu ergänzen (bei gesperrten Modulen über `/modul-entsperren`).
+- Führt ein anderes Modul Objekte, die das neue braucht (Fahrzeuge,
+  Kontakte)? Über dessen Schnittstelle lesen (z. B. `fahrzeug.liste`),
+  nicht doppelt halten.
+- **Zurückmelden mitdenken.** Muss das neue Modul erfahren, wenn im anderen
+  etwas passiert (Aufgabe erledigt, Termin abgesagt)? Dann auf das Ereignis
+  hören (`hoert: ['aufgabe.erledigt']`). Fehlt das Ereignis, vorschlagen,
+  es im anderen Modul zu ergänzen.
+- **Soll etwas ohne Klick passieren** (jeden Morgen Fristen prüfen,
+  Erinnerungen)? Dann Zeitplan des Kerns und `aufrufenOhnePerson`; die
+  Schnittstelle braucht dafür `ohnePerson: true`.
 - Bietet das neue Modul selbst etwas, das andere brauchen könnten? Dann
-  `bietetAn` vorsehen.
-- Stellt ein anderes Modul Objekte zum Lesen bereit (`stelltBereit`), über
-  dessen öffentlichen Service lesen, nicht doppelt halten.
+  `bietetAn` oder `meldet` vorsehen, mit Beschreibung und Feldern. Was
+  einmal angeboten ist, wird nur noch erweitert, nie inkompatibel geändert.
+  Deshalb nur anbieten, was gebraucht wird, und lieber wenige Felder.
 - Ist das Vorhaben eher ein Ausbau eines gesperrten Moduls, auf
   `/modul-entsperren` hinweisen.
 
@@ -108,9 +118,11 @@ Kurz und in Alltagssprache vorlegen:
 - Seiten: was man auf jeder Seite sieht und tun kann
 - Daten: welche Tabellen mit welchen Feldern
 - Einstellungen im Admin-Reiter, falls nötig
-- Was es aus dem Profil liest (`liest`), was es bereitstellt (`stelltBereit`)
+- Was es aus dem Profil liest (`liest`)
 - Verbindungen: welche Schnittstellen es nutzt (`nutzt`) und anbietet
-  (`bietetAn`), und was passiert, wenn das andere Modul fehlt
+  (`bietetAn`), auf welche Ereignisse es hört (`hoert`) und welche es
+  meldet (`meldet`), was ohne Klick im Zeitplan läuft, und was passiert,
+  wenn das andere Modul fehlt
 - Ansprache: Bedienung nach Profil; Texte nach außen (Dokumente, Mails an
   Kundschaft) getrennt festlegen
 - Gestaltung nach `gestaltung/styleguide.md`
@@ -127,7 +139,7 @@ Erst nach Bestätigung bauen. Lieber klein anfangen und erweitern.
    Schreibweise (id, Klassen, Prisma-Zugriff, Tabellennamen, Datum in
    `HISTORIE.md`). Nicht von Hand kopieren.
 2. Manifest `modul.ts` vollständig ausfüllen (Beschreibung, Icon, Rollen,
-   `liest`, `stelltBereit`, `nutzt`, `bietetAn`, Nachvollziehbarkeit).
+   `liest`, `nutzt`, `bietetAn`, `hoert`, `meldet`, Nachvollziehbarkeit).
 3. Nicht benötigte Teile entfernen: `api/` ganz, wenn das Modul keine
    eigenen Daten hat; `api/daten.prisma` ohne Tabellen;
    `web/Einstellungen.tsx` und `adminReiter` ohne Einstellungen.
@@ -146,10 +158,14 @@ Erst nach Bestätigung bauen. Lieber klein anfangen und erweitern.
 - `kern/` nicht ändern. Fehlt ein Baustein, anhalten und vorschlagen, ihn
   im Kern zu ergänzen. Das ist eine bewusste Kernänderung und braucht die
   Bestätigung der Person.
-- Schnittstellen nach „Schnittstellen zwischen Modulen“ im Modulvertrag:
+- Verbindungen nach „Verbindungen zwischen Modulen“ im Modulvertrag:
   anbieten mit `schnittstellen.anbieten()`, nutzen mit
-  `schnittstellen.aufrufen()`, im Frontend mit `useSchnittstelle()`
-  ausblenden, wenn es sie nicht gibt.
+  `schnittstellen.aufrufen()` (ohne Person: `aufrufenOhnePerson()` im
+  Zeitplan `zeitplan.taeglich()`), Ereignisse mit `ereignisse.melden()`
+  und `ereignisse.hoeren()`. Im Frontend mit `useSchnittstelle()`
+  ausblenden, wenn es sie nicht gibt. `docs/schnittstellen.md` und
+  `docs/schnittstellen.json` aktualisiert `npm run pruefen`, beide mit
+  committen.
 - In kleinen Schritten bauen und nach jedem Schritt `npm run pruefen`.
 
 ## 7. Prüfen
