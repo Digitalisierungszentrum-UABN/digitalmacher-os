@@ -13,7 +13,10 @@ einfachen Dienst für Benachrichtigungen. Ein Konto brauchst du dafür nicht.
 3. In der App **Thema abonnieren** und genau diesen Namen eintragen.
 4. Claude trägt die Adresse beim Server ein, z. B.
    `https://ntfy.sh/plattform-musterfirma-7k3q9`.
-5. Claude schickt eine **Testmeldung**. Sag Bescheid, ob sie angekommen ist.
+5. Claude schickt eine **Testmeldung** („Hallo von deiner Plattform“).
+   Sag Bescheid, ob sie angekommen ist.
+6. Ist der Server abgesichert, meldet er sich einmal selbst („Ich bin
+   abgesichert“). Danach hörst du nur von ihm, wenn etwas nicht stimmt.
 
 ## Gut zu wissen
 

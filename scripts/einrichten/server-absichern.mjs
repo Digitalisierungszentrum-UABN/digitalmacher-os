@@ -192,6 +192,17 @@ switch (befehl) {
     }
 
     await audit({ alsAdmin: false });
+
+    // Erster Gruß des Servers über server-notify (Rolle notify des server-starter). Belegt zugleich,
+    // dass Meldungen vom Server selbst ankommen, nicht nur vom Arbeitsrechner (Pflichtpunkt L7).
+    if (typeof a.meldungen === 'string') {
+      console.log('\n▸ Meldung vom Server ans Handy');
+      const gruss = fern(
+        `server-notify "Ich bin abgesichert 🛡️" "Hallo, hier spricht dein Server. Ab jetzt melde ich mich hier, wenn etwas nicht stimmt. Sonst arbeite ich still vor mich hin."`,
+      );
+      console.log(gruss.status === 0 ? '  ✓ verschickt. Ist sie auf dem Handy angekommen?' : '  ✖ nicht zugestellt. Adresse prüfen, Meldung im Journal: journalctl -t server-notify');
+    }
+
     console.log(`\nAbgesichert. Ab jetzt: Anmeldung als ${admin} mit deinem Schlüssel, sudo mit dem Passwort aus den Zugängen.`);
     console.log('Nächster Schritt: Coolify installieren, danach „bereinigen“.');
     break;

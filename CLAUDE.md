@@ -185,6 +185,7 @@ Befehle:
 | `npm run einrichten:coolify-installieren -- …` | Coolify per SSH installieren, erster Admin gleich mit |
 | `npm run einrichten:coolify -- einrichten / ausrollen / status` | Plattform in Coolify per API anlegen und ausrollen |
 | `npm run einrichten:smtp` | Mailversand prüfen, optional Testmail |
+| `npm run einrichten:meldung -- --an <ntfy-url>` | Testmeldung ans Handy (ntfy) |
 | `npm run module` | sammelt die Module ein (Registry und Datenmodell), läuft in Build und Prüfung automatisch |
 | `npm run build` | baut API und Web |
 

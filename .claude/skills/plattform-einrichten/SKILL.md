@@ -213,7 +213,13 @@ zweite Sitzung. Nichts aus dem server-starter in dieses Repo kopieren.
    - Meldungen bei Problemen: ntfy-Adresse (**Pflicht**, Pflichtpunkt L7:
      sonst bleibt ein fehlgeschlagenes Backup unbemerkt). Bei Bedarf mit der
      Person ein ntfy-Thema anlegen (App oder ntfy.sh, Thema mit
-     zufälligem Namen).
+     zufälligem Namen). **Sobald die Person das Thema in der App abonniert
+     hat, von dir aus eine Testmeldung vorschlagen und nach Zustimmung
+     schicken:** `npm run einrichten:meldung -- --an <ntfy-url>`. Dann
+     fragen, ob sie angekommen ist. Kommt nichts: Thema in der App
+     vergleichen, Benachrichtigungen für ntfy am Handy erlaubt?
+     Beim Absichern schickt der Server am Ende selbst einen Gruß
+     („Ich bin abgesichert“). Danach fragen, ob auch der angekommen ist.
    - Notzugang: Konsole bei Hetzner ausprobiert? (Pflichtpunkt S6)
 3. `npm run geheimnisse` (legt `ADMIN_SUDO_PASSWORT` an, falls noch
    nicht da). Die Person übernimmt es im eigenen Terminal in den
