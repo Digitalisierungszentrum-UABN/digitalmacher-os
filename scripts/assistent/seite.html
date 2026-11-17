@@ -105,6 +105,7 @@
       html = `<section class="karte anleitung"><button class="leise" id="zurueck">← zurück zum aktuellen Schritt</button>${zusatzAnleitung}</section>`;
     } else if (s) {
       html = `<section class="karte hinweis"><div class="leise">${s.etappe ? 'Etappe ' + esc(s.etappe) : 'Jetzt'}</div><h2>${esc(s.titel ?? 'Aktueller Schritt')}</h2>${s.hinweis ? `<p>${esc(s.hinweis)}</p>` : ''}</section>`;
+      if (s.vorschau) html += `<section class="karte"><h2>Vorschau der Gestaltung</h2><p class="leise">So sieht die Plattform mit eurem Profil und Thema aus. Sie aktualisiert sich, während Claude daran arbeitet. <a href="/vorschau" target="_blank" rel="noopener">In eigenem Fenster öffnen</a></p><iframe src="/vorschau" title="Vorschau der Gestaltung" style="width:100%;height:760px;border:1px solid #ddd;border-radius:8px;background:#fff"></iframe></section>`;
       if (stand.anleitung) html += `<section class="karte anleitung">${stand.anleitung}</section>`;
     } else {
       html = `<section class="karte hinweis"><h2>Willkommen</h2><p>Hier erscheint während der Einrichtung jeweils, was gerade zu tun ist: Anleitung, Bilder und Felder für deine Zugänge.</p><p>Starte im Chat mit <code>/plattform-einrichten</code>.</p></section>`;

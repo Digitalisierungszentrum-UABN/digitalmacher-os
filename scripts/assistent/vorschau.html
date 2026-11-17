@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vorschau der Gestaltung</title>
+<!-- Genau die Gestaltung der Plattform: Grunddesign des Kerns, Thema des Unternehmens, Farben aus docs/profil.json.
+     Die Bausteine unten bilden die Ausgabe von @kern/ui nach (gleiche Klassen). -->
+<link rel="stylesheet" href="/vorschau/kern.css">
+<link rel="stylesheet" href="/vorschau/thema.css">
+<style>
+  .vorschau-leiste { position: fixed; right: 12px; bottom: 12px; z-index: 60; font: 12px system-ui, sans-serif; background: #111; color: #fff; padding: 6px 10px; border-radius: 6px; opacity: 0.8; }
+  .k-shell { min-height: 100vh; }
+</style>
+</head>
+<body>
+<div class="k-shell">
+  <nav class="k-nav" aria-label="Hauptnavigation">
+    <a class="k-nav-kopf" style="color: inherit; text-decoration: none" href="#" id="kopf"><span id="kopf-name">Plattform</span></a>
+    <a class="k-nav-link" href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Start</a>
+    <a class="k-nav-link active" href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Aufgaben</a>
+    <a class="k-nav-link" href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Termine</a>
+    <a class="k-nav-link" href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Kontakte</a>
+    <div class="k-nav-trenner"></div>
+    <a class="k-nav-link" href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Admin</a>
+    <div class="k-nav-fuss"><div style="margin-bottom: 8px">Kim Beispiel</div><button class="k-knopf k-knopf-leise k-knopf-klein" type="button">Abmelden</button></div>
+  </nav>
+  <div class="k-haupt">
+    <main class="k-inhalt">
+      <header class="k-seite-kopf">
+        <div>
+          <h1 class="k-seite-titel" id="titel">Willkommen</h1>
+          <p class="k-seite-beschreibung" id="zweck">Hier findest du alle Werkzeuge, die für dich freigegeben sind.</p>
+        </div>
+        <button class="k-knopf k-knopf-primaer" type="button" id="neu">Neue Aufgabe</button>
+      </header>
+
+      <div class="k-stapel k-abstand-gross">
+        <div class="k-raster k-abstand-mittel" style="--spalte: 240px">
+          <a class="k-karte k-karte-link" href="#"><h3 class="k-karte-titel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Aufgaben</h3><p class="k-text k-text-leise">Was zu tun ist, wer zuständig ist und bis wann.</p></a>
+          <a class="k-karte k-karte-link" href="#"><h3 class="k-karte-titel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Termine</h3><p class="k-text k-text-leise">Besprechungen und Fristen im Überblick.</p></a>
+          <a class="k-karte k-karte-link" href="#"><h3 class="k-karte-titel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Kontakte</h3><p class="k-text k-text-leise">Kundschaft, Dienstleister und Ansprechpersonen.</p></a>
+        </div>
+
+        <div class="k-reiter-leiste" role="tablist"><button class="k-reiter aktiv" type="button">Offen</button><button class="k-reiter" type="button">Erledigt</button><button class="k-reiter" type="button">Alle</button></div>
+
+        <div class="k-tabelle-rahmen">
+          <table class="k-tabelle">
+            <thead><tr><th>Aufgabe</th><th>Zuständig</th><th>Fällig</th><th>Stand</th></tr></thead>
+            <tbody>
+              <tr class="klickbar"><td>Angebot für Rahmenvertrag prüfen</td><td>Kim Beispiel</td><td>20.11.2026</td><td><span class="k-marke k-marke-warnung">bald fällig</span></td></tr>
+              <tr class="klickbar"><td>Datenschutzerklärung aktualisieren</td><td>Alex Muster</td><td>01.12.2026</td><td><span class="k-marke k-marke-neutral">offen</span></td></tr>
+              <tr class="klickbar"><td>Zugänge für neue Mitarbeitende</td><td>Sam Probe</td><td>15.11.2026</td><td><span class="k-marke k-marke-gut">erledigt</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="k-raster k-abstand-mittel" style="--spalte: 320px">
+          <section class="k-karte">
+            <form class="k-formular" onsubmit="return false">
+              <h2 class="k-ueberschrift-2">Aufgabe anlegen</h2>
+              <div class="k-feld"><label class="k-feld-label" for="f1">Titel<span class="k-feld-pflicht">*</span></label><input id="f1" class="k-eingabe" value="Newsletter vorbereiten"></div>
+              <div class="k-feld"><label class="k-feld-label" for="f2">Beschreibung</label><textarea id="f2" class="k-eingabe">Themen sammeln und Entwurf an das Team schicken.</textarea><span class="k-feld-hilfe">Kurz und konkret.</span></div>
+              <div class="k-feld"><label class="k-haken"><input type="checkbox" checked> Erinnerung per Mail</label></div>
+              <div class="k-formular-aktionen"><button class="k-knopf k-knopf-sekundaer" type="button">Abbrechen</button><button class="k-knopf k-knopf-primaer" type="button">Speichern</button></div>
+            </form>
+          </section>
+          <div class="k-stapel k-abstand-mittel">
+            <div class="k-hinweis k-ton-gut"><div><p class="k-hinweis-titel">Gespeichert</p><p>Die Aufgabe ist angelegt.</p></div></div>
+            <div class="k-hinweis k-ton-warnung"><div><p class="k-hinweis-titel">Bitte prüfen</p><p>Zwei Aufgaben sind seit einer Woche überfällig.</p></div></div>
+            <div class="k-hinweis k-ton-fehler"><div><p class="k-hinweis-titel">Nicht gespeichert</p><p>Die Verbindung ist unterbrochen.</p></div></div>
+            <div class="k-reihe k-abstand-klein"><button class="k-knopf k-knopf-primaer k-knopf-klein" type="button">Klein</button><button class="k-knopf k-knopf-sekundaer k-knopf-klein" type="button">Sekundär</button><button class="k-knopf k-knopf-leise k-knopf-klein" type="button">Leise</button><button class="k-knopf k-knopf-gefahr k-knopf-klein" type="button">Löschen</button></div>
+            <p class="k-text">Fließtext mit einem <a href="#">Link zur Hilfe</a> und <strong>Hervorhebung</strong>.</p>
+          </div>
+        </div>
+
+        <div class="k-leer"><span class="k-leer-symbol"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span><p class="k-leer-titel">Noch keine Kontakte</p><p id="leer-text">Lege den ersten Kontakt an. Er erscheint dann hier.</p></div>
+      </div>
+    </main>
+    <footer class="k-fuss"><span id="fuss">Betrieben von …</span><a href="#">Impressum</a><a href="#">Datenschutz</a><a href="#">Auf Basis von Digitalmacher-OS, ohne Gewähr</a></footer>
+  </div>
+</div>
+<div class="vorschau-leiste" id="leiste">Vorschau · aktualisiert sich selbst</div>
+<script>
+  // Farben wie in kern/web/src/ui/kontext.tsx (farbenSetzen)
+  function textFarbe(hex) {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.4 ? '#111111' : '#ffffff';
+  }
+  async function anwenden() {
+    const p = await (await fetch('/vorschau/profil.json', { cache: 'no-store' })).json().catch(() => ({}));
+    const e = p.erscheinungsbild ?? {};
+    const stil = document.documentElement.style;
+    const aktion = e.aktionsfarbe || e.primaerfarbe;
+    for (const k of ['--marke', '--marke-text', '--primaer', '--primaer-text', '--akzent', '--schrift']) stil.removeProperty(k);
+    if (e.primaerfarbe) { stil.setProperty('--marke', e.primaerfarbe); stil.setProperty('--marke-text', textFarbe(e.primaerfarbe)); }
+    if (aktion) { stil.setProperty('--primaer', aktion); stil.setProperty('--primaer-text', textFarbe(aktion)); }
+    if (e.akzentfarbe) stil.setProperty('--akzent', e.akzentfarbe);
+    if (e.schrift) stil.setProperty('--schrift', `'${e.schrift.replace(/'/g, '')}', system-ui, sans-serif`);
+    const name = p.plattform?.name || p.identitaet?.name || 'Plattform';
+    const sie = p.ansprache?.form === 'Sie';
+    document.getElementById('kopf').innerHTML = '';
+    const logo = new Image();
+    logo.alt = name;
+    logo.onload = () => { document.getElementById('kopf').replaceChildren(logo); };
+    logo.src = '/vorschau/logo/hell?' + Date.now();
+    document.getElementById('kopf').textContent = name;
+    document.getElementById('zweck').textContent = p.plattform?.zweck || (sie ? 'Hier finden Sie alle Werkzeuge, die für Sie freigegeben sind.' : 'Hier findest du alle Werkzeuge, die für dich freigegeben sind.');
+    document.getElementById('leer-text').textContent = sie ? 'Legen Sie den ersten Kontakt an. Er erscheint dann hier.' : 'Lege den ersten Kontakt an. Er erscheint dann hier.';
+    document.getElementById('fuss').textContent = `Betrieben von ${p.identitaet?.name ?? '…'}`;
+    document.title = `Vorschau · ${name}`;
+  }
+  // Neu laden, sobald sich Thema, Grunddesign oder Profil ändern (Claude arbeitet daran)
+  let stand = null;
+  async function pruefen() {
+    try {
+      const neu = await (await fetch('/vorschau/stand', { cache: 'no-store' })).json();
+      if (stand !== null && neu !== stand) {
+        for (const l of document.querySelectorAll('link[rel=stylesheet]')) l.href = l.href.split('?')[0] + '?' + Date.now();
+        await anwenden();
+      }
+      stand = neu;
+    } catch { /* Assistent gerade nicht erreichbar */ }
+  }
+  anwenden();
+  setInterval(pruefen, 1500);
+</script>
+</body>
+</html>

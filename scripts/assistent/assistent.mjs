@@ -5,6 +5,7 @@
 //                                        (in der Claude-Desktop-App: Vorschau „assistent“ aus .claude/launch.json)
 //   npm run assistent:zeige -- --etappe D --titel "Coolify vorbereiten" --anleitung coolify-api-token
 //                              [--zugang COOLIFY_URL --zugang COOLIFY_TOKEN] [--hinweis "…"]
+//   npm run assistent:zeige -- --etappe E --titel "Gestaltung" --vorschau   zeigt die Vorschau der Gestaltung
 //   npm run assistent:zeige -- --leeren  zurück zur Übersicht
 //
 // Ausnahme von der Regel „auf dem Arbeitsrechner läuft kein Server“: Das hier ist nicht die
@@ -64,6 +65,7 @@ if (befehl === 'zeige') {
   }
   const status = {
     sshSchluessel: Boolean(a['ssh-schluessel']),
+    vorschau: Boolean(a.vorschau),
     etappe: typeof a.etappe === 'string' ? a.etappe : null,
     titel: typeof a.titel === 'string' ? a.titel : null,
     anleitung: typeof a.anleitung === 'string' ? a.anleitung : null,
@@ -103,6 +105,7 @@ function eigeneSeite(anfrage) {
 
 const ERLAUBTE_HOSTS = new Set([`localhost:${PORT}`, `127.0.0.1:${PORT}`]);
 const ERLAUBTE_ORIGINS = new Set([`http://localhost:${PORT}`, `http://127.0.0.1:${PORT}`]);
+const SCHRIFT_TYPEN = { '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf' };
 const TYPEN = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.webm': 'video/webm' };
 const SICHERHEIT = {
   'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; media-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'",
@@ -156,6 +159,41 @@ function koerper(anfrage) {
   });
 }
 
+/** Dateien für die Vorschau der Gestaltung. Nur feste Orte, nur lesend. */
+function vorschauDatei(pfad) {
+  const gestaltung = join(wurzel, 'gestaltung');
+  const fest = {
+    '/vorschau': [join(dirname(fileURLToPath(import.meta.url)), 'vorschau.html'), 'text/html; charset=utf-8'],
+    '/vorschau/kern.css': [join(wurzel, 'kern', 'web', 'src', 'ui', 'stil.css'), 'text/css; charset=utf-8'],
+    '/vorschau/thema.css': [join(gestaltung, 'thema.css'), 'text/css; charset=utf-8'],
+    '/vorschau/profil.json': [join(wurzel, 'docs', 'profil.json'), 'application/json; charset=utf-8'],
+  };
+  if (fest[pfad]) {
+    const [datei, typ] = fest[pfad];
+    if (pfad === '/vorschau/profil.json' && !existsSync(datei)) return { typ, inhalt: '{}' };
+    return existsSync(datei) ? { typ, inhalt: readFileSync(datei) } : null;
+  }
+  // Stand für das automatische Neuladen: Änderungszeiten der Dateien
+  if (pfad === '/vorschau/stand') {
+    const zeiten = Object.values(fest).map(([d]) => (existsSync(d) ? statSync(d).mtimeMs : 0));
+    return { typ: 'application/json; charset=utf-8', inhalt: JSON.stringify(zeiten.join('-')) };
+  }
+  if (pfad.startsWith('/vorschau/schriften/')) {
+    const ziel = resolve(gestaltung, 'schriften', normalize(decodeURIComponent(pfad.slice('/vorschau/schriften/'.length))));
+    const typ = SCHRIFT_TYPEN[extname(ziel).toLowerCase()];
+    if (!ziel.startsWith(join(gestaltung, 'schriften') + sep) || !typ || !existsSync(ziel)) return null;
+    return { typ, inhalt: readFileSync(ziel) };
+  }
+  const logo = pfad.match(/^\/vorschau\/logo\/(hell|dunkel)$/);
+  if (logo) {
+    for (const endung of ['svg', 'png', 'webp', 'jpg']) {
+      const datei = join(wurzel, 'docs', 'profil-dateien', `logo-${logo[1]}.${endung}`);
+      if (existsSync(datei)) return { typ: TYPEN[`.${endung}`], inhalt: readFileSync(datei) };
+    }
+  }
+  return null;
+}
+
 const server = createServer(async (anfrage, antwort) => {
   if (!ERLAUBTE_HOSTS.has(anfrage.headers.host ?? '')) {
     antwort.writeHead(421).end();
@@ -189,6 +227,18 @@ const server = createServer(async (anfrage, antwort) => {
     const text = /^[a-z0-9-]+$/.test(name) ? lesenText(join(anleitungen, `${name}.md`)) : null;
     if (!text) return json(antwort, 404, { fehler: 'Anleitung nicht gefunden' });
     json(antwort, 200, { html: zuHtml(text, '/anleitungen') });
+    return;
+  }
+
+  // ---------- Vorschau der Gestaltung: Grunddesign des Kerns + gestaltung/thema.css + Farben aus docs/profil.json
+  if (anfrage.method === 'GET' && url.pathname.startsWith('/vorschau')) {
+    const vorschau = vorschauDatei(url.pathname);
+    if (!vorschau) {
+      antwort.writeHead(404, SICHERHEIT).end();
+      return;
+    }
+    antwort.writeHead(200, { ...SICHERHEIT, 'Content-Type': vorschau.typ });
+    antwort.end(vorschau.inhalt);
     return;
   }
 
