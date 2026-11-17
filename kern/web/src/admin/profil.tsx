@@ -68,8 +68,12 @@ export function ProfilBearbeiten() {
           setP(structuredClone(neu));
         }}
       >
+        <Ueberschrift>Plattform</Ueberschrift>
+        <Textfeld label="Name der Plattform" platzhalter={p.identitaet.name} wert={p.plattform.name ?? ''} onAendern={(w) => setze('plattform', { name: leerZuUndefined(w) })} hilfe="Steht in Kopfzeile, Mails und Browser-Titel. Leer lassen für den Namen des Unternehmens." />
+        <Textfeld label="Wofür ist die Plattform da?" wert={p.plattform.zweck ?? ''} onAendern={(w) => setze('plattform', { zweck: leerZuUndefined(w) })} hilfe="Ein Satz. Steht auf der Startseite und in der Einladungsmail." />
+
         <Ueberschrift>Identität</Ueberschrift>
-        <Textfeld label="Name" pflicht wert={p.identitaet.name} onAendern={(w) => setze('identitaet', { name: w })} hilfe="Steht in der Navigation, in Mails und im Fuß der Plattform." />
+        <Textfeld label="Name des Unternehmens" pflicht wert={p.identitaet.name} onAendern={(w) => setze('identitaet', { name: w })} hilfe="Steht im Fuß der Plattform („Betrieben von …“)." />
         <Raster spalte={220}>
           <Textfeld label="Rechtsform" wert={p.identitaet.rechtsform ?? ''} onAendern={(w) => setze('identitaet', { rechtsform: leerZuUndefined(w) })} />
           <Textfeld label="Gründungsjahr" typ="number" wert={p.identitaet.gruendungsjahr?.toString() ?? ''} onAendern={(w) => setze('identitaet', { gruendungsjahr: w ? Number(w) : undefined })} />
@@ -80,7 +84,8 @@ export function ProfilBearbeiten() {
 
         <Ueberschrift>Erscheinungsbild</Ueberschrift>
         <Raster spalte={220}>
-          <Textfeld label="Primärfarbe" platzhalter="#2f5d8a" wert={p.erscheinungsbild.primaerfarbe ?? ''} onAendern={(w) => setze('erscheinungsbild', { primaerfarbe: leerZuUndefined(w) })} hilfe="Für Knöpfe und Hervorhebungen, als #rrggbb" />
+          <Textfeld label="Primärfarbe" platzhalter="#2f5d8a" wert={p.erscheinungsbild.primaerfarbe ?? ''} onAendern={(w) => setze('erscheinungsbild', { primaerfarbe: leerZuUndefined(w) })} hilfe="Markenfarbe, z. B. aus dem Logo, als #rrggbb" />
+          <Textfeld label="Farbe für Knöpfe und Links" platzhalter={p.erscheinungsbild.primaerfarbe ?? '#2f5d8a'} wert={p.erscheinungsbild.aktionsfarbe ?? ''} onAendern={(w) => setze('erscheinungsbild', { aktionsfarbe: leerZuUndefined(w) })} hilfe="Lesbare Variante der Markenfarbe. Leer = Primärfarbe" />
           <Textfeld label="Akzentfarbe" platzhalter="#e07a2f" wert={p.erscheinungsbild.akzentfarbe ?? ''} onAendern={(w) => setze('erscheinungsbild', { akzentfarbe: leerZuUndefined(w) })} hilfe="Zweite Markenfarbe, als #rrggbb" />
           <Textfeld label="Schrift" wert={p.erscheinungsbild.schrift ?? ''} onAendern={(w) => setze('erscheinungsbild', { schrift: leerZuUndefined(w) })} hilfe="Leer lassen für die Systemschrift" />
         </Raster>

@@ -10,6 +10,7 @@ import { MailService } from './mail/mail.service';
 import { MANIFESTE, ModulRegistryService } from './module/modul-registry.service';
 import { NutzendeService } from './nutzende/nutzende.service';
 import { ProfilService } from './profil/profil.service';
+import { StartprofilService } from './profil/startprofil.service';
 import { ProtokollService } from './protokoll/protokoll.service';
 
 const DIENSTE = [
@@ -19,6 +20,7 @@ const DIENSTE = [
   MailService,
   DateienService,
   ProfilService,
+  StartprofilService,
   SitzungService,
   ModulRegistryService,
   AnmeldungService,

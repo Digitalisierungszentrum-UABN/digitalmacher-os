@@ -8,3 +8,7 @@ export const NACHVOLLZIEHBARKEIT = ['alle', 'einstellungen', 'keine'];
 export function defineModul(modul) {
   return Object.freeze({ ...modul });
 }
+
+export function plattformName(profil) {
+  return profil?.plattform?.name?.trim() || profil?.identitaet?.name || 'Plattform';
+}

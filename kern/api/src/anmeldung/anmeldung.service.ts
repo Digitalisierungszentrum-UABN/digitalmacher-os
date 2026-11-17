@@ -7,6 +7,7 @@ import {
   Logger,
   OnApplicationBootstrap,
 } from '@nestjs/common';
+import { plattformName } from '@kern/vertrag';
 import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import { PrismaService } from '../datenbank/prisma.service';
 import { EinstellungenService } from '../einstellungen/einstellungen.service';
@@ -98,8 +99,8 @@ export class AnmeldungService implements OnApplicationBootstrap {
       email,
       sie ? `Ihr Anmeldecode: ${code}` : `Dein Anmeldecode: ${code}`,
       {
-        kopf: profil.identitaet.name,
-        farbe: profil.erscheinungsbild.primaerfarbe,
+        kopf: plattformName(profil),
+        farbe: profil.erscheinungsbild.aktionsfarbe ?? profil.erscheinungsbild.primaerfarbe,
         absaetze: [sie ? 'Mit diesem Code melden Sie sich an:' : 'Mit diesem Code meldest du dich an:'],
         code,
         knopf: { text: 'Jetzt anmelden', link },
@@ -110,7 +111,7 @@ export class AnmeldungService implements OnApplicationBootstrap {
             : 'Du hast keine Anmeldung angefordert? Dann kannst du diese Mail ignorieren.',
         ],
       },
-      profil.identitaet.name,
+      plattformName(profil),
     );
   }
 

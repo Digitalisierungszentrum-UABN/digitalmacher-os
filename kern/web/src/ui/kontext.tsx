@@ -60,10 +60,19 @@ export function useProfilSetzen() {
 /** Setzt Farben und Schrift aus dem Profil als CSS-Variablen. */
 export function farbenSetzen(profil: { erscheinungsbild: Profil['erscheinungsbild'] }) {
   const stil = document.documentElement.style;
-  const { primaerfarbe, akzentfarbe, schrift } = profil.erscheinungsbild;
+  const { primaerfarbe, aktionsfarbe, akzentfarbe, schrift } = profil.erscheinungsbild;
+  // --marke: Markenfarbe für Flächen und Akzente. --primaer: lesbare Farbe für Knöpfe, Links, Text.
+  const aktion = aktionsfarbe ?? primaerfarbe;
   if (primaerfarbe) {
-    stil.setProperty('--primaer', primaerfarbe);
-    stil.setProperty('--primaer-text', textFarbe(primaerfarbe));
+    stil.setProperty('--marke', primaerfarbe);
+    stil.setProperty('--marke-text', textFarbe(primaerfarbe));
+  } else {
+    stil.removeProperty('--marke');
+    stil.removeProperty('--marke-text');
+  }
+  if (aktion) {
+    stil.setProperty('--primaer', aktion);
+    stil.setProperty('--primaer-text', textFarbe(aktion));
   } else {
     stil.removeProperty('--primaer');
     stil.removeProperty('--primaer-text');

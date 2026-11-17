@@ -33,3 +33,6 @@ kern/api/dist/
 
 # ZIP der Vorlage, nicht ins Repo
 *.zip
+
+# Hochgeladenes Material (Styleguide, CI-Handbuch, Listen). Bleibt auf dem Arbeitsrechner.
+material/

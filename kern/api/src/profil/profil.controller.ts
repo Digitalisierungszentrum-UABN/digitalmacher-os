@@ -13,6 +13,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { plattformName } from '@kern/vertrag';
 import type { Response } from 'express';
 import type { AngemeldetePerson } from '../anmeldung/anfrage';
 import { Person, Rollen } from '../anmeldung/dekoratoren';
@@ -46,7 +47,8 @@ export class ProfilController {
   async oeffentlich() {
     const p = await this.profil.lesen();
     return {
-      name: p.identitaet.name,
+      name: plattformName(p),
+      unternehmen: p.identitaet.name,
       erscheinungsbild: p.erscheinungsbild,
       ansprache: { form: p.ansprache.form },
       rechtliches: { impressum: p.rechtliches.impressum, datenschutz: p.rechtliches.datenschutz },

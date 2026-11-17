@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import type { Rolle } from '@kern/vertrag';
+import { plattformName, type Rolle } from '@kern/vertrag';
 import { PrismaService } from '../datenbank/prisma.service';
 import { konfig } from '../konfiguration';
 import { MailService } from '../mail/mail.service';
@@ -52,18 +52,19 @@ export class NutzendeService {
     // Der Zugang besteht auch, wenn die Mail nicht rausgeht; die Oberfläche weist darauf hin.
     const mailVersendet = await this.mail.senden(
       daten.email,
-      `Zugang zu ${profil.identitaet.name}`,
+      `Zugang zu ${plattformName(profil)}`,
       {
-        kopf: profil.identitaet.name,
-        farbe: profil.erscheinungsbild.primaerfarbe,
+        kopf: plattformName(profil),
+        farbe: profil.erscheinungsbild.aktionsfarbe ?? profil.erscheinungsbild.primaerfarbe,
         absaetze: [
           sie
-            ? 'Sie haben jetzt einen Zugang zu unserer Plattform. Zum Anmelden geben Sie dort Ihre Mailadresse ein und erhalten einen Code.'
-            : 'Du hast jetzt einen Zugang zu unserer Plattform. Zum Anmelden gibst du dort deine Mailadresse ein und bekommst einen Code.',
+            ? `Sie haben jetzt einen Zugang zu ${plattformName(profil)}. Zum Anmelden geben Sie dort Ihre Mailadresse ein und erhalten einen Code.`
+            : `Du hast jetzt einen Zugang zu ${plattformName(profil)}. Zum Anmelden gibst du dort deine Mailadresse ein und bekommst einen Code.`,
+          ...(profil.plattform.zweck ? [profil.plattform.zweck] : []),
         ],
-        knopf: { text: 'Zur Plattform', link: `${konfig().plattformAdresse}/anmelden` },
+        knopf: { text: `Zu ${plattformName(profil)}`, link: `${konfig().plattformAdresse}/anmelden` },
       },
-      profil.identitaet.name,
+      plattformName(profil),
     ).then(
       () => true,
       () => false,

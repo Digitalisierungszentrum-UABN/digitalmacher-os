@@ -1,0 +1,35 @@
+/*
+  Thema des Unternehmens. Wird nach dem Grunddesign des Kerns geladen und überschreibt dessen
+  Stellschrauben (Liste mit Erklärung: kern/web/src/ui/stil.css). Entsteht im Schritt Profil
+  (/profil) aus Website und Styleguide des Unternehmens; Beschreibung in gestaltung/styleguide.md.
+
+  Regeln:
+  - Farben NICHT hier, sondern im Profil (Primärfarbe, Farbe für Knöpfe und Links, Akzentfarbe).
+    Ausnahme: Farben, die nicht im Profil stehen, z. B. --seite oder --nav-hintergrund.
+  - Schriften nur aus gestaltung/schriften/ (selbst gehostet), nie von fremden Servern.
+  - Nur Variablen setzen, keine Klassen umbauen. Dann bleiben Module und Updates des Kerns heil.
+
+  Beispiel (auskommentiert):
+
+  @font-face {
+    font-family: 'Inter';
+    src: url('./schriften/inter-latin-variable.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+  }
+
+  :root {
+    --schrift: 'Inter', system-ui, sans-serif;
+    --schrift-titel: var(--schrift);
+    --titel-gewicht: 800;
+    --radius: 4px;
+    --radius-knopf: 999px;
+    --nav-hintergrund: var(--marke);
+    --nav-text: var(--marke-text);
+    --nav-text-leise: color-mix(in srgb, var(--marke-text) 75%, transparent);
+    --nav-hover: color-mix(in srgb, var(--marke-text) 12%, transparent);
+    --nav-aktiv-hintergrund: color-mix(in srgb, var(--marke-text) 18%, transparent);
+    --nav-aktiv-text: var(--marke-text);
+    --nav-aktiv-markierung: var(--akzent);
+  }
+*/

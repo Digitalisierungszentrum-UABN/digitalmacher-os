@@ -31,8 +31,18 @@ export interface Modul {
 
 export declare function defineModul<T extends Modul>(modul: T): Readonly<T>;
 
+/** Name der Plattform für Kopfzeile, Mails und Titel: Plattformname, sonst Name des Unternehmens. */
+export declare function plattformName(profil: Pick<Profil, 'plattform' | 'identitaet'>): string;
+
 /** Unternehmensprofil: das gemeinsame Gedächtnis. Gelesen über useProfil() bzw. ProfilService. */
 export interface Profil {
+  /** Die Plattform selbst, festgelegt im Schritt „Vision“ der Einrichtung */
+  plattform: {
+    /** Name der Plattform in Kopfzeile, Mails und Titel, z. B. „Werkbank“. Leer = Name des Unternehmens */
+    name?: string;
+    /** Wofür die Plattform da ist, ein Satz */
+    zweck?: string;
+  };
   identitaet: {
     name: string;
     rechtsform?: string;
@@ -42,8 +52,13 @@ export interface Profil {
     gruendungsjahr?: number;
   };
   erscheinungsbild: {
-    /** Farbe für Knöpfe, Links, Hervorhebungen, als #rrggbb */
+    /** Markenfarbe, z. B. aus dem Logo, als #rrggbb. Für Flächen und Hervorhebungen */
     primaerfarbe?: string;
+    /**
+     * Lesbare Variante der Markenfarbe für Knöpfe, Links und farbigen Text (Kontrast mind. 4,5 : 1),
+     * als #rrggbb. Leer = Primärfarbe. Nötig, wenn die Markenfarbe auf Weiß zu hell ist.
+     */
+    aktionsfarbe?: string;
     /** zweite Markenfarbe, als #rrggbb */
     akzentfarbe?: string;
     /** Name einer frei nutzbaren Schrift, sonst Systemschrift */

@@ -13,7 +13,10 @@ export function Startseite() {
   return (
     <Seite
       titel={vorname && !sie ? `Hallo ${vorname}` : 'Willkommen'}
-      beschreibung={sie ? 'Hier finden Sie alle Werkzeuge, die für Sie freigegeben sind.' : 'Hier findest du alle Werkzeuge, die für dich freigegeben sind.'}
+      beschreibung={
+        profil.plattform.zweck ??
+        (sie ? 'Hier finden Sie alle Werkzeuge, die für Sie freigegeben sind.' : 'Hier findest du alle Werkzeuge, die für dich freigegeben sind.')
+      }
     >
       <Stapel>
         {sitzung.rolle === 'admin' && profilFehlt ? (

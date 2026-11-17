@@ -7,9 +7,15 @@ const farbe = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Farbe als #rrggbb angeben')
 const adresse = z.string().trim().max(500).url().or(z.literal(''));
 
 export const profilSchema = z.object({
+  plattform: z
+    .object({
+      name: text(60).optional(),
+      zweck: text(300).optional(),
+    })
+    .default({}),
   identitaet: z.object({
     name: text(120).min(1, 'Name fehlt'),
-    rechtsform: text(80).optional(),
+    rechtsform: text(250).optional(),
     adresse: text(300).optional(),
     standorte: liste(30).optional(),
     region: text(120).optional(),
@@ -17,6 +23,7 @@ export const profilSchema = z.object({
   }),
   erscheinungsbild: z.object({
     primaerfarbe: farbe.optional(),
+    aktionsfarbe: farbe.optional(),
     akzentfarbe: farbe.optional(),
     schrift: text(80).optional(),
     logoHell: z.boolean().optional(),
@@ -52,6 +59,7 @@ export const profilSchema = z.object({
 }) satisfies z.ZodType<Profil>;
 
 export const STANDARD_PROFIL: Profil = {
+  plattform: {},
   identitaet: { name: 'Unsere Plattform' },
   erscheinungsbild: {},
   ansprache: { form: 'du' },

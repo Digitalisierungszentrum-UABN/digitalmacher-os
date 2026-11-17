@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
+import { plattformName } from '@kern/vertrag';
 import { MODULE } from './module';
 import { Icon } from './ui/icons';
 import { useProfil, useSitzung, useSitzungSteuerung } from './ui/kontext';
@@ -15,7 +16,11 @@ export function Shell() {
   useEffect(() => setMenueOffen(false), [ort.pathname]);
 
   const meineModule = MODULE.filter((m) => sitzung.module.includes(m.manifest.id));
-  const name = profil.identitaet.name;
+  const name = plattformName(profil);
+
+  useEffect(() => {
+    document.title = name;
+  }, [name]);
 
   return (
     <div className="k-shell">
@@ -61,7 +66,7 @@ export function Shell() {
           <Outlet />
         </main>
         <footer className="k-fuss">
-          <span>Betrieben von {name}</span>
+          <span>Betrieben von {profil.identitaet.name}</span>
           {profil.rechtliches.impressum ? <a href={profil.rechtliches.impressum}>Impressum</a> : null}
           {profil.rechtliches.datenschutz ? <a href={profil.rechtliches.datenschutz}>Datenschutz</a> : null}
           <Link to="/hinweise">Auf Basis von Digitalmacher-OS, ohne Gewähr</Link>
