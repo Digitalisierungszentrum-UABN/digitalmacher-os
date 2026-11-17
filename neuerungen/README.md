@@ -43,4 +43,7 @@ erwarteter Antwort oder ein Eintrag, der vorhanden sein muss.
 
 ## Beschreibungen
 
-Noch keine.
+| Datum | Neuerung | Art |
+|---|---|---|
+| 17.11.2026 | [Firewall für Docker, root nur von innen, Coolify im Backup](2026-11-17-server-nach-coolify.md) | Sicherheit, hoch |
+| 17.11.2026 | [Eigener Plattformname und Gestaltung nach Styleguide](2026-11-17-plattformname-und-gestaltung.md) | Verbesserung |
