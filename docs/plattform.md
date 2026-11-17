@@ -22,6 +22,19 @@ Tokens). Nur, wo sie liegen (z. B. „Passwort-Manager, Eintrag Coolify“).
 | Nachvollziehbarkeit von Änderungen | alle Daten / nur Admin-Einstellungen / keine |
 | Mailversand (SMTP) | Anbieter, Absenderadresse |
 
+## Vision
+
+Im ersten Schritt der Einrichtung festgelegt, nur das Minimum. Name und Zweck
+gehen ins Profil (Bereich „Plattform“).
+
+| | |
+|---|---|
+| Name der Plattform | |
+| Wofür ist sie da (ein Satz) | |
+| Wer nutzt sie | |
+| Ansprache | du / Sie |
+| Erste Ideen für Module | |
+
 ## Haftungsausschluss
 
 | Version | Bestätigt am | Von |

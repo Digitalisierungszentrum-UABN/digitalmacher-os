@@ -10,7 +10,8 @@ soll sich anfühlen wie jedes andere Modul: gleiche Bedienung, gleiche Optik,
 gleiche Daten über das Unternehmen.
 
 Vorher lesen: `docs/plattform.md`, `docs/modulvertrag.md`,
-`docs/ui-regeln.md`, `docs/profil.json` (falls vorhanden) und die Manifeste
+`docs/ui-regeln.md`, `docs/profil.json` (falls vorhanden),
+`gestaltung/styleguide.md` (Wirkung und Regeln für Module) und die Manifeste
 aller Module (`module/*/modul.ts`).
 
 Läuft die Plattform noch nicht (Schritt 3 in `docs/plattform.md` offen),
@@ -30,7 +31,11 @@ Worum es meist geht:
 - **Was soll am Ende rauskommen?** Liste, Übersicht, Dokument, Mail, Export?
 - **Material:** Gibt es eine Excel-Liste, ein Formular, eine Vorlage, eine
   Mail, die zeigt, wie es heute läuft? Danach ausdrücklich fragen. Das hilft
-  mehr als jede Beschreibung.
+  mehr als jede Beschreibung. Sag, wohin damit: in den Ordner
+  `material/<modul-id>/` im Projektordner (anlegen und den Pfad nennen). Er
+  bleibt auf dem Rechner und kommt nicht ins Git; Listen mit Personen- oder
+  Kundendaten gehören nicht nach GitHub. Du übernimmst daraus nur Aufbau
+  und Spalten, keine echten Daten.
 
 Ist der Auftrag zu dünn („bau ein Datenschutz-Modul“), freundlich um eine
 Minute Erklärung bitten: Was soll erreicht werden, was ist wichtig, welche

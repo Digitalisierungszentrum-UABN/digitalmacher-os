@@ -1,6 +1,6 @@
 ---
 name: plattform-einrichten
-description: Führt Schritt für Schritt durch das Aufsetzen der eigenen Plattform - Begrüßung mit Haftungsausschluss, Weiche Mietserver oder Server im Haus, Konten, Server bei Hetzner per API, Absicherung mit dem server-starter, Coolify mit erstem Admin, Plattform per Coolify-API, Domain, Backup mit Restore-Test. Lässt sich unterbrechen und fortsetzen. Aufrufen mit /plattform-einrichten, auch für "Plattform aufsetzen", "wie fange ich an", "weiter mit der Einrichtung".
+description: Führt Schritt für Schritt durch das Aufsetzen der eigenen Plattform - Begrüßung mit Haftungsausschluss, Vision (Name und Zweck der Plattform), Weiche Mietserver oder Server im Haus, Konten, Server bei Hetzner per API, Absicherung mit dem server-starter, Coolify mit erstem Admin, Profil und Gestaltung mit Vorschau, Plattform per Coolify-API, Domain, Backup mit Restore-Test. Lässt sich unterbrechen und fortsetzen. Aufrufen mit /plattform-einrichten, auch für "Plattform aufsetzen", "wie fange ich an", "weiter mit der Einrichtung".
 ---
 
 # Plattform einrichten
@@ -126,13 +126,14 @@ passende Seite, eine kurze anlegen.
 | Server absichern | `--etappe C --titel "Server wird abgesichert" --anleitung server-absichern --hinweis "Das dauert einige Minuten. Du musst nichts tun."` |
 | DNS von Hand | `--etappe D --titel "DNS-Einträge anlegen" --anleitung dns-von-hand --hinweis "IP-Adresse: <ip>"` |
 | Coolify-Handgriffe | `--etappe D --titel "Coolify vorbereiten" --anleitung coolify-api-token --zugang COOLIFY_URL --zugang COOLIFY_TOKEN` |
-| Plattform ausrollen | `--etappe E --titel "Plattform wird eingerichtet" --anleitung plattform-ausrollen` |
-| Backup | `--etappe F --titel "Backup einrichten" --anleitung backup --zugang BACKUP_PASSPHRASE` |
+| Profil und Gestaltung | `--etappe E --titel "Profil und Gestaltung" --vorschau` (Ablauf in `/profil`) |
+| Plattform ausrollen | `--etappe F --titel "Plattform wird eingerichtet" --anleitung plattform-ausrollen` |
+| Backup | `--etappe G --titel "Backup einrichten" --anleitung backup --zugang BACKUP_PASSPHRASE` |
 
 ## Abschnitt 1: Begrüßung und Haftungsausschluss
 
-1. Kurz begrüßen und den Weg zeigen: planen, aufbauen (Server, Plattform,
-   Profil), erweitern, Module entwickeln, selbst betreiben. Sagen, dass
+1. Kurz begrüßen und den Weg zeigen: Vision, aufbauen (Server, Profil und
+   Gestaltung, Plattform), erweitern, Module entwickeln, selbst betreiben. Sagen, dass
    man jederzeit unterbrechen kann.
 2. Erklären, wie die Zusammenarbeit läuft: Claude richtet ein, was per API
    geht. Die Person legt Konten an, erzeugt ein paar Schlüssel und trägt sie
@@ -143,6 +144,28 @@ passende Seite, eine kurze anlegen.
 4. Ausdrücklich bestätigen lassen, mit Namen (Pflichtpunkt P1). In
    `docs/plattform.md` eintragen: Version, Datum, Name. Unter „Herkunft“
    das Datum als Stand der Vorlage.
+
+## Abschnitt 1a: Vision (nur das Minimum)
+
+Bevor es um Technik geht: Wofür ist die Plattform da? Sonst bleiben
+Standardbegriffe stehen, und die erste Mail spricht von „unserer
+Plattform“. Eine Runde, kurz, mit Vorschlägen:
+
+- **Wie soll die Plattform heißen?** Vorschläge machen, z. B. „Werkbank“,
+  „Cockpit“, „<Firma> intern“ oder einfach der Firmenname. Er steht in
+  Kopfzeile, Mails und Browser-Titel.
+- **Wofür ist sie da, in einem Satz?** Z. B. „Unsere Werkzeuge für
+  Aufträge, Termine und Dokumentation an einem Ort.“ Steht auf der
+  Startseite und in der Einladungsmail.
+- **Wer nutzt sie?** Nur das Büro, alle Mitarbeitenden, auch Externe?
+  Ungefähr wie viele?
+- **du oder Sie** in der Plattform?
+- Erste Ideen für Module nur **notieren**, nicht vertiefen. Die kommen
+  nach der Einrichtung mit `/neues-modul`.
+
+Ergebnis in `docs/plattform.md`, Abschnitt „Vision“. Name und Zweck gehen
+später ins Startprofil (Bereich `plattform`). Nicht mehr fragen als das:
+Details klärt `/profil`.
 
 ## Abschnitt 2: Weiche und Ausgangslage
 
@@ -299,6 +322,22 @@ Später (z. B. bei `/plattform-check`): `npm run einrichten:server-absichern -- 
 5. `npm run einrichten:coolify -- pruefen`. Testet auch, ob das Token
    schreiben darf. Fehlt „write“, ein neues Token erzeugen lassen.
 
+## Abschnitt 5a: Profil und Gestaltung (vor dem Ausrollen)
+
+Die Plattform übernimmt beim **ersten Start** das Startprofil aus dem Repo.
+Deshalb kommen Profil und Gestaltung jetzt, nicht danach: Dann stimmen
+Name, Logo, Farben, Schrift und Texte schon bei der ersten Mail.
+
+Ablauf A aus `/profil` durchführen (Website und Material lesen, Gestaltung
+mit Vorschau im Assistenten erarbeiten, `docs/profil.json`, Logos,
+`gestaltung/thema.css` und `gestaltung/styleguide.md` schreiben). Dafür
+Zeit lassen: Das ist der Schritt, der die Plattform zu „unserer“ macht.
+
+Erst wenn die Person mit der Vorschau zufrieden ist, committen und weiter
+mit Abschnitt 6. Will sie das Profil später machen: Die Plattform startet
+dann mit dem Grunddesign und „Plattform“ als Name; Profil danach mit Ablauf
+B aus `/profil` im Admin pflegen.
+
 ## Abschnitt 6: Plattform per API
 
 1. **Zwei Fragen an die Person** (Ergebnis in den Steckbrief):
@@ -347,7 +386,7 @@ und hochgeladenen Dateien gelaufen ist, außer Haus liegt, bei Fehlern eine
 Meldung kommt und ein Restore-Test mit Datum in `docs/plattform.md` steht**
 (Pflichtpunkte L5 bis L7).
 
-1. Assistent: `npm run assistent:zeige -- --etappe F --titel "Backup einrichten" --hinweis "Das dauert einige Minuten. Du musst nichts tun." --zugang BACKUP_PASSPHRASE`
+1. Assistent: `npm run assistent:zeige -- --etappe G --titel "Backup einrichten" --hinweis "Das dauert einige Minuten. Du musst nichts tun." --zugang BACKUP_PASSPHRASE`
 2. `npm run geheimnisse` (legt `BACKUP_PASSPHRASE` an). Die Person
    übernimmt die Passphrase per Knopf im Assistenten in den
    Passwort-Manager. **Ohne sie ist das Backup wertlos, wenn der Server
@@ -378,5 +417,6 @@ läuft ohne geprüftes Backup“ eintragen und bei jeder Sitzung erinnern.
 1. Pflichtpunkte durchgehen, Ampel zeigen.
 2. Erinnern: Coolify-Token läuft nach sieben Tagen ab; das Hetzner-Token
    kann gelöscht werden, wenn nichts mehr anzulegen ist.
-3. Nächster Schritt: `/profil`.
+3. Nächster Schritt: das erste Modul mit `/neues-modul`, gern eine der
+   Ideen aus der Vision.
 4. Commit vorschlagen: „Plattform eingerichtet: <Stand>“.

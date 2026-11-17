@@ -29,13 +29,14 @@ const PUNKTNAMEN = {
 };
 
 export const ETAPPEN = [
-  { id: 'A', titel: 'Vorbereiten', punkte: ['P2', 'P3'] },
+  { id: 'A', titel: 'Vorbereiten und Vision', punkte: ['P2', 'P3'] },
   { id: 'B', titel: 'Konten und Zugänge', punkte: ['P1', 'K1', 'K2', 'K4'] },
   { id: 'C', titel: 'Server', punkte: ['S1', 'S2', 'S3', 'S4', 'S5'] },
   { id: 'D', titel: 'Coolify', punkte: ['L3'] },
-  { id: 'E', titel: 'Plattform', punkte: ['L1', 'L2', 'L4', 'L9', 'L10'] },
-  { id: 'F', titel: 'Backup', punkte: ['L5', 'L6', 'L7'] },
-  { id: 'G', titel: 'Profil', punkte: ['U2', 'U3'] },
+  // Profil und Gestaltung vor dem Ausrollen: Die Plattform übernimmt beim ersten Start das Startprofil.
+  { id: 'E', titel: 'Profil und Gestaltung', punkte: ['U2', 'U3'] },
+  { id: 'F', titel: 'Plattform', punkte: ['L1', 'L2', 'L4', 'L9', 'L10'] },
+  { id: 'G', titel: 'Backup', punkte: ['L5', 'L6', 'L7'] },
   { id: 'H', titel: 'Erstes Modul', punkte: [] },
 ];
 
