@@ -53,9 +53,12 @@ function oderAbbrechen(r, was) {
 
 /** Läuft ein Playbook des server-starter auf dem Server, Geheimnisse nur kurz als Datei (600). */
 function playbook(datei, zusatz = '', geheimnisse = {}) {
-  const yaml = Object.entries(geheimnisse)
-    .map(([k, v]) => `${k}: ${JSON.stringify(v)}`)
-    .join('\n');
+  // Ohne Geheimnisse „{}“ schreiben: Eine leere Datei lehnt ansible-playbook bei -e @datei ab
+  // („could not be made into a dictionary“).
+  const yaml =
+    Object.entries(geheimnisse)
+      .map(([k, v]) => `${k}: ${JSON.stringify(v)}`)
+      .join('\n') || '{}';
   const tmp = '/root/.dmos-geheim.yml';
   return fern(
     [
@@ -148,6 +151,27 @@ switch (befehl) {
 
     const box = await storageBox(pubKey);
     const repository = `ssh://${box.username}@${box.server}:23/./backups/plattform`;
+
+    // borg init legt nur das letzte Verzeichnis an. Auf einer neuen Storage Box fehlt „backups“,
+    // dann meldet borg „The parent path of the repo directory does not exist“.
+    // Die eingeschränkte Shell der Storage Box kennt einzelne Befehle, keine Verkettung.
+    // -n: ssh darf das Skript auf stdin nicht mitlesen.
+    // Eine frische Box ist bei Hetzner schon „active“, ihr Name aber noch etwa eine Minute
+    // unbekannt („Could not resolve hostname“, Testlauf 17.11.2026). Bis zu 5 Minuten warten.
+    console.log(`▸ Warten, bis ${box.server} vom Server aus erreichbar ist`);
+    oderAbbrechen(
+      fern(`for i in $(seq 1 60); do getent hosts ${box.server} >/dev/null && exit 0; sleep 5; done; echo "Name nach 5 Minuten noch unbekannt" >&2; exit 1`),
+      'Namensauflösung der Storage Box',
+    );
+
+    console.log('▸ Ordner „backups“ auf der Storage Box');
+    oderAbbrechen(
+      fern(
+        `out=$(ssh -n -p 23 -i ${SCHLUESSEL} -o BatchMode=yes -o StrictHostKeyChecking=accept-new ` +
+          `${box.username}@${box.server} mkdir backups 2>&1) || echo "$out" | grep -qi 'exist' || { echo "$out" >&2; exit 1; }`,
+      ),
+      'Anlegen des Ordners auf der Storage Box',
+    );
 
     console.log('▸ Datenbank und Dateien der Plattform finden');
     const container = await datenbankContainer();

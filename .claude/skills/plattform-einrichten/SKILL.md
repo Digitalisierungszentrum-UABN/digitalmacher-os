@@ -35,6 +35,14 @@ Grundhaltung (gilt für jeden Abschnitt):
   da ist, siehst du mit `npm run zugang -- liste`. Schreibt die Person doch
   ein Geheimnis in den Chat: sofort darauf hinweisen, beim Anbieter neu
   erzeugen und den alten Wert löschen lassen.
+- **Feste Befehle statt eigener Hilfsprogramme.** Für Zugänge und Server
+  gibt es die Befehle unter `scripts/einrichten/` (z. B.
+  `einrichten:coolify -- warten`, `-- status`, `-- pruefen`). Schreib
+  keine eigenen Programme, die Zugänge lesen und benutzen. Reicht ein
+  Befehl nicht, der Person sagen, was fehlt, und erst nach Zustimmung
+  etwas Eigenes bauen. Fragt die Person, ob du an ihre Zugänge kommst,
+  ehrlich antworten: Du siehst keine Werte, startest aber Programme, die
+  sie benutzen. Deshalb kurze Laufzeiten und wenige Rechte.
 - **Nicht raten, nachsehen.** Oberflächen und APIs ändern sich. Meldet ein
   Skript einen Fehler, die Meldung lesen und in der aktuellen Doku des
   Anbieters nachsehen.
@@ -148,6 +156,11 @@ Eine Runde:
 - Wer ist Ansprechperson, wer vertritt sie?
 - Wo liegt eure Domain, wer verwaltet das DNS? Gibt es einen
   Passwort-Manager?
+- **Gibt es schon etwas?** Server, eine Coolify-Installation, Subdomains
+  wie `plattform.` oder `coolify.`, die belegt sind? Dann nicht anfassen,
+  sondern alles neu und daneben bauen, mit einem Namenszusatz (Vorschlag:
+  `-2` oder der Zweck, z. B. `plattform-intern.firma.de`). Den Zusatz
+  überall gleich verwenden: Servername, Subdomains, Firewall.
 
 Antworten in `docs/plattform.md` (Steckbrief).
 
@@ -166,8 +179,11 @@ Passwort-Manager (Pflichtpunkte K1, K2, K3).
 2. **Mailversand (SMTP):** vorhandenes Postfach oder Versanddienst.
    Eintragen: `SMTP_HOST`, `SMTP_PORT`, `SMTP_BENUTZER`, `SMTP_PASSWORT`,
    `SMTP_ABSENDER`. Prüfen: `npm run einrichten:smtp -- --an <adresse>`.
-   Ohne funktionierenden Mailversand gibt es keinen Login. Absender-Domain
-   mit SPF, DKIM und DMARC ansprechen.
+   Ohne funktionierenden Mailversand gibt es keinen Login. Der Test zeigt
+   SPF und DMARC der Absender-Domain. Meldet er etwas mit „!“, der Person
+   erklären, was das für die Zustellung heißt, und den Eintrag beim
+   Anbieter der Domain vorschlagen. Ob DKIM greift, zeigt die Testmail im
+   Kopf („dkim=pass“): die Person bitten, nachzusehen.
 3. **Geheimnisse erzeugen:** `npm run geheimnisse` (darfst du selbst
    ausführen, es zeigt keine Werte). Danach die Person bitten, die
    erzeugten Passwörter im Assistenten mit „in Zwischenablage kopieren“
@@ -189,8 +205,11 @@ liegen).
 1. `npm run einrichten:hetzner -- ssh-schluessel --datei ~/.ssh/id_ed25519.pub`
 2. `npm run einrichten:hetzner -- firewall --coolify-einrichtung`
    (öffnet 22, 80, 443 und vorübergehend 8000)
-3. Mit der Person Servertyp und Ort festlegen (Ausgabe von `pruefen`),
-   dann `npm run einrichten:hetzner -- server --name plattform --typ <typ> --ort <ort>`.
+3. Mit der Person Servertyp und Ort festlegen (Ausgabe von `pruefen`,
+   günstigster zuerst; 4 GB reichen zum Start). Typen sind nicht immer
+   bestellbar, deshalb nie einen Typ aus dem Gedächtnis nehmen. Dann
+   `npm run einrichten:hetzner -- server --name plattform --typ <typ> --ort <ort>`.
+   Ohne `--typ` nimmt das Skript den günstigsten bestellbaren.
    Die IP-Adresse in `docs/plattform.md` eintragen.
 
 Den Backup-Speicher (Storage Box) **nicht** hier anlegen. Das macht
@@ -212,8 +231,11 @@ zweite Sitzung. Nichts aus dem server-starter in dieses Repo kopieren.
    - Name des Admin-Users (Vorgabe `admin`)
    - Meldungen bei Problemen: ntfy-Adresse (**Pflicht**, Pflichtpunkt L7:
      sonst bleibt ein fehlgeschlagenes Backup unbemerkt). Bei Bedarf mit der
-     Person ein ntfy-Thema anlegen (App oder ntfy.sh, Thema mit
-     zufälligem Namen). **Sobald die Person das Thema in der App abonniert
+     Person ein ntfy-Thema anlegen. Den Namen **nicht ausdenken lassen**,
+     sondern erzeugen: `npm run einrichten:meldung -- --neu --name <firma>`
+     (zufälliger Teil, sonst ratbar: Wer das Thema kennt, liest mit und
+     kann falsche Meldungen schicken). Die Person abonniert genau dieses
+     Thema in der App. **Sobald die Person das Thema in der App abonniert
      hat, von dir aus eine Testmeldung vorschlagen und nach Zustimmung
      schicken:** `npm run einrichten:meldung -- --an <ntfy-url>`. Dann
      fragen, ob sie angekommen ist. Kommt nichts: Thema in der App
@@ -261,7 +283,21 @@ Später (z. B. bei `/plattform-check`): `npm run einrichten:server-absichern -- 
 4a. `npm run einrichten:server-absichern -- bereinigen --server <ip>`: bei
    root bleibt nur der Schlüssel von Coolify. Die Person meldet sich ab
    jetzt nur noch als Admin-User an.
-5. `npm run einrichten:coolify -- pruefen`.
+4b. `npm run einrichten:server-absichern -- root-begrenzen --server <ip>`:
+   root darf sich nur noch aus dem Server selbst anmelden (Coolify aus
+   seinem Container), nicht von außen. Das Skript setzt die Änderung von
+   selbst zurück, falls der Login als Admin danach nicht klappt. Vorher
+   ankündigen (Regel „Nie aussperren“) und an eine zweite offene
+   SSH-Sitzung erinnern. Danach prüfen, ob Coolify den Server erreicht
+   (`npm run einrichten:coolify -- pruefen`).
+4c. `npm run einrichten:server-absichern -- docker-firewall --server <ip>`:
+   Docker umgeht die Firewall des Servers. Ohne diesen Schritt wären die
+   Ports von Coolify (8000, 6001, 6002, 8080) offen, sobald die Firewall
+   bei Hetzner fehlt (anderer Anbieter, Server im Haus). Danach sind nur
+   80 und 443 öffentlich. **Die Firewall bei Hetzner trotzdem nie
+   entfernen.**
+5. `npm run einrichten:coolify -- pruefen`. Testet auch, ob das Token
+   schreiben darf. Fehlt „write“, ein neues Token erzeugen lassen.
 
 ## Abschnitt 6: Plattform per API
 
@@ -282,12 +318,16 @@ Später (z. B. bei `/plattform-check`): `npm run einrichten:server-absichern -- 
    dann Web, mit Warten auf das Ergebnis). Scheitert es, die Logzeilen
    lesen und `docs/fehlerbilder.md` heranziehen.
 5. **Prüfen** (Pflichtpunkte L1, L2, L4, L10):
-   `curl -s https://<domain>/api/health`, Umleitung von HTTP auf HTTPS,
+   `curl -s https://<domain>/api/health`, Umleitung von HTTP auf HTTPS.
+   Das Zertifikat von Let's Encrypt kommt etwa eine Minute nach dem
+   Ausrollen; bis dahin zeigt Traefik ein Platzhalter-Zertifikat. Bei
+   einem Zertifikatsfehler also zwei Minuten warten und erneut prüfen.
    Anmeldung der Person mit Code aus der Mail. Erst wenn sie sich selbst
    angemeldet hat, ist der Schritt fertig.
 6. **Automatisches Ausrollen testen:** kleine Änderung (z. B. an
-   `docs/plattform.md`) committen, pushen, in Coolify bzw. mit
-   `npm run einrichten:coolify -- status` prüfen, ob ein Ausrollen startet.
+   `docs/plattform.md`) committen, pushen, dann
+   `npm run einrichten:coolify -- warten` (wartet auf das Ausrollen und
+   nennt den Commit).
    Klappt das nicht: Rückfallebene `docs/anleitungen/github-app.md`.
 7. **Hinweise auf Sicherheitslücken:** `gh api -X PUT repos/<repo>/vulnerability-alerts`
    und `gh api -X PUT repos/<repo>/automated-security-fixes`, danach prüfen

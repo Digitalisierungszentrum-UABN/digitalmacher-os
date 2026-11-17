@@ -3,6 +3,8 @@
 //
 //   npm run einrichten:server-absichern -- absichern --server <ip> [--admin admin] [--stand v0.3.0] [--meldungen <ntfy-url>]
 //   npm run einrichten:server-absichern -- bereinigen --server <ip>    (nach der Installation von Coolify)
+//   npm run einrichten:server-absichern -- root-begrenzen --server <ip>   (root nur aus dem Docker-Netz, nach „bereinigen“)
+//   npm run einrichten:server-absichern -- docker-firewall --server <ip>  (nach der Installation von Coolify und „port-8000-schliessen“)
 //   npm run einrichten:server-absichern -- audit --server <ip>
 //
 // Ablauf von „absichern“ (frischer Server, Login als root per Schlüssel):
@@ -81,6 +83,29 @@ async function audit({ alsAdmin }) {
   const ausgabe = (r.stdout ?? '').toString();
   const zeilen = ausgabe.split('\n').filter((z) => /FAILED|failed=|fatal:|"msg":|Hinweis|ok:/.test(z));
   for (const z of zeilen.slice(-40)) console.log(`  ${z.trim().slice(0, 240)}`);
+
+  // Übergang bis zum Coolify-Modus: Das Audit bricht am SSH-Punkt ab, weil root per Schlüssel
+  // erlaubt ist, und prüft den Rest nicht. Dann den SSH-Punkt hier ohne die root-Regel prüfen
+  // und das Audit ab dem nächsten Prüfpunkt fortsetzen.
+  if (ausgabe.includes('sshd erlaubt mehr als Schlüssel-Login')) {
+    console.log('\n▸ SSH-Punkt ohne die gewollte root-Abweichung');
+    const t = (fern('sshd -T 2>/dev/null', { alsAdmin }).stdout ?? '').toString().toLowerCase();
+    // sshd -T gibt Listen wie allowusers als eine Zeile je Eintrag aus.
+    const wert = (k) => [...t.matchAll(new RegExp(`^${k} (.+)$`, 'gm'))].map((m) => m[1].trim()).join(' ') || undefined;
+    const pruefpunkte = [
+      ['Passwort-Login aus', wert('passwordauthentication') === 'no'],
+      ['Tastatur-Login aus', wert('kbdinteractiveauthentication') === 'no'],
+      ['root nur per Schlüssel', ['prohibit-password', 'without-password', 'no'].includes(wert('permitrootlogin'))],
+      ['AllowUsers gesetzt', !!wert('allowusers')],
+    ];
+    for (const [name, ok] of pruefpunkte) console.log(`  ${ok ? '✓' : '✖'} ${name}`);
+    console.log(`    (permitrootlogin ${wert('permitrootlogin') ?? '?'}, allowusers ${wert('allowusers') ?? '?'})`);
+
+    console.log('\n▸ Audit ab dem nächsten Prüfpunkt');
+    const rest = fern(`cd ${ZIEL} && ${VENV}/bin/ansible-playbook playbooks/audit.yml --start-at-task 'sudo-Regeln des Admin-Users' 2>&1`, { alsAdmin });
+    const restZeilen = (rest.stdout ?? '').toString().split('\n').filter((z) => /FAILED|failed=|fatal:|"msg":|WARN|Hinweis|ok:/.test(z));
+    for (const z of restZeilen.slice(-60)) console.log(`  ${z.trim().slice(0, 240)}`);
+  }
   console.log('\n  Bekannte, gewollte Abweichungen bis zum Coolify-Modus des server-starter:');
   console.log('  - root darf sich per Schlüssel anmelden (Coolify braucht das)');
   console.log('  - bei root liegt der Schlüssel von Coolify');
@@ -203,6 +228,20 @@ switch (befehl) {
       console.log(gruss.status === 0 ? '  ✓ verschickt. Ist sie auf dem Handy angekommen?' : '  ✖ nicht zugestellt. Adresse prüfen, Meldung im Journal: journalctl -t server-notify');
     }
 
+    // Nach den Updates aus site.yml will Ubuntu oft neu starten. Jetzt, solange noch nichts läuft,
+    // statt später mitten im Betrieb (Testlauf 17.11.2026).
+    if (fern('test -f /var/run/reboot-required').status === 0) {
+      console.log('\n▸ Neustart nach den Updates (der Server ist gleich wieder da)');
+      fern('systemd-run --on-active=3 /bin/systemctl reboot');
+      await new Promise((r) => setTimeout(r, 30_000));
+      let wieder = false;
+      for (let i = 0; i < 30 && !wieder; i++) {
+        wieder = spawnSync('ssh', [...SSH_OPTIONEN, `${admin}@${server}`, 'true']).status === 0;
+        if (!wieder) await new Promise((r) => setTimeout(r, 10_000));
+      }
+      console.log(wieder ? '  ✓ Server nach dem Neustart wieder erreichbar' : '  ✖ Server nach 5 Minuten nicht erreichbar. In der Hetzner Console nachsehen.');
+    }
+
     console.log(`\nAbgesichert. Ab jetzt: Anmeldung als ${admin} mit deinem Schlüssel, sudo mit dem Passwort aus den Zugängen.`);
     console.log('Nächster Schritt: Coolify installieren, danach „bereinigen“.');
     break;
@@ -226,10 +265,90 @@ switch (befehl) {
     break;
   }
 
+  case 'root-begrenzen': {
+    // root darf sich nur noch aus dem Server selbst anmelden (Docker-Netz, localhost), nicht von außen.
+    // Coolify verbindet sich aus seinem Container (10.0.x.x) über host.docker.internal.
+    // Schutz gegen Aussperren: Vorher wird ein automatisches Zurücksetzen in 3 Minuten geplant.
+    // Erst wenn der neue Login als admin klappt, wird es abgebrochen.
+    const liste = ['root@10.0.0.0/8', 'root@127.0.0.1'];
+    const datei = '/etc/ssh/sshd_config.d/00-hardening.conf';
+    const inventar = `${ZIEL}/inventory/host_vars/plattform.yml`;
+    let r = fern(
+      [
+        'set -e',
+        `cp ${datei} ${datei}.vor-begrenzung`,
+        `systemd-run --quiet --unit dmos-ssh-zurueck --on-active=180 /bin/sh -c 'cp ${datei}.vor-begrenzung ${datei} && systemctl reload ssh'`,
+        `sed -i -E 's|^AllowUsers .*|AllowUsers ${admin} ${liste.join(' ')}|' ${datei}`,
+        `if ! sshd -t; then cp ${datei}.vor-begrenzung ${datei}; systemctl stop dmos-ssh-zurueck.timer || true; echo "sshd -t meldet einen Fehler, nichts geändert." >&2; exit 4; fi`,
+        'systemctl reload ssh',
+      ].join('\n'),
+      { alsAdmin: true },
+    );
+    if (r.status !== 0) abbrechen(r.stderr.toString().trim() || 'Ändern fehlgeschlagen.');
+    console.log(`▸ AllowUsers ${admin} ${liste.join(' ')} gesetzt, sshd neu geladen. Zurücksetzen in 3 Minuten ist geplant.`);
+
+    const test = spawnSync('ssh', [...SSH_OPTIONEN, `${admin}@${server}`, 'true']);
+    if (test.status !== 0) {
+      abbrechen(`Neuer Login als ${admin} klappt nicht. Der Server setzt die Änderung in 3 Minuten von selbst zurück. Meldung: ${test.stderr.toString().slice(0, 300)}`);
+    }
+    console.log(`  ✓ Neuer Login als ${admin} funktioniert`);
+
+    r = fern(
+      [
+        'set -e',
+        'systemctl stop dmos-ssh-zurueck.timer',
+        // Im Inventar festhalten, damit ein späterer Lauf des server-starter die Begrenzung behält.
+        `sed -i -E 's|^ssh_allow_users_extra:.*|ssh_allow_users_extra: ${yaml(liste)}|' ${inventar}`,
+        `rm -f ${datei}.vor-begrenzung`,
+        "sshd -T | grep -i '^allowusers' | tr '\\n' ' '",
+      ].join('\n'),
+      { alsAdmin: true },
+    );
+    if (r.status !== 0) abbrechen(`Abschluss fehlgeschlagen (die Änderung wird in 3 Minuten zurückgesetzt): ${r.stderr.toString().trim()}`);
+    console.log('  ✓ Zurücksetzen abgebrochen, Inventar des server-starter angepasst');
+    console.log(`  Wirksam: ${r.stdout.toString().trim()}`);
+    console.log('  Jetzt prüfen, ob Coolify den Server weiter erreicht.');
+    break;
+  }
+
+  case 'docker-firewall': {
+    // Docker veröffentlicht Container-Ports an der Firewall des Servers (UFW) vorbei. Bei Coolify sind
+    // das 8000, 6001, 6002 und 8080 auf allen Adressen. Die Firewall bei Hetzner hält sie zu, ein
+    // Server im Haus oder bei einem anderen Anbieter hätte sie offen (Testlauf 17.11.2026).
+    // Die Rolle docker_firewall des server-starter füllt dafür die Kette DOCKER-USER. Öffentlich bleibt
+    // nur Traefik (Ports im Container: 80, 443, 443/udp für HTTP/3). Coolify selbst ist danach nur
+    // noch über seine Domain erreichbar, deshalb erst nach „port-8000-schliessen“ ausführen.
+    const inventar = `${ZIEL}/inventory/host_vars/plattform.yml`;
+    const werte = {
+      docker_firewall_public_ports: [
+        { port: 80, proto: 'tcp' },
+        { port: 443, proto: 'tcp' },
+        { port: 443, proto: 'udp' },
+      ],
+      docker_firewall_log_only: false,
+    };
+    let r = fern(
+      ['set -e', ...Object.entries(werte).map(([k, v]) => `sed -i '/^${k}:/d' ${inventar} && echo '${k}: ${yaml(v)}' >> ${inventar}`)].join('\n'),
+      { alsAdmin: true },
+    );
+    if (r.status !== 0) abbrechen(`Inventar anpassen fehlgeschlagen: ${r.stderr.toString().trim()}`);
+    console.log('▸ docker_firewall des server-starter: nur 80 und 443 (Traefik) öffentlich');
+    // docker_enabled nur für diesen Lauf: Docker hat Coolify installiert, die Rolle docker läuft nicht mit.
+    r = fern(`cd ${ZIEL} && ${VENV}/bin/ansible-playbook playbooks/site.yml --tags docker_firewall -e docker_enabled=true -e ansible_user=${admin}`, { alsAdmin: true, zeigen: true });
+    if (r.status !== 0) abbrechen('docker_firewall ist fehlgeschlagen. Ausgabe oben lesen.');
+    const kette = (fern('iptables -S DOCKER-USER', { alsAdmin: true }).stdout ?? '').toString();
+    const scharf = /-j DROP/.test(kette);
+    console.log(`  ${scharf ? '✓' : '✖'} DOCKER-USER verwirft nicht freigegebene Verbindungen`);
+    for (const port of [80, 443]) console.log(`  ${(await portOffen(port)) ? '✓' : '✖'} Port ${port} von außen erreichbar`);
+    if (!scharf) abbrechen('Die Regeln sind nicht scharf. Ausgabe oben lesen.');
+    console.log('  Jetzt prüfen, ob Plattform und Coolify über ihre Domains erreichbar sind.');
+    break;
+  }
+
   case 'audit':
     await audit({ alsAdmin: !rootErreichbar() });
     break;
 
   default:
-    console.log('Aufruf: npm run einrichten:server-absichern -- absichern | bereinigen | audit --server <ip>');
+    console.log('Aufruf: npm run einrichten:server-absichern -- absichern | bereinigen | root-begrenzen | docker-firewall | audit --server <ip>');
 }

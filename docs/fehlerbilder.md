@@ -21,6 +21,12 @@ von Coolify müssen zum Dienst passen (der Standard 80 passt nicht): API
 zusätzlich prüfen, ob die Datenbank läuft; ohne sie meldet `/api/health`
 einen Fehler.
 
+Steht im Protokoll `wget: can't connect to remote host: Connection refused`,
+obwohl der Dienst startet: Der Host im Healthcheck muss `127.0.0.1` sein,
+nicht `localhost`. Im Alpine-Container löst wget `localhost` zuerst als
+`::1` (IPv6) auf, die Dienste lauschen auf `0.0.0.0` (IPv4).
+`npm run einrichten:coolify -- einrichten` setzt das seit 17.11.2026 selbst.
+
 **Plattform zeigt „Die Plattform ist gerade nicht erreichbar“.**
 Der Web-Dienst erreicht die API nicht. → `API_INTERN_ADRESSE` beim Web
 prüfen (interner Name der API in Coolify, Port 3001). Läuft die API? Log

@@ -180,10 +180,10 @@ Befehle:
 | `npm run geheimnisse` | erzeugt Sitzungsgeheimnis und Admin-Passwort für Coolify in der Datei der Zugänge, zeigt keine Werte |
 | `npm run zugang -- liste` | welche Zugänge eingetragen sind (ohne Werte). `setzen`/`zeigen` nur die Person im eigenen Terminal |
 | `npm run einrichten:hetzner -- …` | Server, Firewall, SSH-Schlüssel, Storage Box, DNS bei Hetzner per API |
-| `npm run einrichten:server-absichern -- absichern / bereinigen / audit` | server-starter auf dem Server ausführen (kein Ansible auf dem Arbeitsrechner), Audit |
+| `npm run einrichten:server-absichern -- absichern / bereinigen / root-begrenzen / docker-firewall / audit` | server-starter auf dem Server ausführen (kein Ansible auf dem Arbeitsrechner), Audit |
 | `npm run einrichten:backup -- einrichten / sichern / restore-test` | Backup mit dem server-starter auf eine Storage Box, Restore-Test mit Probe in einer frischen Datenbank |
 | `npm run einrichten:coolify-installieren -- …` | Coolify per SSH installieren, erster Admin gleich mit |
-| `npm run einrichten:coolify -- einrichten / ausrollen / status` | Plattform in Coolify per API anlegen und ausrollen |
+| `npm run einrichten:coolify -- pruefen / einrichten / ausrollen / warten / status` | Plattform in Coolify per API anlegen und ausrollen |
 | `npm run einrichten:smtp` | Mailversand prüfen, optional Testmail |
 | `npm run einrichten:meldung -- --an <ntfy-url>` | Testmeldung ans Handy (ntfy) |
 | `npm run module` | sammelt die Module ein (Registry und Datenmodell), läuft in Build und Prüfung automatisch |

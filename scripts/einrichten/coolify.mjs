@@ -5,6 +5,7 @@
 //   npm run einrichten:coolify -- einrichten --repo <besitzer>/<repo> --domain plattform.firma.de --admin vorname@firma.de [--branch main]
 //   npm run einrichten:coolify -- ausrollen [--nur api|web]
 //   npm run einrichten:coolify -- status
+//   npm run einrichten:coolify -- warten             (wartet auf ein laufendes Ausrollen, z. B. nach einem Push)
 //
 // Jeder Schritt prüft, ob es das schon gibt. Mehrfach ausführen ist ungefährlich.
 // Quellen: openapi.json und Quellcode von Coolify v4.6.0. Ungetestet gegen eine echte Instanz:
@@ -44,6 +45,17 @@ switch (befehl) {
     const server = await api('GET', '/servers');
     console.log(`Verbindung zu Coolify steht, Version ${typeof version === 'string' ? version : JSON.stringify(version)}.`);
     console.log(`Server in Coolify: ${server.map((s) => s.name).join(', ') || 'keiner'}`);
+    // Schreibrecht testen: „Validate“ ohne install ändert nichts, braucht aber „write“.
+    // Ohne diesen Test fiel ein Token ohne Schreibrecht erst mitten im Einrichten auf (Testlauf 17.11.2026).
+    if (server[0]) {
+      try {
+        await api('POST', `/servers/${server[0].uuid}/validate`, {});
+        console.log(`✓ Schlüssel darf schreiben, Server „${server[0].name}“ wird geprüft.`);
+      } catch (e) {
+        if (e.status === 403) abbrechen('Dem Schlüssel fehlt das Recht „write“. In Coolify unter Keys & Tokens einen neuen anlegen, mit „read“, „write“ und „deploy“, dann neu eintragen.');
+        throw e;
+      }
+    }
     break;
   }
 
@@ -111,6 +123,9 @@ switch (befehl) {
       health_check_enabled: true,
       health_check_method: 'GET',
       health_check_scheme: 'http',
+      // Nicht „localhost“ (Standard von Coolify): Im Alpine-Container löst wget localhost zuerst
+      // als ::1 auf, die Dienste lauschen aber auf 0.0.0.0. Ergebnis wäre „Connection refused“.
+      health_check_host: '127.0.0.1',
       instant_deploy: false,
     };
     const apps = {
@@ -143,7 +158,9 @@ switch (befehl) {
       const vorhanden = await finde('/applications', daten.name);
       if (vorhanden) {
         uuids[rolle] = vorhanden.uuid;
-        await api('PATCH', `/applications/${vorhanden.uuid}`, { manual_webhook_secret_github: webhookGeheimnis }, [webhookGeheimnis]);
+        // Healthcheck bei jedem Lauf angleichen, damit Korrekturen auch bestehende Apps erreichen.
+        const healthcheck = Object.fromEntries(Object.entries(daten).filter(([k]) => k.startsWith('health_check_')));
+        await api('PATCH', `/applications/${vorhanden.uuid}`, { manual_webhook_secret_github: webhookGeheimnis, ...healthcheck }, [webhookGeheimnis]);
         console.log(`✓ App „${daten.name}“ gibt es schon`);
       } else {
         uuids[rolle] = (await api('POST', '/applications/private-deploy-key', daten, [webhookGeheimnis])).uuid;
@@ -172,12 +189,18 @@ switch (befehl) {
     console.log(`✓ Umgebungsvariablen (API: ${apiEnv.length}, Web: 2)`);
 
     // 6. Dauerhaftes Volume für hochgeladene Dateien
-    try {
-      await api('POST', `/applications/${uuids.api}/storages`, { type: 'persistent', name: 'plattform-dateien', mount_path: '/data/dateien' });
-      console.log('✓ Volume /data/dateien angelegt');
-    } catch (e) {
-      if ([409, 422].includes(e.status)) console.log('✓ Volume /data/dateien gibt es schon');
-      else throw e;
+    // Coolify antwortet auf ein doppeltes Volume mit 500. Deshalb vorher nachsehen.
+    const vorhandeneVolumes = await api('GET', `/applications/${uuids.api}/storages`).catch(() => null);
+    if (vorhandeneVolumes && JSON.stringify(vorhandeneVolumes).includes('"/data/dateien"')) {
+      console.log('✓ Volume /data/dateien gibt es schon');
+    } else {
+      try {
+        await api('POST', `/applications/${uuids.api}/storages`, { type: 'persistent', name: 'plattform-dateien', mount_path: '/data/dateien' });
+        console.log('✓ Volume /data/dateien angelegt');
+      } catch (e) {
+        if ([409, 422].includes(e.status)) console.log('✓ Volume /data/dateien gibt es schon');
+        else throw e;
+      }
     }
 
     // 7. Webhook bei GitHub, damit ein Push automatisch ausrollt
@@ -234,6 +257,31 @@ switch (befehl) {
     break;
   }
 
+  case 'warten': {
+    // Wartet je App auf das letzte Ausrollen (z. B. nach einem Push) und meldet das Ergebnis.
+    let fehlgeschlagen = false;
+    for (const rolle of ['api', 'web']) {
+      const app = await finde('/applications', NAMEN[rolle]);
+      if (!app) {
+        console.log(`${NAMEN[rolle]}: nicht angelegt`);
+        continue;
+      }
+      process.stdout.write(`${NAMEN[rolle]}: `);
+      let letztes;
+      for (let i = 0; i < 180; i++) {
+        letztes = (await api('GET', `/deployments/applications/${app.uuid}?take=1`))?.deployments?.[0];
+        if (!letztes || !['queued', 'in_progress'].includes(letztes.status)) break;
+        process.stdout.write('.');
+        await warten(10_000);
+      }
+      const commit = letztes?.commit ? ` (Commit ${String(letztes.commit).slice(0, 7)})` : '';
+      console.log(` ${letztes?.status ?? 'noch nie ausgerollt'}${commit}`);
+      if (letztes && letztes.status !== 'finished') fehlgeschlagen = true;
+    }
+    if (fehlgeschlagen) abbrechen('Ein Ausrollen ist nicht gelungen. Details: npm run einrichten:coolify -- ausrollen, siehe docs/fehlerbilder.md.');
+    break;
+  }
+
   case 'status': {
     for (const rolle of ['api', 'web']) {
       const app = await finde('/applications', NAMEN[rolle]);
@@ -250,5 +298,5 @@ switch (befehl) {
   }
 
   default:
-    console.log('Aufruf: npm run einrichten:coolify -- pruefen | einrichten | ausrollen | status');
+    console.log('Aufruf: npm run einrichten:coolify -- pruefen | einrichten | ausrollen | warten | status');
 }

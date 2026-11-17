@@ -2,14 +2,26 @@
 // So sieht sie sofort, dass die App auf dem Handy richtig eingerichtet ist, noch bevor es einen Server gibt.
 //
 //   npm run einrichten:meldung -- --an https://ntfy.sh/plattform-musterfirma-7k3q9
+//   npm run einrichten:meldung -- --neu --name <firma>   schlägt ein Thema mit zufälligem Teil vor
 //
 // Die Adresse ist kein Zugang im engeren Sinn, sollte aber schwer zu erraten sein: Wer sie kennt, liest mit.
 // Veröffentlicht wird als JSON an die Basisadresse (docs.ntfy.sh/publish, „Publish as JSON“),
 // damit Titel und Text mit Umlauten sicher ankommen.
 
+import { randomBytes } from 'node:crypto';
 import { abbrechen, argumente } from './lib/werkzeug.mjs';
 
 const a = argumente(process.argv.slice(2));
+
+// --neu [--name firma]: schlägt ein Thema mit zufälligem Teil vor. Ein selbst ausgedachtes Thema
+// wie „firma-plattform“ ist leicht zu erraten (Testlauf 17.11.2026); wer es kennt, liest mit.
+if (a.neu) {
+  const name = typeof a.name === 'string' ? a.name.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 20) : '';
+  const zufall = randomBytes(8).toString('base64url').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10);
+  console.log(`https://ntfy.sh/plattform-${name ? `${name}-` : ''}${zufall}`);
+  process.exit(0);
+}
+
 if (typeof a.an !== 'string') abbrechen('Aufruf: npm run einrichten:meldung -- --an https://ntfy.sh/<thema>');
 
 let ziel;

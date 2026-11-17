@@ -30,3 +30,6 @@ kern/api/dist/
 
 # Status des Einrichtungs-Assistenten (lokal, wechselt ständig)
 .claude/assistent-status.json
+
+# ZIP der Vorlage, nicht ins Repo
+*.zip

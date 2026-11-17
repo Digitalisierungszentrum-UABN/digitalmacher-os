@@ -70,6 +70,14 @@
   let letzterSchritt = '';
   let zusatzAnleitung = null;
 
+  // Eingefügte, noch nicht gespeicherte Werte dürfen beim Neuzeichnen nie verloren gehen.
+  // Früher schützte das nur das Feld mit dem Fokus; beim Klick auf „Speichern“ hat aber der Knopf
+  // den Fokus, und alle anderen Felder wurden leer (Testlauf 17.11.2026).
+  function offeneEingaben() {
+    const werte = {};
+    document.querySelectorAll('#zugaenge input').forEach((i) => { if (i.value) werte[i.id] = i.value; });
+    return werte;
+  }
   function tipptGerade() {
     const a = document.activeElement;
     return a && a.tagName === 'INPUT' && a.value;
@@ -134,11 +142,18 @@
             <div class="feld"><label for="p2">Passphrase wiederholen</label><input type="password" id="p2" autocomplete="new-password"></div>
             <button id="ssh-anlegen">Schlüssel anlegen</button><div class="meldung" id="m-ssh"></div></section>`;
     }
+    const offen = gefragteFelder.filter((z) => !z.eingetragen).length;
+    const gemerkt = offeneEingaben();
     $('zugaenge').innerHTML =
       ssh +
       (gefragteFelder.length
-        ? `<section class="karte"><h2>Jetzt eintragen</h2><p class="leise">Einfügen und speichern. Der Wert wird verdeckt angezeigt und nur auf deinem Rechner gespeichert. Sag Claude danach im Chat: „Ist eingetragen.“</p>${gefragteFelder.map(feld).join('')}</section>`
+        ? `<section class="karte"><h2>Jetzt eintragen</h2><p class="leise">Einfügen und speichern. Der Wert wird verdeckt angezeigt und nur auf deinem Rechner gespeichert. Sag Claude danach im Chat: „Ist eingetragen.“</p>${gefragteFelder.map(feld).join('')}${offen > 1 ? '<button id="alle-speichern">Alle speichern</button>' : ''}</section>`
         : '');
+    for (const [id, wert] of Object.entries(gemerkt)) { const i = $(id); if (i && i.tagName === 'INPUT') i.value = wert; }
+    $('alle-speichern')?.addEventListener('click', async () => {
+      for (const i of document.querySelectorAll('#zugaenge input[id^="f-"]')) if (i.value) await speichern(i.id.slice(2), { neuLaden: false });
+      laden();
+    });
     $('ssh-anlegen')?.addEventListener('click', sshAnlegen);
     $('alle').innerHTML = `<p class="leise">Zugänge:</p><ul class="liste">${alle.map((z) => `<li>${z.eingetragen ? '✓' : '○'} ${esc(z.name)}</li>`).join('')}</ul>
       <p class="leise">Anleitungen:</p><ul class="liste">${ANLEITUNGEN.map(([n, t]) => `<li><a href="#" data-anleitung="${n}">${esc(t)}</a></li>`).join('')}</ul>`;
@@ -155,7 +170,7 @@
     document.querySelectorAll('input[type=password]').forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') speichern(i.id.slice(2)); }));
   }
 
-  async function speichern(name) {
+  async function speichern(name, { neuLaden = true } = {}) {
     const eingabe = $('f-' + name);
     const meldung = $('m-' + name);
     const wert = eingabe.value;
@@ -165,7 +180,7 @@
       const d = await post('/api/zugang', { name, wert });
       meldung.className = 'meldung';
       meldung.textContent = `Gespeichert (${d.zeichen} Zeichen).`;
-      laden();
+      if (neuLaden) laden();
     } catch (e) {
       meldung.className = 'meldung fehler';
       meldung.textContent = e.message;

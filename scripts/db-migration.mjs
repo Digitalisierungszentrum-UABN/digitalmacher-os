@@ -76,6 +76,7 @@ if (!existsSync(lock)) {
 }
 
 console.log(`Migration angelegt: kern/api/prisma/migrations/${zeit}_${name.replace(/-/g, '_')}/migration.sql`);
+console.log('In den Commit gehören die neue Migration UND kern/api/prisma/stand.prisma. Sonst passt die nächste Migration nicht.');
 if (/\bDROP\b/i.test(anweisungen)) {
   console.log('\nACHTUNG: Diese Migration löscht Tabellen oder Spalten und damit Daten:');
   for (const zeile of anweisungen.split('\n').filter((z) => /\bDROP\b/i.test(z))) console.log(`  ${zeile.trim()}`);
