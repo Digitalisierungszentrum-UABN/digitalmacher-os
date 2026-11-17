@@ -7,6 +7,12 @@ import { PrismaService } from '../datenbank/prisma.service';
 import { ProtokollService } from '../protokoll/protokoll.service';
 import { ModulRegistryService } from './modul-registry.service';
 
+const rollenFreigabe = z.object({
+  modulId: z.string().min(1),
+  /** Rollen, die das Modul benutzen dürfen. null: Voreinstellung aus dem Manifest. */
+  rollen: z.array(z.enum(['team', 'leitung', 'admin'])).nullable(),
+});
+
 const freigabe = z.object({
   nutzerId: z.string().min(1),
   modulId: z.string().min(1),
@@ -40,11 +46,26 @@ export class ModuleController {
     });
     return {
       module: this.registry.alle(),
+      rollen: await this.registry.rollenJeModul(),
       nutzende: nutzende.map(({ freigaben, ...n }) => ({
         ...n,
         ausnahmen: Object.fromEntries(freigaben.map((f) => [f.modulId, f.erlaubt])),
       })),
     };
+  }
+
+  /** Rollen × Module: wer ein Modul ohne Einzelfreigabe benutzen darf. */
+  @Put('freigaben/rollen')
+  @UseGuards(RollenGuard)
+  @Rollen('admin')
+  async rollenSetzen(@Body() body: unknown, @Person() person: AngemeldetePerson) {
+    const ergebnis = rollenFreigabe.safeParse(body);
+    if (!ergebnis.success) throw new BadRequestException('Ungültige Rollen.');
+    const { modulId, rollen } = ergebnis.data;
+    if (!this.registry.finde(modulId)) throw new BadRequestException('Unbekanntes Modul.');
+    await this.registry.rollenSetzen(modulId, rollen ? [...new Set(rollen)] : null, person.id);
+    await this.protokoll.schreiben('freigabe.rollen.geaendert', person.id, { modulId, rollen });
+    return { rollen: await this.registry.rollenJeModul() };
   }
 
   @Put('freigaben')

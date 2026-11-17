@@ -1,14 +1,25 @@
 import type { Modul, Rolle } from '@kern/vertrag';
-import { api, Fehlermeldung, Knopf, Laden, Leerzustand, Stapel, Tabelle, Text, useDaten, useMeldung } from '../ui';
+import { api, Fehlermeldung, Knopf, Laden, Leerzustand, Stapel, Statusmarke, Tabelle, Text, Ueberschrift, useDaten, useMeldung } from '../ui';
 
 interface FreigabenDaten {
   module: Modul[];
+  /** Rollen je Modul: Anpassung aus dem Admin, sonst Voreinstellung aus dem Manifest */
+  rollen: Record<string, Rolle[]>;
   nutzende: { id: string; email: string; name: string | null; rolle: Rolle; ausnahmen: Record<string, boolean> }[];
 }
 
+const ROLLEN: { id: Rolle; titel: string }[] = [
+  { id: 'team', titel: 'Team' },
+  { id: 'leitung', titel: 'Leitung' },
+  { id: 'admin', titel: 'Admin' },
+];
+
+const gleicheRollen = (a: Rolle[], b: Rolle[]) => a.length === b.length && a.every((r) => b.includes(r));
+
 /**
- * Wer darf welches Modul benutzen? Rolle = Voreinstellung (aus dem Manifest), Person = Ausnahme.
- * Ein Klick wechselt: Voreinstellung → erlaubt → gesperrt → Voreinstellung.
+ * Wer darf welches Modul benutzen?
+ * Oben: Rollen × Module (Voreinstellung aus dem Manifest, hier anpassbar).
+ * Unten: Ausnahmen für einzelne Personen. Ein Klick wechselt: Rolle → erlaubt → gesperrt → Rolle.
  */
 export function Freigaben() {
   const { daten, setDaten, laedt, fehler, neuLaden } = useDaten<FreigabenDaten>('/freigaben');
@@ -21,21 +32,41 @@ export function Freigaben() {
     return <Leerzustand icon="paket" titel="Noch keine Module" text="Sobald es Module gibt, legst du hier fest, wer sie benutzen darf." />;
   }
 
-  async function wechseln(nutzerId: string, modul: Modul, aktuell: boolean | undefined) {
+  const name = (id: string) => daten.module.find((m) => m.id === id)?.name ?? id;
+  const anbieter = (schnittstelle: string) => daten.module.find((m) => m.bietetAn?.includes(schnittstelle));
+
+  async function rolleWechseln(modul: Modul, rolle: Rolle) {
+    const aktuell = daten!.rollen[modul.id] ?? modul.standardRollen;
+    const neu = aktuell.includes(rolle) ? aktuell.filter((r) => r !== rolle) : [...aktuell, rolle];
+    await rollenSpeichern(modul, gleicheRollen(neu, modul.standardRollen) ? null : neu);
+  }
+
+  async function rollenSpeichern(modul: Modul, rollen: Rolle[] | null) {
+    try {
+      const antwort = await api.put<{ rollen: Record<string, Rolle[]> }>('/freigaben/rollen', { modulId: modul.id, rollen });
+      setDaten((d) => d && { ...d, rollen: antwort.rollen });
+      melden(rollen === null ? `${modul.name}: Voreinstellung wiederhergestellt` : `${modul.name}: Rollen gespeichert`);
+    } catch (e) {
+      melden(e instanceof Error ? e.message : String(e), 'fehler');
+    }
+  }
+
+  async function personWechseln(nutzerId: string, modul: Modul, aktuell: boolean | undefined) {
     const naechstes = aktuell === undefined ? true : aktuell ? false : null;
     try {
       await api.put('/freigaben', { nutzerId, modulId: modul.id, erlaubt: naechstes });
-      setDaten((d) =>
-        d && {
-          ...d,
-          nutzende: d.nutzende.map((n) => {
-            if (n.id !== nutzerId) return n;
-            const ausnahmen = { ...n.ausnahmen };
-            if (naechstes === null) delete ausnahmen[modul.id];
-            else ausnahmen[modul.id] = naechstes;
-            return { ...n, ausnahmen };
-          }),
-        },
+      setDaten(
+        (d) =>
+          d && {
+            ...d,
+            nutzende: d.nutzende.map((n) => {
+              if (n.id !== nutzerId) return n;
+              const ausnahmen = { ...n.ausnahmen };
+              if (naechstes === null) delete ausnahmen[modul.id];
+              else ausnahmen[modul.id] = naechstes;
+              return { ...n, ausnahmen };
+            }),
+          },
       );
     } catch (e) {
       melden(e instanceof Error ? e.message : String(e), 'fehler');
@@ -43,33 +74,93 @@ export function Freigaben() {
   }
 
   return (
-    <Stapel>
-      <Text leise>
-        Die Rolle legt fest, wer ein Modul benutzen darf. Für einzelne Personen kannst du Ausnahmen setzen. „Rolle“ heißt: Es gilt die Voreinstellung des
-        Moduls.
-      </Text>
-      <Tabelle
-        zeilen={daten.nutzende}
-        schluessel={(n) => n.id}
-        suche={(n) => `${n.name ?? ''} ${n.email}`}
-        leer={{ titel: 'Noch niemand eingetragen', text: 'Lade zuerst Personen unter „Team“ ein.', icon: 'personen' }}
-        spalten={[
-          { titel: 'Person', wert: (n) => n.name || n.email, sortieren: (n) => n.name || n.email },
-          ...daten.module.map((m) => ({
-            titel: m.name,
-            wert: (n: FreigabenDaten['nutzende'][number]) => {
-              const ausnahme = n.ausnahmen[m.id];
-              const perRolle = m.standardRollen.includes(n.rolle);
-              const text = ausnahme === undefined ? (perRolle ? 'Rolle: ja' : 'Rolle: nein') : ausnahme ? 'erlaubt' : 'gesperrt';
-              return (
-                <Knopf klein art={ausnahme === undefined ? 'leise' : 'sekundaer'} icon={(ausnahme ?? perRolle) ? 'haken' : 'x'} onClick={() => void wechseln(n.id, m, ausnahme)}>
-                  {text}
-                </Knopf>
-              );
+    <Stapel abstand="gross">
+      <Stapel>
+        <Ueberschrift ebene={2}>Nach Rolle</Ueberschrift>
+        <Text leise>
+          Welche Rolle welches Modul benutzen darf. Die Voreinstellung bringt das Modul mit; hier kannst du sie anpassen. Für einzelne Personen setzt du
+          unten Ausnahmen.
+        </Text>
+        <Tabelle
+          zeilen={[...daten.module]}
+          schluessel={(m) => m.id}
+          leer={{ titel: 'Noch keine Module', text: 'Sobald es Module gibt, erscheinen sie hier.', icon: 'paket' }}
+          spalten={[
+            {
+              titel: 'Modul',
+              wert: (m) => (
+                <Stapel abstand="klein">
+                  <span>{m.name}</span>
+                  {!gleicheRollen(daten.rollen[m.id] ?? m.standardRollen, m.standardRollen) ? <Statusmarke ton="warnung">angepasst</Statusmarke> : null}
+                </Stapel>
+              ),
+              sortieren: (m) => m.name,
             },
-          })),
-        ]}
-      />
+            ...ROLLEN.map((r) => ({
+              titel: r.titel,
+              wert: (m: Modul) => {
+                const erlaubt = (daten.rollen[m.id] ?? m.standardRollen).includes(r.id);
+                return (
+                  <Knopf klein art={erlaubt ? 'sekundaer' : 'leise'} icon={erlaubt ? 'haken' : 'x'} onClick={() => void rolleWechseln(m, r.id)} beschriftung={`${m.name}, ${r.titel}: ${erlaubt ? 'erlaubt' : 'nicht erlaubt'}`}>
+                    {erlaubt ? 'ja' : 'nein'}
+                  </Knopf>
+                );
+              },
+            })),
+            {
+              titel: 'Verbindungen',
+              wert: (m: Modul) => {
+                const nutzt = (m.nutzt ?? []).map((s) => {
+                  const a = anbieter(s);
+                  return a ? `nutzt ${a.name} (${s})` : `nutzt ${s}, nicht installiert`;
+                });
+                const bietet = (m.bietetAn ?? []).map((s) => {
+                  const nutzer = daten.module.filter((x) => x.nutzt?.includes(s)).map((x) => x.name);
+                  return `bietet ${s}${nutzer.length ? ` für ${nutzer.join(', ')}` : ''}`;
+                });
+                const alle = [...nutzt, ...bietet];
+                return alle.length ? <Text klein leise>{alle.join(' · ')}</Text> : <Text klein leise>keine</Text>;
+              },
+            },
+            {
+              titel: '',
+              wert: (m: Modul) =>
+                gleicheRollen(daten.rollen[m.id] ?? m.standardRollen, m.standardRollen) ? null : (
+                  <Knopf klein art="leise" onClick={() => void rollenSpeichern(m, null)}>
+                    Voreinstellung
+                  </Knopf>
+                ),
+            },
+          ]}
+        />
+      </Stapel>
+
+      <Stapel>
+        <Ueberschrift ebene={2}>Ausnahmen für einzelne Personen</Ueberschrift>
+        <Text leise>„Rolle“ heißt: Es gilt die Einstellung oben. Ein Klick wechselt zu „erlaubt“, dann „gesperrt“, dann zurück zu „Rolle“.</Text>
+        <Tabelle
+          zeilen={daten.nutzende}
+          schluessel={(n) => n.id}
+          suche={(n) => `${n.name ?? ''} ${n.email}`}
+          leer={{ titel: 'Noch niemand eingetragen', text: 'Lade zuerst Personen unter „Team“ ein.', icon: 'personen' }}
+          spalten={[
+            { titel: 'Person', wert: (n) => n.name || n.email, sortieren: (n) => n.name || n.email },
+            ...daten.module.map((m) => ({
+              titel: name(m.id),
+              wert: (n: FreigabenDaten['nutzende'][number]) => {
+                const ausnahme = n.ausnahmen[m.id];
+                const perRolle = (daten.rollen[m.id] ?? m.standardRollen).includes(n.rolle);
+                const text = ausnahme === undefined ? (perRolle ? 'Rolle: ja' : 'Rolle: nein') : ausnahme ? 'erlaubt' : 'gesperrt';
+                return (
+                  <Knopf klein art={ausnahme === undefined ? 'leise' : 'sekundaer'} icon={(ausnahme ?? perRolle) ? 'haken' : 'x'} onClick={() => void personWechseln(n.id, m, ausnahme)}>
+                    {text}
+                  </Knopf>
+                );
+              },
+            })),
+          ]}
+        />
+      </Stapel>
     </Stapel>
   );
 }
