@@ -1,61 +1,63 @@
 ---
 name: profil
-description: Erarbeitet Unternehmensprofil und Gestaltung der Plattform - liest die Website des Unternehmens (Impressum, Über uns, Logo, Farben, Schriften, Formen, Leistungen, Kanäle, Kernaussagen), fragt nach Styleguide oder CI-Handbuch, schreibt Startprofil, Styleguide und Thema mit Vorschau im Assistenten. Nach dem Ausrollen pflegt er das Profil über Vorschläge im Admin. Aufrufen mit /profil, auch für "Profil füllen", "Website einlesen", "Erscheinungsbild einrichten", "Design anpassen".
+description: Erarbeitet den Rahmen, nach dem Claude Module baut, und die Gestaltung der Plattform - liest die Website des Unternehmens (Impressum, Über uns, Logo, Farben, Schriften, Formen, Leistungen, Kanäle, Kernaussagen), fragt nach Styleguide oder CI-Handbuch, schreibt gestaltung/unternehmen.md, styleguide.md, thema.css und die Startwerte gestaltung/plattform.json mit Vorschau im Assistenten. Pflegt den Rahmen später im Chat weiter. Aufrufen mit /profil, auch für "Profil füllen", "Website einlesen", "Erscheinungsbild einrichten", "Design anpassen", "Ton ändern".
 ---
 
-# Unternehmensprofil und Gestaltung
+# Rahmen und Gestaltung
 
-Das Profil ist das gemeinsame Gedächtnis der Plattform: wer wir sind, wie
-wir aussehen, wie wir sprechen, was wir sagen und was nicht. Die Gestaltung
-sorgt dafür, dass sich die Plattform vom ersten Start an wie ein Werkzeug
-**dieses** Unternehmens anfühlt, nicht wie eine Vorlage.
+Der Rahmen sagt Claude, **wonach** Module gebaut werden: wer das Unternehmen
+ist, wie es spricht, welche Begriffe gelten, wie die Plattform aussieht. Er
+liegt im Repo, dort, wo Claude arbeitet. Die Plattform selbst kennt davon nur
+das, was sie beim Laufen braucht.
 
 ## Wo was liegt
 
 | Was | Ort | Wer ändert |
 |---|---|---|
-| Profil (Name der Plattform, Identität, Farben, Schrift, Ansprache, Kernaussagen, Angebot, Kanäle, Rechtliches) | vor dem Ausrollen: `docs/profil.json` (Startprofil). Danach: Datenbank der Plattform, Admin → Profil | vorher Claude nach Bestätigung im Chat, danach der Admin |
-| Logos | `docs/profil-dateien/logo-hell.<svg/png>`, `logo-dunkel.<…>` | wie oben |
-| Styleguide: Wirkung, Schriften, Formen, Regeln für Module | `gestaltung/styleguide.md` | Claude, mit der Person |
+| Unternehmen: wer, Ansprache und Ton, Kernaussagen, Begriffe, Angebot, Kanäle | `gestaltung/unternehmen.md` | Claude, im Chat mit der Person |
+| Styleguide: Wirkung, Farbrollen, Schriften, Formen, Regeln für Module | `gestaltung/styleguide.md` | Claude, mit der Person |
 | Thema: konkrete Werte (Schrift, Rundungen, Knöpfe, Navigation …) | `gestaltung/thema.css`, Schriften in `gestaltung/schriften/` | Claude |
+| Einstellungen der Plattform: Name, Zweck, Unternehmen, du/Sie, Farben, Logo, Impressum, Datenschutz | vor dem ersten Ausrollen: `gestaltung/plattform.json` und `gestaltung/logo-hell.<endung>`, `logo-dunkel.<endung>`. Danach: Admin → Plattform | vorher Claude, danach der Admin |
 | Material der Person (Styleguide, CI-Handbuch, Briefbogen) | `material/` (nicht im Git) | die Person |
 
-**Farben stehen nur im Profil**, nie in `thema.css` (eine Wahrheit, im
-Admin änderbar). Alle Stellschrauben des Themas mit Erklärung stehen oben
-in `kern/web/src/ui/stil.css`.
+**Farben stehen nur in den Einstellungen der Plattform**, nie in
+`thema.css`. Alle Stellschrauben des Themas mit Erklärung stehen oben in
+`kern/web/src/ui/stil.css`.
 
-Beim **ersten Start** übernimmt die Plattform `docs/profil.json` und die
-Logos in die Datenbank. Danach liest sie die Datei nie wieder; maßgeblich
-ist der Admin. Deshalb gibt es zwei Abläufe.
+Beim **ersten Start** übernimmt die Plattform `gestaltung/plattform.json` und
+die Logos in die Datenbank. Danach liest sie die Datei nie wieder; Name,
+Farben, Logo und Links ändert der Admin. Claude braucht diese Werte zum
+Bauen nicht, Module nutzen nur Platzhalter wie „Markenfarbe“.
 
 ## Ablauf A: Erstbefüllung vor dem Ausrollen
 
-Teil von `/plattform-einrichten` (Abschnitt „Profil und Gestaltung“), vor
+Teil von `/plattform-einrichten` (Abschnitt „Rahmen und Gestaltung“), vor
 dem ersten Ausrollen. Assistent dabei:
-`npm run assistent:zeige -- --art claude --etappe F --titel "Profil und Gestaltung" --vorschau` beim Arbeiten, `--art frage` mit `--vorschau` beim Abstimmen, `--art du` mit `--aufgabe`, wenn die Person Material in `material/` legen soll
+`npm run assistent:zeige -- --art claude --etappe F --titel "Rahmen und Gestaltung" --vorschau` beim Arbeiten, `--art frage` mit `--vorschau` beim Abstimmen, `--art du` mit `--aufgabe`, wenn die Person Material in `material/` legen soll
 
 ### A1. Vorbereiten
 1. `docs/plattform.md` lesen, besonders den Abschnitt **Vision**
-   (Plattformname, Zweck, Nutzende, Ansprache). Die Werte gehen in den
-   Bereich `plattform` des Profils.
-2. Nach der Website fragen. Gibt es keine oder taugt sie nicht, Profil im
-   Gespräch füllen (Pflichtpunkt U1 ist gelb).
+   (Plattformname, Zweck, Nutzende, Ansprache).
+2. Nach der Website fragen. Gibt es keine oder taugt sie nicht, den Rahmen
+   im Gespräch füllen (Pflichtpunkt U1 ist gelb).
 3. **Nach Material fragen:** „Gibt es einen Styleguide, ein CI-Handbuch,
    einen Briefbogen oder eine Präsentation in euren Farben? Leg sie in den
    Ordner `material/` (ich lege ihn an), dann nehme ich sie mit.“ Den Ordner
    anlegen und den Pfad nennen. Er bleibt auf dem Rechner, nichts davon kommt
    ins Git.
 
-### A2. Inhalte lesen und bestätigen
+### A2. Unternehmen erfassen
 1. Website lesen: Startseite, Impressum, Über uns, Leistungen, Kontakt,
    Datenschutz. Nur Öffentliches.
-2. **Vorschlagsliste** im Chat, gruppiert nach Bereichen. Je Feld: Wert,
-   Quelle, Sicherheit (sicher, vermutet). Vermutungen kennzeichnen, Leeres
-   offen lassen, nichts erfinden.
-3. Mit der Person durchgehen: bestätigen, ändern, streichen. Bei Ansprache
-   und Kernaussagen nachfragen statt ableiten. Kernaussagen nach dem Muster
-   eines Messaging-Hauses: ein Satz, wofür das Unternehmen steht, drei bis
-   fünf Kernaussagen mit Belegen, Begriffe, die nie verwendet werden.
+2. **Vorschlagsliste** im Chat, gruppiert wie `gestaltung/unternehmen.md`.
+   Je Angabe: Wert, Quelle, sicher oder vermutet. Leeres offen lassen,
+   nichts erfinden.
+3. Mit der Person durchgehen: bestätigen, ändern, streichen. Bei Ansprache,
+   Ton und Kernaussagen nachfragen statt ableiten. Kernaussagen nach dem
+   Muster eines Messaging-Hauses: ein Satz, wofür das Unternehmen steht, drei
+   bis fünf Kernaussagen mit Belegen, Begriffe, die nie verwendet werden.
+   Ansprache nach außen (Mails an Kundschaft, Dokumente) getrennt klären.
+4. **`gestaltung/unternehmen.md` schreiben**, mit Stand und Quellen.
 
 ### A3. Gestaltung erarbeiten (nicht abkürzen)
 Hier entsteht, wie sich die Plattform anfühlt. Nimm dir Zeit dafür.
@@ -82,66 +84,63 @@ Hier entsteht, wie sich die Plattform anfühlt. Nimm dir Zeit dafür.
 4. **`gestaltung/thema.css` schreiben:** `@font-face` und Werte der
    Stellschrauben aus `stil.css` (Schriften, Titelgewicht, Rundungen,
    Knopfform, Navigation, Band, Schatten, Dichte). Nur Variablen, keine
-   Klassen umbauen, keine Farben außer Flächen, die nicht im Profil stehen.
+   Klassen umbauen, keine Farben außer Flächen, die nicht in den
+   Einstellungen stehen.
 5. **`gestaltung/styleguide.md` ausfüllen:** Wirkung, Quellen, Farbrollen,
    Schriften mit Lizenz, Formen und Elemente, Texte für Oberflächen, Regeln
    für Module. Ausführlich genug, dass ein neues Modul ohne Rückfrage
    passend gebaut werden kann.
-6. **Vorschau zeigen** (Assistent mit `--vorschau`, sie aktualisiert sich
+6. **Startwerte schreiben** (für Vorschau und ersten Start), siehe A4.
+7. **Vorschau zeigen** (Assistent mit `--vorschau`, sie aktualisiert sich
    beim Speichern selbst). Mit der Person durchgehen, zwei, drei Runden
    Feinschliff sind normal. Fragen wie: „Wirkt das wie ihr? Knöpfe eher
    rund oder eckig? Navigation hell oder in eurer Farbe?“
 
-### A4. Startprofil schreiben
-1. Bestätigtes Profil als **`docs/profil.json`** schreiben, im Format des
-   Typs `Profil` (`kern/vertrag/index.d.ts`), plus `"stand": "<Datum>"`.
-   Pflicht: `identitaet.name`, `ansprache.form`. Mit Bereich `plattform`
-   (Name und Zweck aus der Vision).
-2. Logos als `docs/profil-dateien/logo-hell.<endung>` und
-   `logo-dunkel.<endung>` ablegen (SVG, PNG, WebP oder JPG, höchstens 2 MB).
+### A4. Startwerte
+1. **`gestaltung/plattform.json`**, im Format des Typs `Profil`
+   (`kern/vertrag/index.d.ts`):
+   ```json
+   {
+     "plattform": { "name": "Werkbank", "zweck": "Werkzeuge für Büro und Kolonnen" },
+     "identitaet": { "name": "Gärtnerei Muster GmbH" },
+     "erscheinungsbild": { "primaerfarbe": "#2f6f4e", "aktionsfarbe": "#2f6f4e", "akzentfarbe": "#c47f2a" },
+     "ansprache": { "form": "du" },
+     "rechtliches": { "impressum": "https://…/impressum", "datenschutz": "https://…/datenschutz" }
+   }
+   ```
+   Pflicht: `identitaet.name`, `ansprache.form`. Die Ansprache muss zu
+   `unternehmen.md` passen.
+2. Logos als `gestaltung/logo-hell.<endung>` und `logo-dunkel.<endung>`
+   (SVG, PNG, WebP oder JPG, höchstens 2 MB).
 3. `npm run pruefen`, Pflichtpunkte U1 bis U3 in `docs/plattform.md`,
    Commit vorschlagen. Nach dem Ausrollen prüfen, ob Name, Logo und Farben
    auf der Anmeldeseite stehen.
 
-Keine personenbezogenen Daten ins Profil außer der verantwortlichen Stelle
-aus dem Impressum.
+Keine personenbezogenen Daten in den Rahmen außer der verantwortlichen
+Stelle aus dem Impressum.
 
-## Ablauf B: Pflege nach dem Ausrollen
+## Ablauf B: Pflege später
 
-Jetzt ist die Datenbank maßgeblich, und **der Admin übernimmt Änderungen**.
-Claude schreibt nicht direkt in die Plattform.
+Der Rahmen liegt im Repo, also gibt es nichts abzugleichen.
 
-1. Aktuellen Stand holen: Die Person klickt im Admin unter Profil „Für
-   Claude exportieren“ und legt die Datei als `docs/profil.json` ab.
-2. Website erneut lesen (auf Wunsch oder wenn `stand` älter als ein halbes
-   Jahr ist), nur Abweichungen vorschlagen.
-3. Bestätigte Änderungen als `docs/profil-vorschlag.json`:
-   ```json
-   {
-     "erstelltAm": "2026-11-08",
-     "felder": [
-       { "feld": "identitaet.adresse", "wert": "…", "quelle": "https://muster.de/impressum", "sicherheit": "sicher" }
-     ]
-   }
-   ```
-   `feld` ist `<bereich>.<name>` wie im Typ `Profil`, Listen als Arrays.
-4. Die Person übernimmt ihn im Admin: Profil → „Vorschlag einlesen“.
-   Vermutete Felder sind dort nicht vorausgewählt. Logos lädt sie im selben
-   Reiter hoch.
-5. Danach erneut exportieren, `docs/profil-vorschlag.json` löschen.
-
-**Gestaltung ändern** geht jederzeit über `gestaltung/thema.css` und
-`gestaltung/styleguide.md` mit Vorschau im Assistenten, dann Commit, Push,
-Ausrollen. Farben ändert die Person im Admin.
+- **Unternehmen, Ton, Begriffe ändern** („wir sagen jetzt Sie“, „neue
+  Leistung“): `gestaltung/unternehmen.md` im Chat anpassen, Commit. Gilt für
+  alle Module, die danach gebaut oder geändert werden. Bei du/Sie zusätzlich
+  sagen: „Stell die Ansprache auch im Admin unter Plattform um, dann passen
+  Anmeldung und Mails. Vorhandene Module haben ihre Texte fest eingebaut;
+  soll ich sie umstellen?“ Gesperrte Module nur über `/modul-entsperren`.
+- **Website erneut lesen** (auf Wunsch oder wenn der Stand in
+  `unternehmen.md` älter als ein halbes Jahr ist): nur Abweichungen
+  vorschlagen, nach Bestätigung eintragen.
+- **Gestaltung ändern:** `gestaltung/thema.css` und `styleguide.md` mit
+  Vorschau im Assistenten, dann Commit, Push, Ausrollen.
+- **Name, Farben, Logo, Links** ändert die Person selbst im Admin unter
+  Plattform. Claude muss dafür nichts tun. Für die Vorschau im Assistenten
+  bei Bedarf `gestaltung/plattform.json` nachziehen.
 
 ## Widersprüche melden
 
 Schreibst du (Claude) Texte für ein Modul oder liest Texte, die einer
-Kernaussage oder einem verbotenen Begriff widersprechen, weise darauf hin
-und schlage eine Formulierung vor, die passt. Die Person entscheidet.
-
-## Änderungen aus Modulen
-
-Module dürfen Änderungen am Profil vorschlagen, nie selbst schreiben. Der
-Vorschlag erscheint im Admin unter „Profil → Vorschläge“ und wird dort
-bestätigt oder verworfen.
+Kernaussage oder einem Begriff aus `unternehmen.md` widersprechen, weise
+darauf hin und schlage eine Formulierung vor, die passt. Die Person
+entscheidet.

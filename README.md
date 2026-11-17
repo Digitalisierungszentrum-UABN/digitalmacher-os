@@ -1,8 +1,8 @@
 # Digitalmacher-OS
 
 Deine eigene, sichere Plattform für Werkzeuge, die du mit KI-Unterstützung
-selbst baust. Ein Login für dein Team, ein Erscheinungsbild, ein Profil
-deines Unternehmens, das jedes Werkzeug kennt. Jedes neue Werkzeug wird ein
+selbst baust. Ein Login für dein Team, ein Erscheinungsbild und ein
+Rahmen, nach dem jedes Werkzeug gebaut wird. Jedes neue Werkzeug wird ein
 Modul in derselben Plattform und keine neue Insel.
 
 Die Plattform läuft auf deinem eigenen Server, unter deiner Domain, mit
@@ -37,7 +37,7 @@ und was als Nächstes kommt.
 | 1 Planen | Haftungsausschluss bestätigen, Mietserver oder Server im Haus, Konten anlegen | `/plattform-einrichten` |
 | 2 Server | Server absichern, Backup einrichten, Restore testen (mit dem [server-starter](https://github.com/Innolizer-GmbH/server-starter)) | `/plattform-einrichten` |
 | 3 Plattform | Coolify, Datenbank, Domain, Zertifikat, erster Admin | `/plattform-einrichten` |
-| 4 Profil | Website einlesen, Vorschläge prüfen, Profil füllen | `/profil` |
+| 4 Rahmen | Website einlesen, Unternehmen, Ton und Gestaltung festhalten | `/profil` |
 | Erweitern | z. B. Anmeldung mit dem Firmenkonto, Anbindung an vorhandene Systeme | auf Wunsch |
 | 5 Module | eigene Werkzeuge bauen | `/neues-modul` |
 | danach | selbst betreiben: prüfen, Neuerungen umsetzen, wachsen | `/plattform-check`, `/neuerungen` |
@@ -65,12 +65,13 @@ bekommst du ein gutes Modul.
 ## Aufbau
 
 ```
-kern/            Plattform-Kern: Login, Rollen, Freigaben, Profil, Admin, UI-Bausteine
+kern/            Plattform-Kern: Login, Rollen, Freigaben, Einstellungen, Admin, UI-Bausteine
   api/           Backend (NestJS, PostgreSQL über Prisma)
   web/           Frontend (React mit Vite)
 module/          deine Module, eines je Ordner
   _vorlage/      Gerüst, aus dem /neues-modul neue Module erzeugt
 docs/            Anleitungen und das Gedächtnis deiner Installation (plattform.md)
+gestaltung/      der Rahmen für Module: Unternehmen, Styleguide, Thema, Startwerte
 neuerungen/      Beschreibungen von Verbesserungen und Sicherheitshinweisen
 scripts/         Prüfskripte und Hilfen
 .claude/skills/  die Skills, die dich führen

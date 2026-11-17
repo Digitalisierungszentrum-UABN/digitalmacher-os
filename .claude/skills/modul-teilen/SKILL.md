@@ -19,7 +19,7 @@ anderes Unternehmen das Modul mit `/neues-modul` für sich baut.
 3. Beschreibung schreiben nach dem Aufbau unten. **Keine internen Daten:**
    keine Namen von Personen, Kunden oder Lieferanten, keine Adressen, keine
    Preise, keine Zugangsdaten, keine Inhalte aus der Datenbank, keine
-   Interna aus `docs/plattform.md` oder `docs/profil.json`. Beispiele
+   Interna aus `docs/plattform.md` oder `gestaltung/unternehmen.md`. Beispiele
    neutral formulieren.
 4. Der Person zeigen und bestätigen lassen. Sie entscheidet, was rausgeht.
 5. Ablegen unter `geteilt/<id>.md`. Weitergeben macht die Person selbst.
@@ -47,8 +47,8 @@ Je Tabelle: Felder mit Bedeutung und Typ, Bezüge.
 ## Einstellungen
 Was im Admin-Reiter einstellbar ist.
 
-## Aus dem Profil
-Welche Profilfelder genutzt werden und wofür.
+## Aus den Einstellungen der Plattform
+Welche Einstellungen (Name, Ansprache, Farben …) genutzt werden und wofür.
 
 ## Erfahrungen
 Was sich im Einsatz bewährt hat, was man anders machen würde,

@@ -184,11 +184,11 @@ function vorschauDatei(pfad) {
     '/vorschau': [join(dirname(fileURLToPath(import.meta.url)), 'vorschau.html'), 'text/html; charset=utf-8'],
     '/vorschau/kern.css': [join(wurzel, 'kern', 'web', 'src', 'ui', 'stil.css'), 'text/css; charset=utf-8'],
     '/vorschau/thema.css': [join(gestaltung, 'thema.css'), 'text/css; charset=utf-8'],
-    '/vorschau/profil.json': [join(gestaltung, 'plattform.json'), 'application/json; charset=utf-8'],
+    '/vorschau/plattform.json': [join(gestaltung, 'plattform.json'), 'application/json; charset=utf-8'],
   };
   if (fest[pfad]) {
     const [datei, typ] = fest[pfad];
-    if (pfad === '/vorschau/profil.json' && !existsSync(datei)) return { typ, inhalt: '{}' };
+    if (pfad === '/vorschau/plattform.json' && !existsSync(datei)) return { typ, inhalt: '{}' };
     return existsSync(datei) ? { typ, inhalt: readFileSync(datei) } : null;
   }
   // Stand für das automatische Neuladen: Änderungszeiten der Dateien

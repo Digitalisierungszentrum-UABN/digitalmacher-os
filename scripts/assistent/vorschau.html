@@ -91,7 +91,7 @@
     return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.4 ? '#111111' : '#ffffff';
   }
   async function anwenden() {
-    const p = await (await fetch('/vorschau/profil.json', { cache: 'no-store' })).json().catch(() => ({}));
+    const p = await (await fetch('/vorschau/plattform.json', { cache: 'no-store' })).json().catch(() => ({}));
     const e = p.erscheinungsbild ?? {};
     const stil = document.documentElement.style;
     const aktion = e.aktionsfarbe || e.primaerfarbe;

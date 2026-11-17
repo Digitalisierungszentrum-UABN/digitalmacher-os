@@ -26,7 +26,7 @@ Den Stand den Schritten zuordnen:
 | 1 Planen | Haftungsausschluss bestätigt, Weiche gewählt, Konten angelegt (P1, K1–K4) |
 | 2 Server | Pflichtpunkte S1–S5 grün |
 | 3 Plattform | Pflichtpunkte L1–L7 und L9 grün |
-| 4 Profil | Pflichtpunkte U2 und U3 grün, U1 grün oder bewusst übersprungen |
+| 4 Rahmen | Pflichtpunkte U2 und U3 grün, U1 grün oder bewusst übersprungen |
 | 5 Module | mindestens ein eigenes Modul im Einsatz |
 | danach | Plattform-Check nicht älter als ein Monat, Restore-Test nicht älter als drei Monate |
 

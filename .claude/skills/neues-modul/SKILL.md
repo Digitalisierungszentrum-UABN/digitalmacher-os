@@ -10,8 +10,9 @@ soll sich anfühlen wie jedes andere Modul: gleiche Bedienung, gleiche Optik,
 gleiche Daten über das Unternehmen.
 
 Vorher lesen: `docs/plattform.md`, `docs/modulvertrag.md`,
-`docs/ui-regeln.md`, `docs/profil.json` (falls vorhanden),
-`gestaltung/styleguide.md` (Wirkung und Regeln für Module) und die Manifeste
+`docs/ui-regeln.md`, den Rahmen in `gestaltung/` (`unternehmen.md`: Ton,
+Begriffe, Kernaussagen, Angebot; `styleguide.md`: Wirkung und Regeln für
+Module) und die Manifeste
 aller Module (`module/*/modul.ts`).
 
 Läuft die Plattform noch nicht (Schritt 3 in `docs/plattform.md` offen),
@@ -153,13 +154,13 @@ Kurz und in Alltagssprache vorlegen:
 - Seiten: was man auf jeder Seite sieht und tun kann
 - Daten: welche Tabellen mit welchen Feldern
 - Einstellungen im Admin-Reiter, falls nötig
-- Was es aus dem Profil liest (`liest`)
+- Was es aus den Einstellungen der Plattform liest (`liest`)
 - Verbindungen: welche Schnittstellen es nutzt (`nutzt`) und anbietet
   (`bietetAn`), auf welche Ereignisse es hört (`hoert`) und welche es
   meldet (`meldet`), was ohne Klick im Zeitplan läuft, und was passiert,
   wenn das andere Modul fehlt
-- Ansprache: Bedienung nach Profil; Texte nach außen (Dokumente, Mails an
-  Kundschaft) getrennt festlegen
+- Ansprache und Begriffe nach `gestaltung/unternehmen.md`; Texte nach
+  außen (Dokumente, Mails an Kundschaft) getrennt festlegen
 - Gestaltung nach `gestaltung/styleguide.md`
 - Nachvollziehbarkeit nach `docs/plattform.md`: bei „alle Daten“ je Tabelle
   wer und wann angelegt und geändert, bei Bedarf ein Änderungsprotokoll
@@ -189,7 +190,7 @@ Erst nach Bestätigung bauen. Lieber klein anfangen und erweitern.
   ModulGuard)` und `@Modul('<id>')`. Eingaben prüfen. Nur eigene Tabellen.
 - Frontend in `web/`: nur Bausteine aus `@kern/ui`. Jede Seite mit `Seite`,
   jede Liste mit Leerzustand, Löschen mit Bestätigung, Speichern unten
-  rechts. Texte in der Ansprache aus dem Profil.
+  rechts. Texte in Ansprache, Ton und Begriffen aus `gestaltung/unternehmen.md`.
 - `kern/` nicht ändern. Fehlt ein Baustein, anhalten und vorschlagen, ihn
   im Kern zu ergänzen. Das ist eine bewusste Kernänderung und braucht die
   Bestätigung der Person.

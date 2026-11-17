@@ -8,13 +8,13 @@ was gerade zu tun ist.
 
 | Etappe | Was passiert | Du tust |
 |---|---|---|
-| **A** Start | Werkzeuge, eigenes Repo bei GitHub | bestätigen, bei GitHub anmelden |
+| **A** Vorbereiten und Vision | Werkzeuge, eigenes Repo, Name und Zweck der Plattform | bestätigen, bei GitHub anmelden, erzählen, wofür die Plattform da ist |
 | **B** Konten und Zugänge | Haftungsausschluss, Zugänge eintragen | Fragen beantworten, Token und Mailzugang eintragen |
 | **C** Server | Server bei Hetzner anlegen und absichern | fast nichts, Claude macht das |
 | **D** Coolify | Werkzeug zum Ausrollen installieren | vier Handgriffe im Browser |
-| **E** Plattform | Plattform einrichten, erste Anmeldung | anmelden, Zugang festlegen |
-| **F** Backup | tägliche Sicherung mit Test | Passphrase sicher ablegen |
-| **G** Profil | Logo, Farben, Ansprache aus deiner Website | Vorschläge prüfen |
+| **E** Backup | tägliche Sicherung mit Test | Passphrase sicher ablegen |
+| **F** Rahmen und Gestaltung | wer ihr seid, wie ihr sprecht, wie die Plattform aussieht, aus Website und Material | Vorschläge prüfen, Vorschau abstimmen |
+| **G** Plattform | Plattform einrichten, erste Anmeldung | anmelden, Zugang festlegen |
 | **H** Erstes Modul | dein erstes eigenes Werkzeug | Idee erklären, ausprobieren |
 
 Bis zur laufenden Plattform mit Backup brauchst du etwa **zwei bis drei

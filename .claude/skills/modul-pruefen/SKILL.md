@@ -24,7 +24,7 @@ Lies das Modul vollständig: `modul.ts`, `HISTORIE.md`, `web/`, `api/`.
 - Manifest stimmt mit dem überein, was das Modul tut (`liest`,
   `adminReiter`, `standardRollen`, Verbindungen mit Beschreibung)
 - Nur eigene Tabellen, Daten anderer Module nur über deren Schnittstellen und Ereignisse
-- Keine Kopien von Profildaten
+- Keine Kopien von Einstellungen der Plattform (Name, Farben, Logo …)
 
 **Sicherheit**
 - Jeder Endpunkt geschützt (`AnmeldungGuard`, `ModulGuard`, `@Modul`)
@@ -38,8 +38,8 @@ Lies das Modul vollständig: `modul.ts`, `HISTORIE.md`, `web/`, `api/`.
 **Bedienung** (`docs/ui-regeln.md`)
 - Jede Seite mit `Seite`, Leerzustände mit Erklärung, Löschen mit Bestätigung,
   Laden und Fehler sichtbar
-- Texte in der Ansprache aus dem Profil, Fachbegriffe einheitlich
-- Kernaussagen und verbotene Begriffe aus `docs/profil.json` beachtet
+- Texte in Ansprache und Ton aus `gestaltung/unternehmen.md`, Fachbegriffe einheitlich
+- Kernaussagen und Begriffe, die nie verwendet werden, aus `gestaltung/unternehmen.md` beachtet
 
 **Pflege**
 - `HISTORIE.md` aktuell

@@ -1,6 +1,6 @@
 ---
 name: plattform-einrichten
-description: Führt Schritt für Schritt durch das Aufsetzen der eigenen Plattform - Begrüßung mit Haftungsausschluss, Vision (Name und Zweck der Plattform), Weiche Mietserver oder Server im Haus, Konten, Server bei Hetzner per API, Absicherung mit dem server-starter, Coolify mit erstem Admin, Profil und Gestaltung mit Vorschau, Plattform per Coolify-API, Domain, Backup mit Restore-Test. Lässt sich unterbrechen und fortsetzen. Aufrufen mit /plattform-einrichten, auch für "Plattform aufsetzen", "wie fange ich an", "weiter mit der Einrichtung".
+description: Führt Schritt für Schritt durch das Aufsetzen der eigenen Plattform - Begrüßung mit Haftungsausschluss, Vision (Name und Zweck der Plattform), Weiche Mietserver oder Server im Haus, Konten, Server bei Hetzner per API, Absicherung mit dem server-starter, Coolify mit erstem Admin, Rahmen und Gestaltung mit Vorschau, Plattform per Coolify-API, Domain, Backup mit Restore-Test. Lässt sich unterbrechen und fortsetzen. Aufrufen mit /plattform-einrichten, auch für "Plattform aufsetzen", "wie fange ich an", "weiter mit der Einrichtung".
 ---
 
 # Plattform einrichten
@@ -143,13 +143,13 @@ passende Seite, eine kurze anlegen.
 | DNS von Hand | `--art du --etappe D --titel "DNS-Einträge anlegen" --anleitung dns-von-hand --aufgabe "…" --hinweis "IP-Adresse: <ip>" --fertig-wenn "DNS ist eingetragen"` |
 | Coolify-Handgriffe | `--art du --etappe D --titel "Coolify vorbereiten" --anleitung coolify-api-token --aufgabe "Anmelden, Zwei-Faktor einschalten" --aufgabe "Startassistent: Continue, This Machine, Projekt überspringen" --aufgabe "Domain für Coolify setzen" --aufgabe "API einschalten, Token erzeugen" --zugang COOLIFY_URL --zugang COOLIFY_TOKEN --fertig-wenn "Coolify-Token ist eingetragen"` |
 | Backup | `--art du --etappe E --titel "Backup vorbereiten" --anleitung backup --zugang BACKUP_PASSPHRASE --aufgabe "Passphrase in den Passwort-Manager kopieren" --fertig-wenn "Passphrase ist gesichert"`, danach `--art claude --etappe E --titel "Backup wird eingerichtet" --dauer "ca. 10 Minuten"`; nach dem Ausrollen `--art claude --etappe G --titel "Backup nimmt die Plattform dazu"` |
-| Profil und Gestaltung | `--art claude --etappe F --titel "Profil und Gestaltung" --vorschau` beim Arbeiten, `--art frage … --vorschau` beim Abstimmen (Ablauf in `/profil`) |
+| Rahmen und Gestaltung | `--art claude --etappe F --titel "Rahmen und Gestaltung" --vorschau` beim Arbeiten, `--art frage … --vorschau` beim Abstimmen (Ablauf in `/profil`) |
 | Plattform ausrollen | `--art claude --etappe G --titel "Plattform wird eingerichtet" --anleitung plattform-ausrollen --dauer "ca. 5 Minuten"` |
 | Erste Anmeldung | `--art du --etappe G --titel "Erste Anmeldung" --aufgabe "<adresse> öffnen" --aufgabe "Mailadresse eingeben, Code aus der Mail eintragen" --fertig-wenn "Ich bin drin"` |
 
 ## Abschnitt 1: Begrüßung und Haftungsausschluss
 
-1. Kurz begrüßen und den Weg zeigen: Vision, aufbauen (Server, Profil und
+1. Kurz begrüßen und den Weg zeigen: Vision, aufbauen (Server, Rahmen und
    Gestaltung, Plattform), erweitern, Module entwickeln, selbst betreiben. Sagen, dass
    man jederzeit unterbrechen kann.
 2. Erklären, wie die Zusammenarbeit läuft: Claude richtet ein, was per API
@@ -181,8 +181,8 @@ Plattform“. Eine Runde, kurz, mit Vorschlägen:
   nach der Einrichtung mit `/neues-modul`.
 
 Ergebnis in `docs/plattform.md`, Abschnitt „Vision“. Name und Zweck gehen
-später ins Startprofil (Bereich `plattform`). Nicht mehr fragen als das:
-Details klärt `/profil`.
+später in die Startwerte (`gestaltung/plattform.json`, Bereich `plattform`).
+Nicht mehr fragen als das: Details klärt `/profil`.
 
 ## Abschnitt 2: Weiche und Ausgangslage
 
@@ -378,21 +378,24 @@ alle drei Monate (erinnert `/plattform-check`). Hintergrund: `docs/backup.md`.
 Will die Person das verschieben: unter „Offene Punkte“ mit Datum „Plattform
 läuft ohne geprüftes Backup“ eintragen und bei jeder Sitzung erinnern.
 
-## Abschnitt 5b: Profil und Gestaltung (vor dem Ausrollen)
+## Abschnitt 5b: Rahmen und Gestaltung (vor dem Ausrollen)
 
-Die Plattform übernimmt beim **ersten Start** das Startprofil aus dem Repo.
-Deshalb kommen Profil und Gestaltung jetzt, nicht danach: Dann stimmen
-Name, Logo, Farben, Schrift und Texte schon bei der ersten Mail.
+Hier entsteht der Rahmen, nach dem Claude alle Module baut, und die
+Plattform bekommt ihre Startwerte. Sie übernimmt sie beim **ersten Start**
+aus dem Repo. Deshalb kommt der Schritt jetzt, nicht danach: Dann stimmen
+Name, Logo, Farben und Schrift schon bei der ersten Mail.
 
-Ablauf A aus `/profil` durchführen (Website und Material lesen, Gestaltung
-mit Vorschau im Assistenten erarbeiten, `docs/profil.json`, Logos,
-`gestaltung/thema.css` und `gestaltung/styleguide.md` schreiben). Dafür
-Zeit lassen: Das ist der Schritt, der die Plattform zu „unserer“ macht.
+Ablauf A aus `/profil` durchführen (Website und Material lesen,
+`gestaltung/unternehmen.md`, Gestaltung mit Vorschau im Assistenten
+erarbeiten, `gestaltung/thema.css`, `styleguide.md`, Startwerte
+`gestaltung/plattform.json` und Logos). Dafür Zeit lassen: Das ist der
+Schritt, der die Plattform zu „unserer“ macht.
 
 Erst wenn die Person mit der Vorschau zufrieden ist, committen und weiter
-mit Abschnitt 6. Will sie das Profil später machen: Die Plattform startet
-dann mit dem Grunddesign und „Plattform“ als Name; Profil danach mit Ablauf
-B aus `/profil` im Admin pflegen.
+mit Abschnitt 6. Will sie das später machen: Die Plattform startet dann mit
+dem Grunddesign und „Plattform“ als Name; Name, Farben und Logo stellt sie
+danach im Admin unter Plattform ein, den Rahmen erarbeitet `/profil`
+spätestens vor dem ersten eigenen Modul.
 
 ## Abschnitt 6: Plattform per API
 
