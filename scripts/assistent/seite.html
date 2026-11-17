@@ -40,11 +40,15 @@
 
   /* Fortschritt: Würfel je Etappe */
   .fortschritt { display: flex; flex-direction: column; gap: 8px; }
+  /* Etappen mit Namen; der kleine Würfel davor zeigt den Stand */
   .wuerfel { display: flex; gap: 6px; flex-wrap: wrap; }
-  .wuerfel span { width: 30px; height: 30px; display: grid; place-items: center; font-family: var(--titel); font-size: 13px; background: #e8eaed; color: #8a9099; cursor: default; }
-  .wuerfel span.erledigt { background: var(--gruen); color: #fff; }
-  .wuerfel span.teilweise { background: var(--gelb); color: #111; }
+  .wuerfel span { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px 4px 4px; font-size: 13px; font-weight: 600; background: #eef0f2; color: #6b717b; white-space: nowrap; cursor: default; }
+  .wuerfel span i { font-style: normal; width: 20px; height: 20px; display: grid; place-items: center; font-family: var(--titel); font-size: 11px; background: #d9dce0; color: #6b717b; }
+  .wuerfel span.erledigt { background: #e3f3ee; color: var(--gruen-dunkel); }
+  .wuerfel span.erledigt i { background: var(--gruen); color: #fff; }
+  .wuerfel span.teilweise i { background: var(--gelb); color: #111; }
   .wuerfel span.jetzt { background: var(--tuerkis); color: #111; outline: 3px solid #111; outline-offset: -3px; }
+  .wuerfel span.jetzt i { background: #111; color: var(--tuerkis); }
   .fortschritt .wo { font-size: 13px; color: var(--leise); }
   .fortschritt .wo b { color: var(--text); }
 
@@ -178,7 +182,7 @@
     } else {
       const fertig = liste.filter((e) => e.ampel === 'erledigt').length;
       $('fortschritt').innerHTML = `<div class="wuerfel">${liste
-        .map((e) => `<span class="${e.id === aktuell ? 'jetzt' : e.ampel}" title="${esc(e.titel)}${e.offen.length ? ' – offen: ' + esc(e.offen.join(', ')) : ''}">${e.ampel === 'erledigt' && e.id !== aktuell ? '✓' : e.id}</span>`)
+        .map((e) => `<span class="${e.id === aktuell ? 'jetzt' : e.ampel}" title="${e.offen.length ? 'offen: ' + esc(e.offen.join(', ')) : 'Etappe ' + esc(e.id)}"><i>${e.ampel === 'erledigt' && e.id !== aktuell ? '✓' : e.id}</i>${esc(e.titel)}</span>`)
         .join('')}</div><div class="wo">${fertig} von ${liste.length} Etappen erledigt</div>`;
     }
     const hinweise = stand.plattform?.sicherheitshinweise ?? [];
