@@ -142,10 +142,10 @@ passende Seite, eine kurze anlegen.
 | Server absichern | `--art claude --etappe C --titel "Server wird abgesichert" --anleitung server-absichern --dauer "ca. 10 Minuten" --hinweis "Claude sichert den Server mit dem server-starter ab."` |
 | DNS von Hand | `--art du --etappe D --titel "DNS-Einträge anlegen" --anleitung dns-von-hand --aufgabe "…" --hinweis "IP-Adresse: <ip>" --fertig-wenn "DNS ist eingetragen"` |
 | Coolify-Handgriffe | `--art du --etappe D --titel "Coolify vorbereiten" --anleitung coolify-api-token --aufgabe "Anmelden, Zwei-Faktor einschalten" --aufgabe "Startassistent: Continue, This Machine, Projekt überspringen" --aufgabe "Domain für Coolify setzen" --aufgabe "API einschalten, Token erzeugen" --zugang COOLIFY_URL --zugang COOLIFY_TOKEN --fertig-wenn "Coolify-Token ist eingetragen"` |
-| Profil und Gestaltung | `--art claude --etappe E --titel "Profil und Gestaltung" --vorschau` beim Arbeiten, `--art frage … --vorschau` beim Abstimmen (Ablauf in `/profil`) |
-| Plattform ausrollen | `--art claude --etappe F --titel "Plattform wird eingerichtet" --anleitung plattform-ausrollen --dauer "ca. 5 Minuten"` |
-| Erste Anmeldung | `--art du --etappe F --titel "Erste Anmeldung" --aufgabe "<adresse> öffnen" --aufgabe "Mailadresse eingeben, Code aus der Mail eintragen" --fertig-wenn "Ich bin drin"` |
-| Backup | `--art du --etappe G --titel "Backup einrichten" --anleitung backup --zugang BACKUP_PASSPHRASE --aufgabe "Passphrase in den Passwort-Manager kopieren" --fertig-wenn "Passphrase ist gesichert"`, danach `--art claude … --dauer "ca. 10 Minuten"` |
+| Backup | `--art du --etappe E --titel "Backup vorbereiten" --anleitung backup --zugang BACKUP_PASSPHRASE --aufgabe "Passphrase in den Passwort-Manager kopieren" --fertig-wenn "Passphrase ist gesichert"`, danach `--art claude --etappe E --titel "Backup wird eingerichtet" --dauer "ca. 10 Minuten"`; nach dem Ausrollen `--art claude --etappe G --titel "Backup nimmt die Plattform dazu"` |
+| Profil und Gestaltung | `--art claude --etappe F --titel "Profil und Gestaltung" --vorschau` beim Arbeiten, `--art frage … --vorschau` beim Abstimmen (Ablauf in `/profil`) |
+| Plattform ausrollen | `--art claude --etappe G --titel "Plattform wird eingerichtet" --anleitung plattform-ausrollen --dauer "ca. 5 Minuten"` |
+| Erste Anmeldung | `--art du --etappe G --titel "Erste Anmeldung" --aufgabe "<adresse> öffnen" --aufgabe "Mailadresse eingeben, Code aus der Mail eintragen" --fertig-wenn "Ich bin drin"` |
 
 ## Abschnitt 1: Begrüßung und Haftungsausschluss
 
@@ -253,7 +253,7 @@ liegen).
    Die IP-Adresse in `docs/plattform.md` eintragen.
 
 Den Backup-Speicher (Storage Box) **nicht** hier anlegen. Das macht
-`npm run einrichten:backup` in Abschnitt 8, mit dem Schlüssel des Servers.
+`npm run einrichten:backup` in Abschnitt 5a, mit dem Schlüssel des Servers.
 
 **Anderer Anbieter oder Server im Haus:** durch die Oberfläche führen bzw.
 mit der IT klären. Ubuntu LTS in der Version, die der server-starter
@@ -339,7 +339,46 @@ Später (z. B. bei `/plattform-check`): `npm run einrichten:server-absichern -- 
 5. `npm run einrichten:coolify -- pruefen`. Testet auch, ob das Token
    schreiben darf. Fehlt „write“, ein neues Token erzeugen lassen.
 
-## Abschnitt 5a: Profil und Gestaltung (vor dem Ausrollen)
+## Abschnitt 5a: Backup (gleich nach Coolify)
+
+Das Backup kommt **vor** der Plattform. Dann läuft sie ab ihrer ersten
+Minute mit Backup, und nach dem Ausrollen geht es ohne Unterbrechung
+weiter zum ersten Modul.
+
+Harte Regel: **Die Plattform ist erst fertig, wenn ein Backup von Datenbank
+und hochgeladenen Dateien gelaufen ist, außer Haus liegt, bei Fehlern eine
+Meldung kommt und ein Restore-Test mit Datum in `docs/plattform.md` steht**
+(Pflichtpunkte L5 bis L7). Der erste Teil passiert hier, der Rest
+automatisch in Abschnitt 6.
+
+1. `npm run geheimnisse` (legt `BACKUP_PASSPHRASE` an). Assistent:
+   `npm run assistent:zeige -- --art du --etappe E --titel "Backup vorbereiten" --anleitung backup --zugang BACKUP_PASSPHRASE --aufgabe "Passphrase in die Zwischenablage kopieren" --aufgabe "Im Passwort-Manager als neuen Eintrag speichern" --fertig-wenn "Passphrase ist gesichert"`.
+   **Ohne sie ist das Backup wertlos, wenn der Server weg ist.** Erst
+   weiter, wenn sie bestätigt, dass sie dort liegt.
+2. Optional (Empfehlung, gelb): Warnung, wenn das Backup ganz ausbleibt,
+   über healthchecks.io. Die Person legt dort einen Check an (täglich,
+   Kulanz 2 Stunden) und nennt die Ping-Adresse. Sie ist kein Geheimnis.
+3. Assistent auf `--art claude --etappe E --titel "Backup wird eingerichtet" --dauer "ca. 10 Minuten"`, dann
+   `npm run einrichten:backup -- einrichten --server <ip> [--admin <name>] [--healthcheck <url>]`.
+   Das Skript legt den Backup-Schlüssel an, bestellt die Storage Box,
+   sichert vorerst Coolify selbst (`/data/coolify`, Datenbank von Coolify)
+   und `/etc`, lässt das erste Backup laufen und prüft, ob sich das Archiv
+   zurückholen lässt. Die Plattform gibt es noch nicht; das meldet das
+   Skript und ist so gewollt.
+4. Meldung bei Fehlern prüfen (L7): die Person bekommt eine Testmeldung
+   über ntfy. Auf dem Server: `server-notify "Test" "Meldung kommt an"`
+   (als root über den Admin-User).
+5. In `docs/plattform.md` eintragen: Backup-Ziel, Datum des ersten Backups,
+   Pflichtpunkte L5 und L7. L6 (Restore-Test der Plattform) folgt in
+   Abschnitt 6.
+
+Später: `npm run einrichten:backup -- restore-test --server <ip>` mindestens
+alle drei Monate (erinnert `/plattform-check`). Hintergrund: `docs/backup.md`.
+
+Will die Person das verschieben: unter „Offene Punkte“ mit Datum „Plattform
+läuft ohne geprüftes Backup“ eintragen und bei jeder Sitzung erinnern.
+
+## Abschnitt 5b: Profil und Gestaltung (vor dem Ausrollen)
 
 Die Plattform übernimmt beim **ersten Start** das Startprofil aus dem Repo.
 Deshalb kommen Profil und Gestaltung jetzt, nicht danach: Dann stimmen
@@ -392,42 +431,18 @@ B aus `/profil` im Admin pflegen.
 **Rückfallebene ohne API:** `docs/coolify.md` beschreibt denselben Aufbau
 per Klick.
 
+**Backup um die Plattform ergänzen** (direkt nach dem ersten
+erfolgreichen Ausrollen, die Person muss nichts tun): Assistent auf
+`--art claude --etappe G --titel "Backup nimmt die Plattform dazu" --dauer "ca. 5 Minuten"`,
+dann erneut `npm run einrichten:backup -- einrichten --server <ip>`. Das
+Skript findet jetzt Datenbank und Dateien, sichert sie mit und macht den
+Restore-Test mit Probe in einer frischen Test-Datenbank. Datum des
+Restore-Tests in `docs/plattform.md` (Tabelle „Dienste“, Pflichtpunkt L6).
+Danach gleich weiter zum ersten Modul.
+
 ## Abschnitt 7: Zweiter Admin
 
 Empfehlen, eine zweite Person als Admin einzuladen (Pflichtpunkt L8, gelb).
-
-## Abschnitt 8: Backup und Restore-Test
-
-Harte Regel: **Die Plattform ist erst fertig, wenn ein Backup von Datenbank
-und hochgeladenen Dateien gelaufen ist, außer Haus liegt, bei Fehlern eine
-Meldung kommt und ein Restore-Test mit Datum in `docs/plattform.md` steht**
-(Pflichtpunkte L5 bis L7).
-
-1. Assistent: `npm run assistent:zeige -- --art claude --etappe G --titel "Backup einrichten" --hinweis "Das dauert einige Minuten. Du musst nichts tun." --zugang BACKUP_PASSPHRASE`
-2. `npm run geheimnisse` (legt `BACKUP_PASSPHRASE` an). Die Person
-   übernimmt die Passphrase per Knopf im Assistenten in den
-   Passwort-Manager. **Ohne sie ist das Backup wertlos, wenn der Server
-   weg ist.** Erst weiter, wenn sie bestätigt, dass sie dort liegt.
-3. Optional (Empfehlung, gelb): Warnung, wenn das Backup ganz ausbleibt,
-   über healthchecks.io. Die Person legt dort einen Check an (täglich,
-   Kulanz 2 Stunden) und nennt die Ping-Adresse. Sie ist kein Geheimnis.
-4. `npm run einrichten:backup -- einrichten --server <ip> [--admin <name>] [--healthcheck <url>]`
-   Das Skript legt den Backup-Schlüssel auf dem Server an, bestellt die
-   Storage Box bei Hetzner mit diesem Schlüssel, findet Datenbank und
-   Volume, richtet den Baustein „backup“ des server-starter ein, lässt das
-   erste Backup laufen und macht den Restore-Test, inklusive Probe in einer
-   frischen Test-Datenbank.
-5. Meldung bei Fehlern prüfen (L7): die Person bekommt eine Testmeldung
-   über ntfy. Auf dem Server: `server-notify "Test" "Meldung kommt an"`
-   (als root über den Admin-User).
-6. In `docs/plattform.md` eintragen: Backup-Ziel, Datum des ersten Backups
-   und des Restore-Tests (Tabelle „Dienste“), Pflichtpunkte L5 bis L7.
-
-Später: `npm run einrichten:backup -- restore-test --server <ip>` mindestens
-alle drei Monate (erinnert `/plattform-check`). Hintergrund: `docs/backup.md`.
-
-Will die Person das verschieben: unter „Offene Punkte“ mit Datum „Plattform
-läuft ohne geprüftes Backup“ eintragen und bei jeder Sitzung erinnern.
 
 ## Abschluss
 

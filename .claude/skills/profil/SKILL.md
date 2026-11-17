@@ -32,7 +32,7 @@ ist der Admin. Deshalb gibt es zwei Abläufe.
 
 Teil von `/plattform-einrichten` (Abschnitt „Profil und Gestaltung“), vor
 dem ersten Ausrollen. Assistent dabei:
-`npm run assistent:zeige -- --art claude --etappe E --titel "Profil und Gestaltung" --vorschau` beim Arbeiten, `--art frage` mit `--vorschau` beim Abstimmen, `--art du` mit `--aufgabe`, wenn die Person Material in `material/` legen soll
+`npm run assistent:zeige -- --art claude --etappe F --titel "Profil und Gestaltung" --vorschau` beim Arbeiten, `--art frage` mit `--vorschau` beim Abstimmen, `--art du` mit `--aufgabe`, wenn die Person Material in `material/` legen soll
 
 ### A1. Vorbereiten
 1. `docs/plattform.md` lesen, besonders den Abschnitt **Vision**

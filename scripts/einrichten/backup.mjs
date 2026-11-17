@@ -4,12 +4,17 @@
 //   npm run einrichten:backup -- sichern --server <ip>          ein Backup sofort laufen lassen
 //   npm run einrichten:backup -- restore-test --server <ip>     Restore-Test mit Probe in einer frischen Datenbank
 //
-// „einrichten“:
+// „einrichten“ läuft zweimal (Entscheidung 17.11.2026):
+//   - direkt nach der Installation von Coolify: Storage Box, Schlüssel, Backup von Coolify selbst
+//     (/data/coolify, Datenbank von Coolify) und /etc. Alles, wobei die Person etwas tun muss.
+//   - nach dem ersten Ausrollen der Plattform erneut: nimmt Datenbank und Dateien der Plattform
+//     dazu und macht den Restore-Test mit Probe. Die Person muss dafür nichts tun.
+// Ablauf:
 //   1. Backup-Schlüssel auf dem Server anlegen (dort, wo ihn der server-starter erwartet)
-//   2. Storage Box bei Hetzner bestellen, gleich mit diesem Schlüssel (kein Passwort, kein Handgriff)
-//   3. Container der Datenbank (über die Coolify-API) und Ordner des Volumes ermitteln
+//   2. Storage Box bei Hetzner bestellen bzw. vorhandene nehmen, mit diesem Schlüssel
+//   3. Datenbank der Plattform (Coolify-API) und Volume suchen; fehlen sie noch, ohne sie weiter
 //   4. Inventar auf dem Server ergänzen, Baustein „backup“ des server-starter einrichten
-//   5. erstes Backup, dann Restore-Test
+//   5. erstes Backup, dann Restore-Test (mit Probe, sobald es die Plattform gibt)
 //
 // Liest ADMIN_SUDO_PASSWORT, BACKUP_PASSPHRASE, HETZNER_TOKEN und COOLIFY_URL/COOLIFY_TOKEN aus
 // den Zugängen und zeigt keinen davon an. Ungetestet gegen echte Konten.
@@ -103,14 +108,17 @@ async function datenbankContainer() {
   const basis = `${brauche('COOLIFY_URL').replace(/\/+$/, '')}/api/v1`;
   const dbs = await aufruf(basis, brauche('COOLIFY_TOKEN'), 'GET', '/databases');
   const db = (Array.isArray(dbs) ? dbs : []).find((d) => d.name === 'plattform-datenbank');
-  if (!db) abbrechen('Datenbank „plattform-datenbank“ in Coolify nicht gefunden. Ist die Plattform eingerichtet?');
-  return db.uuid; // Coolify benennt den Container der Datenbank nach ihrer uuid
+  return db?.uuid ?? null; // Coolify benennt den Container der Datenbank nach ihrer uuid; null = noch nicht eingerichtet
 }
 
-async function restoreTest() {
+async function restoreTest({ mitPlattform = true } = {}) {
   console.log('▸ Restore-Test des server-starter (neuestes Archiv zurückholen, Dumps prüfen)');
-  const r = playbook('playbooks/restore-test.yml', '-e restore_cleanup=false');
+  const r = playbook('playbooks/restore-test.yml', `-e restore_cleanup=${mitPlattform ? 'false' : 'true'}`);
   if (r.status !== 0) abbrechen('Der Restore-Test des server-starter ist fehlgeschlagen. Ausgabe oben lesen.');
+  if (!mitPlattform) {
+    console.log('  ✓ Archiv lässt sich zurückholen. Die Probe mit der Datenbank der Plattform folgt nach dem ersten Ausrollen.');
+    return;
+  }
 
   console.log('▸ Probe: Dump in eine frische Test-Datenbank einspielen und Einträge zählen');
   const probe = fern(
@@ -173,13 +181,22 @@ switch (befehl) {
       'Anlegen des Ordners auf der Storage Box',
     );
 
-    console.log('▸ Datenbank und Dateien der Plattform finden');
+    console.log('▸ Datenbank und Dateien der Plattform suchen');
     const container = await datenbankContainer();
     const volume = oderAbbrechen(
       fern(`docker volume ls --format '{{.Name}}' | grep -m1 'plattform-dateien' || true`),
       'Suche nach dem Volume',
     );
-    if (!volume) abbrechen('Das Volume „plattform-dateien“ wurde nicht gefunden. Ist die Plattform ausgerollt?');
+    // Läuft der Container der Datenbank? Vor dem ersten Ausrollen gibt es ihn noch nicht.
+    const dbLaeuft = container
+      ? oderAbbrechen(fern(`docker ps --format '{{.Names}}' | grep -qx '${container}' && echo ja || true`), 'Suche nach der Datenbank') === 'ja'
+      : false;
+    const mitPlattform = Boolean(dbLaeuft && volume);
+    console.log(
+      mitPlattform
+        ? '  ✓ Plattform gefunden: Datenbank und Dateien kommen ins Backup'
+        : '  · Plattform noch nicht ausgerollt: vorerst Coolify und /etc. Nach dem ersten Ausrollen diesen Befehl erneut ausführen.',
+    );
     // Coolify selbst mitsichern (Entscheidung 17.11.2026): /data/coolify enthält APP_KEY
     // (source/.env, verschlüsselt die Geheimnisse in der Datenbank von Coolify), SSH-Schlüssel und
     // Proxy-Einstellungen. Dazu ein Dump der Datenbank von Coolify. Beides zusammen braucht die
@@ -189,10 +206,16 @@ switch (befehl) {
       fern(`docker ps --format '{{.Names}}' | grep -qx coolify-db && sed -n 's/^DB_USERNAME=//p' /data/coolify/source/.env | tr -d "\\"'" || true`),
       'Suche nach der Datenbank von Coolify',
     );
-    const dumps = [{ container, user: 'postgres', database: 'postgres' }];
+    const dumps = mitPlattform ? [{ container, user: 'postgres', database: 'postgres' }] : [];
     if (coolifyNutzer) dumps.push({ container: 'coolify-db', user: coolifyNutzer, database: 'coolify' });
-    else console.log('  ! Datenbank von Coolify nicht gefunden, nur die Plattform wird gesichert.');
-    const quellen = ['/etc', '/opt/stacks', '/var/backups/staging', `/var/lib/docker/volumes/${volume}/_data`, '/data/coolify'];
+    else console.log('  ! Datenbank von Coolify nicht gefunden, sie wird nicht gesichert.');
+    const quellen = ['/etc', '/opt/stacks', '/var/backups/staging', ...(mitPlattform ? [`/var/lib/docker/volumes/${volume}/_data`] : []), '/data/coolify'];
+
+    // Beim zweiten Lauf die Adresse für healthchecks.io behalten, wenn sie nicht erneut angegeben ist.
+    const healthcheck =
+      typeof a.healthcheck === 'string'
+        ? a.healthcheck
+        : oderAbbrechen(fern(`sed -n 's/^backup_healthcheck_url: //p' ${HOST_VARS} | head -1`), 'Lesen des Inventars').replace(/^"|"$/g, '');
     const ausnahmen = ['/data/coolify/backups'];
 
     console.log('▸ Inventar ergänzen');
@@ -203,7 +226,7 @@ switch (befehl) {
       `backup_source_directories: ${JSON.stringify(quellen)}`,
       `backup_exclude_patterns: ${JSON.stringify(ausnahmen)}`,
       `backup_postgres_dumps: ${JSON.stringify(dumps)}`,
-      `backup_healthcheck_url: ${JSON.stringify(typeof a.healthcheck === 'string' ? a.healthcheck : '')}`,
+      `backup_healthcheck_url: ${JSON.stringify(healthcheck)}`,
     ];
     oderAbbrechen(
       fern(
@@ -227,8 +250,9 @@ switch (befehl) {
     oderAbbrechen(fern('systemctl start backup.service && date -d @"$(cat /var/lib/backup/last-success)" "+%d.%m.%Y %H:%M"'), 'Das erste Backup');
     console.log('  ✓ Backup gelaufen');
 
-    await restoreTest();
-    console.log('\nBackup eingerichtet: täglich um 0.30 Uhr, verschlüsselt, auf der Storage Box.');
+    await restoreTest({ mitPlattform });
+    console.log(`\nBackup eingerichtet: täglich um 0.30 Uhr, verschlüsselt, auf der Storage Box${mitPlattform ? ', mit der Plattform' : ', vorerst ohne die Plattform'}.`);
+    if (!mitPlattform) console.log('Nach dem ersten Ausrollen der Plattform: npm run einrichten:backup -- einrichten --server <ip> (nimmt sie dazu, mit Restore-Test).');
     console.log('Die Passphrase (BACKUP_PASSPHRASE) muss im Passwort-Manager liegen. Ohne sie ist das Backup wertlos, wenn der Server weg ist.');
     break;
   }

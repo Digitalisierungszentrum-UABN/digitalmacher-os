@@ -13,7 +13,7 @@
 //   claude  Claude arbeitet, du musst nichts tun (mit --dauer)
 //   info    Nur zur Info, nichts zu tun
 //   fertig  Schritt erledigt
-//   npm run assistent:zeige -- --etappe E --titel "Gestaltung" --vorschau   zeigt die Vorschau der Gestaltung
+//   npm run assistent:zeige -- --etappe F --titel "Gestaltung" --vorschau   zeigt die Vorschau der Gestaltung
 //   npm run assistent:zeige -- --leeren  zurück zur Übersicht
 //
 // Ausnahme von der Regel „auf dem Arbeitsrechner läuft kein Server“: Das hier ist nicht die

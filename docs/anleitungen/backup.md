@@ -13,6 +13,11 @@ Claude richtet jetzt das Backup ein. Du musst dabei nur eines tun: die
 | **Wie lange** | 7 Tage täglich, 4 Wochen wöchentlich, 6 Monate monatlich |
 | **Verschlüsselt** | ja, mit deiner Passphrase |
 
+**In zwei Teilen:** Jetzt, gleich nach Coolify, richtet Claude das Backup
+ein und sichert schon Coolify selbst. Die Plattform gibt es noch nicht.
+Sobald sie das erste Mal ausgerollt ist, nimmt Claude ihre Datenbank und
+Dateien automatisch dazu. Dafür musst du nichts mehr tun.
+
 Danach macht Claude einen **Restore-Test**: Die Daten werden aus dem Backup
 zurückgeholt und in eine Test-Datenbank eingespielt. So ist sicher, dass
 das Backup im Ernstfall funktioniert.
