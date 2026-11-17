@@ -126,6 +126,11 @@ GitHub (`git remote -v` leer):
    sonst `sh scripts/pruefe-rechner.sh` (Pflichtpunkt P3).
 4. `npm run zugang -- liste`.
 
+**Nach der Einrichtung** (Etappe G erledigt) wird der Assistent von selbst
+zur Werkstatt: Die Etappen klappen ein, im Mittelpunkt stehen Rahmen, Module
+und Verbindungen. Mit `--leeren` zeigt er „Bereit“ und den Weg zu
+`/neues-modul`.
+
 **Was der Assistent je Schritt zeigt.** Jeder Schritt bekommt eine Info-Seite
 aus `docs/anleitungen/` (`--anleitung`), damit die Person immer nachlesen
 kann, was passiert und worauf sie achten muss. Fehlt für einen Schritt eine

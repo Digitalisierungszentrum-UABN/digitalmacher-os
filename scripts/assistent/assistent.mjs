@@ -1,5 +1,6 @@
-// Einrichtungs-Assistent: zeigt während der Einrichtung neben dem Chat, was gerade zu tun ist,
-// mit Anleitung, Bildern und Videos, dem Stand der Etappen und Feldern für Zugänge.
+// Assistent neben dem Chat. Während der Einrichtung zeigt er, was gerade zu tun ist (Anleitung,
+// Stand der Etappen, Felder für Zugänge). Danach wird er zur Werkstatt: Rahmen für Module
+// (gestaltung/), Module im Repo mit Stand und Verbindungen, und was beim Bau eines Moduls passiert.
 //
 //   npm run assistent                    startet die Seite auf http://localhost:4321
 //                                        (in der Claude-Desktop-App: Vorschau „assistent“ aus .claude/launch.json)
@@ -14,6 +15,8 @@
 //   info    Nur zur Info, nichts zu tun
 //   fertig  Schritt erledigt
 //   npm run assistent:zeige -- --etappe F --titel "Gestaltung" --vorschau   zeigt die Vorschau der Gestaltung
+//   npm run assistent:zeige -- --modul angebote --schritt 6 --art claude --titel "Seite Angebot anlegen"
+//                              Modulbau in der Werkstatt (Schritte 1 bis 8 wie in /neues-modul)
 //   npm run assistent:zeige -- --leeren  zurück zur Übersicht
 //
 // Ausnahme von der Regel „auf dem Arbeitsrechner läuft kein Server“: Das hier ist nicht die
@@ -36,6 +39,7 @@ import { fileURLToPath } from 'node:url';
 import { argumente } from '../einrichten/lib/werkzeug.mjs';
 import { zuHtml } from '../lib/markdown.mjs';
 import { standLesen } from '../lib/plattform-stand.mjs';
+import { aehnlicheDaten, tabellenLesen } from '../lib/schnittstellen.mjs';
 import { BEKANNT, lesen, setzen } from '../lib/zugaenge.mjs';
 
 const wurzel = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -77,8 +81,14 @@ if (befehl === 'zeige') {
     console.error(`Anleitung docs/anleitungen/${a.anleitung}.md gibt es nicht.`);
     process.exit(1);
   }
+  if (a.modul !== undefined && !/^[a-z][a-z0-9-]*$/.test(String(a.modul))) { console.error('--modul ist die id des Moduls, z. B. angebote'); process.exit(1); }
+  const schritt = a.schritt !== undefined ? Number(a.schritt) : null;
+  if (schritt !== null && !(schritt >= 1 && schritt <= 8)) { console.error('--schritt ist 1 bis 8 (wie die Abschnitte in /neues-modul)'); process.exit(1); }
   const status = {
     art,
+    modul: typeof a.modul === 'string' ? a.modul : null,
+    modulName: typeof a['modul-name'] === 'string' ? a['modul-name'] : null,
+    schritt,
     aufgaben,
     dauer: typeof a.dauer === 'string' ? a.dauer : null,
     fertigWenn: typeof a['fertig-wenn'] === 'string' ? a['fertig-wenn'] : null,
@@ -145,6 +155,68 @@ function lesenText(datei) {
   }
 }
 
+// ---------------------------------------------------------------- Werkstatt: Rahmen, Module, Verbindungen
+
+/** Markdown aus gestaltung/ als HTML. Kommentare (Platzhalter der Vorlage) fallen weg. */
+function rahmenText(datei) {
+  const text = lesenText(join(wurzel, 'gestaltung', datei));
+  if (!text) return null;
+  // Titel und Einleitung der Datei weglassen: Die Karte hat einen eigenen Titel. Ab dem ersten Abschnitt (## …).
+  const ab = text.search(/^## /m);
+  const ohne = (ab >= 0 ? text.slice(ab) : text).replace(/<!--[\s\S]*?-->/g, '');
+  // Ausgefüllt, sobald keine Platzhalter der Vorlage (<!-- … -->) mehr drinstehen.
+  const offen = (text.match(/<!--/g) ?? []).length;
+  return { html: zuHtml(ohne, '/vorschau'), ausgefuellt: offen === 0, offen };
+}
+
+function jsonLesen(datei, standard) {
+  try {
+    return JSON.parse(readFileSync(datei, 'utf8'));
+  } catch {
+    return standard;
+  }
+}
+
+/** Module im Repo, mit Stand aus sperre.json und HISTORIE.md (nicht gebaut, nur gelesen). */
+function moduleLesen() {
+  const ordner = join(wurzel, 'module');
+  if (!existsSync(ordner)) return [];
+  return readdirSync(ordner, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && !e.name.startsWith('_') && !e.name.startsWith('.'))
+    .map((e) => {
+      const id = e.name;
+      const manifest = lesenText(join(ordner, id, 'modul.ts')) ?? '';
+      const feld = (name) => manifest.match(new RegExp(String.raw`\b${name}:\s*(['"\x60])((?:(?!\1).)*)\1`))?.[2] ?? null;
+      const historie = (lesenText(join(ordner, id, 'HISTORIE.md')) ?? '').split(/\r?\n/).filter((z) => z.startsWith('- ')).map((z) => z.slice(2).trim());
+      return {
+        id,
+        name: feld('name') ?? id,
+        beschreibung: feld('beschreibung') ?? '',
+        gesperrtAm: jsonLesen(join(ordner, id, 'sperre.json'), null)?.gesperrtAm ?? null,
+        zuletzt: historie[0] ?? null,
+      };
+    })
+    .sort((x, y) => x.name.localeCompare(y.name, 'de'));
+}
+
+function werkstatt() {
+  const module = moduleLesen();
+  const verbindungen = jsonLesen(join(wurzel, 'docs', 'schnittstellen.json'), { schnittstellen: {}, ereignisse: {} });
+  const tabellen = module.flatMap((m) => {
+    const text = lesenText(join(wurzel, 'module', m.id, 'api', 'daten.prisma'));
+    return text ? tabellenLesen(m.id, text) : [];
+  });
+  const geprueft = jsonLesen(join(wurzel, 'docs', 'verbindungen-geprueft.json'), []);
+  return {
+    unternehmen: rahmenText('unternehmen.md'),
+    styleguide: rahmenText('styleguide.md'),
+    plattform: jsonLesen(join(wurzel, 'gestaltung', 'plattform.json'), null),
+    module,
+    verbindungen,
+    hinweise: aehnlicheDaten(tabellen, Array.isArray(geprueft) ? geprueft : []).map((f) => ({ a: f.a.modul, b: f.b.modul, tabellen: `${f.a.kurz} und ${f.b.kurz}`, grund: f.grund })),
+  };
+}
+
 function stand() {
   const status = statusLesen();
   const werte = lesen();
@@ -160,6 +232,7 @@ function stand() {
     sshSchluessel: existsSync(SSH_DATEI),
     plattform: standLesen(lesenText(join(wurzel, 'docs', 'plattform.md'))),
     zugaenge: [...namen].map((n) => ({ name: n, erklaerung: BEKANNT[n] ?? null, eingetragen: Boolean(werte[n]) })),
+    werkstatt: werkstatt(),
   };
 }
 

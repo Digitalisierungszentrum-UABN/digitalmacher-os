@@ -112,6 +112,46 @@
   .anleitung th, .anleitung td { border: 1px solid var(--linie); padding: 6px 8px; text-align: left; vertical-align: top; }
   .anleitung th { background: #f4f5f6; }
 
+  /* Einrichtung eingeklappt, sobald die Plattform läuft */
+  details.einrichtung > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
+  details.einrichtung > summary::before { content: '✓'; width: 22px; height: 22px; display: grid; place-items: center; background: var(--gruen); color: #fff; font-family: var(--titel); font-size: 12px; }
+  details.einrichtung.offen-punkte > summary::before { content: '!'; background: var(--gelb); color: #111; }
+  details.einrichtung > summary .auf { margin-left: auto; color: var(--rot-dunkel); font-size: 13px; }
+  details.einrichtung[open] > summary .auf::after { content: 'zuklappen'; }
+  details.einrichtung:not([open]) > summary .auf::after { content: 'aufklappen'; }
+  details.einrichtung .innen { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+
+  /* Werkstatt: Reiter Rahmen, Module, Verbindungen */
+  .reiter { display: flex; border-bottom: 3px solid #111; flex-wrap: wrap; }
+  .reiter button { background: none; padding: 10px 18px; color: var(--leise); }
+  .reiter button:hover { background: #eef0f2; color: #111; }
+  .reiter button.aktiv { background: #111; color: #fff; }
+  .bereich { display: flex; flex-direction: column; gap: 16px; }
+  .zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .zwei { grid-template-columns: 1fr; } }
+  .rahmen-text { max-height: 420px; overflow: auto; font-size: 14px; }
+  .rahmen-text h2 { font-family: var(--titel); font-weight: 400; font-size: 15px; margin: 14px 0 4px; }
+  .rahmen-text h1 { display: none; }
+  .rahmen-text p, .rahmen-text ul { margin: 4px 0; }
+  .rahmen-text table { border-collapse: collapse; font-size: 13px; }
+  .rahmen-text th, .rahmen-text td { border: 1px solid var(--linie); padding: 4px 6px; text-align: left; }
+  .offen-hinweis { padding: 10px 12px; background: #fff8e8; border-left: 4px solid var(--gelb); font-size: 14px; }
+  .farben { display: flex; gap: 12px; flex-wrap: wrap; margin: 6px 0 10px; }
+  .farbe { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--leise); }
+  .farbe i { width: 64px; height: 40px; display: block; border: 1px solid var(--linie); }
+  table.module { border-collapse: collapse; width: 100%; font-size: 14px; }
+  table.module th, table.module td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--linie); vertical-align: top; }
+  table.module th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--leise); }
+  .klein { font-size: 12.5px; color: var(--leise); }
+  .stand { font-size: 12.5px; font-weight: 700; padding: 2px 8px; white-space: nowrap; display: inline-block; }
+  .stand.gesperrt { background: #e3f3ee; color: var(--gruen-dunkel); }
+  .stand.arbeit { background: #fff3d6; color: #7a5200; }
+  .stand.bau { background: var(--tuerkis); color: #111; }
+  .netz { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+  .netz div { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .netz b { background: #eef0f2; padding: 3px 10px; }
+  .netz em { font-style: normal; color: var(--leise); font-size: 12.5px; }
+
   .warnung { border-top: 4px solid var(--rot); }
   .warnung h2 { color: var(--rot-dunkel); }
   ul.liste { margin: 6px 0; padding-left: 18px; }
@@ -122,7 +162,7 @@
 <body>
 <header class="kopf">
   <img src="/medien/dz-logo.svg" alt="Digitalisierungszentrum">
-  <div class="marke">Digitalmacher-OS<small>Einrichtung deiner Plattform</small></div>
+  <div class="marke">Digitalmacher-OS<small id="untertitel">Einrichtung deiner Plattform</small></div>
   <span class="verbindung" id="verbindung"></span>
 </header>
 <main>
@@ -131,6 +171,7 @@
   <div id="schritt"></div>
   <div id="zugaenge"></div>
   <div id="anleitung"></div>
+  <div id="werkstatt"></div>
   <section class="karte fuss">
     <details>
       <summary>Alle Zugänge und Anleitungen</summary>
@@ -174,16 +215,39 @@
     return min < 1 ? 'gerade eben' : min < 60 ? `seit ${min} Min.` : `seit ${Math.round(min / 60)} Std.`;
   }
 
+  // Werkstatt: sobald die Plattform läuft (Etappe G erledigt), rückt die Einrichtung in den Hintergrund.
+  function istWerkstatt(stand) {
+    return (stand.plattform?.etappen ?? []).some((e) => e.id === 'G' && e.ampel === 'erledigt');
+  }
+
+  // Schritte beim Bau eines Moduls, wie die Abschnitte in /neues-modul
+  const MODULSCHRITTE = ['Idee', 'Fachlich einordnen', 'Abgleichen und verbinden', 'Plan', 'Gerüst', 'Bauen', 'Prüfen', 'Abschluss'];
+
+  let letzterFortschritt = '';
   function fortschritt(stand) {
     const aktuell = stand.status?.etappe;
     const liste = stand.plattform?.etappen ?? [];
-    if (!liste.length) {
-      $('fortschritt').innerHTML = '<div class="wo">Noch nicht begonnen. Im Chat mit <code>/plattform-einrichten</code> starten.</div>';
-    } else {
-      const fertig = liste.filter((e) => e.ampel === 'erledigt').length;
-      $('fortschritt').innerHTML = `<div class="wuerfel">${liste
-        .map((e) => `<span class="${e.id === aktuell ? 'jetzt' : e.ampel}" title="${e.offen.length ? 'offen: ' + esc(e.offen.join(', ')) : 'Etappe ' + esc(e.id)}"><i>${e.ampel === 'erledigt' && e.id !== aktuell ? '✓' : e.id}</i>${esc(e.titel)}</span>`)
-        .join('')}</div><div class="wo">${fertig} von ${liste.length} Etappen erledigt</div>`;
+    const werkstatt = istWerkstatt(stand);
+    $('untertitel').textContent = werkstatt ? 'Werkstatt deiner Plattform' : 'Einrichtung deiner Plattform';
+    const schluessel = JSON.stringify([liste, aktuell, werkstatt]);
+    if (schluessel !== letzterFortschritt) {
+      letzterFortschritt = schluessel;
+      if (!liste.length) {
+        $('fortschritt').innerHTML = '<div class="wo">Noch nicht begonnen. Im Chat mit <code>/plattform-einrichten</code> starten.</div>';
+      } else {
+        const fertig = liste.filter((e) => e.ampel === 'erledigt').length;
+        const wuerfel = `<div class="wuerfel">${liste
+          .map((e) => `<span class="${e.id === aktuell ? 'jetzt' : e.ampel}" title="${e.offen.length ? 'offen: ' + esc(e.offen.join(', ')) : 'Etappe ' + esc(e.id)}"><i>${e.ampel === 'erledigt' && e.id !== aktuell ? '✓' : e.id}</i>${esc(e.titel)}</span>`)
+          .join('')}</div>`;
+        if (werkstatt) {
+          // Eingeklappt; offen bleibt, was die Person aufgeklappt hat
+          const offen = document.querySelector('details.einrichtung')?.open || (aktuell && liste.some((e) => e.id === aktuell));
+          const rest = liste.length - fertig;
+          $('fortschritt').innerHTML = `<details class="einrichtung${rest ? ' offen-punkte' : ''}"${offen ? ' open' : ''}><summary>${rest ? `Einrichtung: ${fertig} von ${liste.length} Etappen erledigt` : 'Einrichtung abgeschlossen'}<span class="auf"></span></summary><div class="innen">${wuerfel}<div class="wo">Einen Schritt wiederholen oder fortsetzen: im Chat <code>/plattform-einrichten</code>.</div></div></details>`;
+        } else {
+          $('fortschritt').innerHTML = `${wuerfel}<div class="wo">${fertig} von ${liste.length} Etappen erledigt</div>`;
+        }
+      }
     }
     const hinweise = stand.plattform?.sicherheitshinweise ?? [];
     $('sicherheit').innerHTML = hinweise.length
@@ -196,7 +260,7 @@
 
   function schritt(stand) {
     const s = stand.status;
-    const schluessel = JSON.stringify([s, stand.anleitung, zusatzAnleitung, Math.floor(Date.now() / 60000)]);
+    const schluessel = JSON.stringify([s, stand.anleitung, zusatzAnleitung, Math.floor(Date.now() / 60000), istWerkstatt(stand), s?.modul ? stand.werkstatt?.module : null]);
     if (schluessel === letzterSchritt) return;
     letzterSchritt = schluessel;
     let html = '';
@@ -207,21 +271,33 @@
       const art = ARTEN[s.art] ? s.art : 'info';
       const etappe = (stand.plattform?.etappen ?? []).find((e) => e.id === s.etappe);
       const unter = s.art === 'claude' && s.dauer ? `du musst nichts tun · ${esc(s.dauer)}` : esc(ARTEN[art].unter);
+      const modulName = s.modul ? s.modulName || (stand.werkstatt?.module ?? []).find((m) => m.id === s.modul)?.name || s.modul : null;
+      const kopf = modulName
+        ? `<div class="etappe-name">Modul ${esc(modulName)} · ${seit(s.seit)}</div>${s.schritt ? `<div class="wuerfel">${MODULSCHRITTE.map((t, i) => {
+            const n = i + 1;
+            const klasse = n === s.schritt ? 'jetzt' : n < s.schritt ? 'erledigt' : '';
+            return `<span class="${klasse}"><i>${n < s.schritt ? '✓' : n}</i>${esc(t)}</span>`;
+          }).join('')}</div>` : ''}`
+        : etappe
+          ? `<div class="etappe-name">Etappe ${esc(etappe.id)} · ${esc(etappe.titel)} · ${seit(s.seit)}</div>`
+          : `<div class="etappe-name">${seit(s.seit)}</div>`;
       html = `<section class="karte status art-${art}">
-        <div class="band">${esc(ARTEN[art].band)}${art === 'claude' ? ' <span class="punkte"><i></i><i></i><i></i></span>' : ''}<small>${unter}</small></div>
+        <div class="band">${esc(ARTEN[art].band)}${art === 'claude' ? ' <span class="punkte"><i></i><i></i><i></i></span>' : ''}<small>${modulName ? esc(modulName) + ' · ' : ''}${unter}</small></div>
         <div class="inhalt">
-          ${etappe ? `<div class="etappe-name">Etappe ${esc(etappe.id)} · ${esc(etappe.titel)} · ${seit(s.seit)}</div>` : `<div class="etappe-name">${seit(s.seit)}</div>`}
+          ${kopf}
           <h1>${esc(s.titel ?? 'Aktueller Schritt')}</h1>
           ${s.hinweis ? `<p>${esc(s.hinweis)}</p>` : ''}
           ${(s.aufgaben ?? []).length ? `<ol class="aufgaben">${s.aufgaben.map((a, i) => `<li data-aufgabe="${i}" class="${aufgabeErledigt(s, i) ? 'erledigt' : ''}" title="Antippen zum Abhaken">${esc(a)}</li>`).join('')}</ol>` : ''}
           ${art === 'du' || art === 'frage' ? `<div class="chat-hinweis"><b>Danach:</b> <span>${s.fertigWenn ? `Schreib im Chat „${esc(s.fertigWenn)}“.` : art === 'frage' ? 'Die Frage steht im Chat. Antworte dort.' : 'Sag Claude im Chat, wenn du fertig bist oder nicht weiterkommst.'}</span></div>` : ''}
         </div>
       </section>`;
-      if (s.vorschau) html += `<section class="karte"><h2>Vorschau der Gestaltung</h2><p class="leise">So sieht die Plattform mit eurem Profil und Thema aus. Sie aktualisiert sich, während Claude daran arbeitet. <a href="/vorschau" target="_blank" rel="noopener">In eigenem Fenster öffnen</a></p><iframe src="/vorschau" title="Vorschau der Gestaltung" style="width:100%;height:760px;border:1px solid var(--linie);background:#fff;margin-top:8px"></iframe></section>`;
+      if (s.vorschau) html += `<section class="karte"><h2>Vorschau der Gestaltung</h2><p class="leise">So sieht die Plattform mit euren Farben, Logo und Thema aus. Sie aktualisiert sich, während Claude daran arbeitet. <a href="/vorschau" target="_blank" rel="noopener">In eigenem Fenster öffnen</a></p><iframe src="/vorschau" title="Vorschau der Gestaltung" style="width:100%;height:760px;border:1px solid var(--linie);background:#fff;margin-top:8px"></iframe></section>`;
       if (stand.anleitung) {
         // Bei „du“ gleich offen, sonst als Hintergrund zum Aufklappen
         anleitung = `<section class="karte"><details class="anleitung-klappe"${art === 'du' ? ' open' : ''}><summary>${art === 'du' ? 'Anleitung zu diesem Schritt' : 'Hintergrund zu diesem Schritt'}</summary><div class="anleitung" style="margin-top:12px">${stand.anleitung}</div></details></section>`;
       }
+    } else if (istWerkstatt(stand)) {
+      html = `<section class="karte status art-info"><div class="band">Bereit</div><div class="inhalt"><h1>Was baust du als Nächstes?</h1><p>Die Plattform läuft. Neue Werkzeuge baust du mit Claude im Chat. Während Claude baut, siehst du hier, was gerade passiert und wann du dran bist. Darunter liegt der Rahmen, nach dem gebaut wird.</p><div class="chat-hinweis"><b>Neues Modul:</b> <span>Gib im Chat <code>/neues-modul</code> ein und erzähl kurz, was das Werkzeug können soll.</span></div></div></section>`;
     } else {
       html = `<section class="karte status art-info"><div class="band">Willkommen</div><div class="inhalt"><h1>Hier siehst du, was gerade zu tun ist</h1><p>Während der Einrichtung zeigt diese Seite jeden Schritt: ob du dran bist oder Claude arbeitet, eine Anleitung mit Bildern und Felder für deine Zugänge.</p><div class="chat-hinweis"><b>Start:</b> <span>Gib im Chat <code>/plattform-einrichten</code> ein.</span></div></div></section>`;
     }
@@ -355,6 +431,95 @@
     } catch { /* bleibt beim aktuellen Schritt */ }
   }
 
+  // ---------------------------------------------------------------- Werkstatt
+  let reiterWahl = (() => {
+    const ausAdresse = new URLSearchParams(location.search).get('reiter');
+    if (['rahmen', 'module', 'verbindungen'].includes(ausAdresse)) return ausAdresse;
+    try { return localStorage.getItem('werkstatt-reiter') || 'rahmen'; } catch { return 'rahmen'; }
+  })();
+  let letzteWerkstatt = '';
+
+  function rahmenKarte(titel, text, datei) {
+    if (!text) return `<section class="karte"><h2>${titel}</h2><div class="offen-hinweis"><code>${datei}</code> fehlt. Im Chat <code>/profil</code> eingeben, dann entsteht sie.</div></section>`;
+    return `<section class="karte"><h2>${titel}</h2>
+      ${text.ausgefuellt
+        ? `<div class="rahmen-text anleitung">${text.html}</div>`
+        : `<div class="offen-hinweis" style="margin-bottom:10px">Noch nicht fertig: ${text.offen} Stellen offen. Im Chat <code>/profil</code>, dann füllt Claude sie mit dir aus.</div><details class="anleitung-klappe"><summary>Was hier hineingehört</summary><div class="rahmen-text anleitung" style="margin-top:8px">${text.html}</div></details>`}
+      <p class="leise" style="margin:10px 0 0"><code>${datei}</code> · ändern im Chat, z. B. „Wir sagen ab jetzt Sie“</p></section>`;
+  }
+
+  function werkstattZeigen(stand) {
+    const w = stand.werkstatt;
+    if (!w || !istWerkstatt(stand)) { $('werkstatt').innerHTML = ''; letzteWerkstatt = ''; return; }
+    const bau = stand.status?.modul ?? null;
+    const schluessel = JSON.stringify([w, bau, reiterWahl]);
+    if (schluessel === letzteWerkstatt) return;
+    letzteWerkstatt = schluessel;
+    const name = (id) => w.module.find((m) => m.id === id)?.name ?? id;
+
+    let inhalt = '';
+    if (reiterWahl === 'rahmen') {
+      const p = w.plattform ?? {};
+      const e = p.erscheinungsbild ?? {};
+      const farben = [['Marke', e.primaerfarbe], ['Knöpfe und Links', e.aktionsfarbe || e.primaerfarbe], ['Akzent', e.akzentfarbe]].filter(([, f]) => f);
+      const gestaltung = `<section class="karte"><h2>Gestaltung</h2>
+        ${farben.length ? `<div class="farben">${farben.map(([t, f]) => `<div class="farbe"><i style="background:${esc(f)}"></i>${esc(t)}</div>`).join('')}</div><p class="leise" style="margin:0 0 10px">Startwerte aus <code>gestaltung/plattform.json</code>. Auf der Plattform gelten die Farben aus Admin → Plattform.</p>` : ''}
+        ${w.styleguide
+          ? w.styleguide.ausgefuellt
+            ? `<div class="rahmen-text anleitung">${w.styleguide.html}</div>`
+            : `<div class="offen-hinweis" style="margin-bottom:10px">Styleguide noch nicht fertig: ${w.styleguide.offen} Stellen offen. Bis dahin gilt das Grunddesign.</div><details class="anleitung-klappe"><summary>Was hier hineingehört</summary><div class="rahmen-text anleitung" style="margin-top:8px">${w.styleguide.html}</div></details>`
+          : '<div class="offen-hinweis"><code>gestaltung/styleguide.md</code> fehlt.</div>'}
+        <p class="leise" style="margin:10px 0 0"><code>gestaltung/styleguide.md</code>, <code>thema.css</code> · ändern im Chat, z. B. „Knöpfe runder“</p></section>`;
+      inhalt = `<p class="leise" style="margin:0">Danach baut Claude jedes Modul. Liegt im Repo unter <code>gestaltung/</code>. Die Seite aktualisiert sich von selbst.</p>
+        <div class="zwei">${rahmenKarte('Unternehmen', w.unternehmen, 'gestaltung/unternehmen.md')}${gestaltung}</div>
+        <section class="karte"><h2>Vorschau der Bausteine</h2><p class="leise">So sehen Module auf der Plattform aus. <a href="/vorschau" target="_blank" rel="noopener">In eigenem Fenster öffnen</a></p><iframe src="/vorschau" title="Vorschau der Bausteine" style="width:100%;height:640px;border:1px solid var(--linie);background:#fff;margin-top:8px"></iframe></section>`;
+    } else if (reiterWahl === 'module') {
+      const zeilen = [...w.module];
+      if (bau && !zeilen.some((m) => m.id === bau)) zeilen.push({ id: bau, name: stand.status?.modulName || bau, beschreibung: 'entsteht gerade', gesperrtAm: null, zuletzt: null });
+      const verb = (id) => {
+        const teile = [];
+        for (const [n, s] of Object.entries(w.verbindungen?.schnittstellen ?? {})) {
+          if (s.modul === id) teile.push(`bietet ${n}${s.genutztVon.length ? ' für ' + s.genutztVon.map(name).join(', ') : ''}`);
+          if (s.genutztVon.includes(id)) teile.push(`nutzt ${name(s.modul)} (${n})`);
+        }
+        for (const [n, e] of Object.entries(w.verbindungen?.ereignisse ?? {})) {
+          if (e.modul === id) teile.push(`meldet ${n}`);
+          if (e.gehoertVon.includes(id)) teile.push(`reagiert auf ${n} aus ${name(e.modul)}`);
+        }
+        return teile.join(' · ') || 'keine';
+      };
+      inhalt = `<section class="karte"><h2>Module im Repo</h2><p class="leise">Wie im Admin der Plattform unter Module, aber mit dem Stand auf diesem Rechner, also auch, was gerade entsteht.</p>
+        ${zeilen.length ? `<table class="module"><thead><tr><th>Modul</th><th>Stand</th><th>Verbindungen</th><th>Zuletzt</th></tr></thead><tbody>${zeilen.map((m) => `<tr>
+          <td><b>${esc(m.name)}</b><div class="klein">${esc(m.beschreibung)}</div></td>
+          <td>${m.id === bau ? '<span class="stand bau">wird gebaut</span>' : m.gesperrtAm ? `<span class="stand gesperrt">gesperrt seit ${esc(m.gesperrtAm.split('-').reverse().join('.'))}</span>` : '<span class="stand arbeit">in Arbeit</span>'}</td>
+          <td class="klein">${esc(verb(m.id))}</td>
+          <td class="klein">${esc(m.zuletzt ?? '–')}</td></tr>`).join('')}</tbody></table>` : '<div class="offen-hinweis">Noch keine Module. Im Chat <code>/neues-modul</code>.</div>'}
+        <p class="leise" style="margin:10px 0 0">Sperren: im Chat „Modul … ist fertig, bitte sperren“. Ändern eines gesperrten Moduls: <code>/modul-entsperren</code>.</p></section>`;
+    } else {
+      const pfeile = [];
+      for (const [n, s] of Object.entries(w.verbindungen?.schnittstellen ?? {})) {
+        if (s.genutztVon.length) for (const nutzer of s.genutztVon) pfeile.push(`<div><b>${esc(name(nutzer))}</b> <em>nutzt ${esc(n)} von</em> <b>${esc(name(s.modul))}</b></div>`);
+        else pfeile.push(`<div><b>${esc(name(s.modul))}</b> <em>bietet ${esc(n)} an, nutzt noch niemand</em></div>`);
+      }
+      for (const [n, e] of Object.entries(w.verbindungen?.ereignisse ?? {})) {
+        if (e.gehoertVon.length) for (const h of e.gehoertVon) pfeile.push(`<div><b>${esc(name(e.modul))}</b> <em>meldet ${esc(n)} an</em> <b>${esc(name(h))}</b></div>`);
+        else pfeile.push(`<div><b>${esc(name(e.modul))}</b> <em>meldet ${esc(n)}, noch niemand reagiert darauf</em></div>`);
+      }
+      inhalt = `<section class="karte"><h2>Wie die Module zusammenhängen</h2><p class="leise">Aus <code>docs/schnittstellen.md</code>, erzeugt von <code>npm run pruefen</code>.</p>
+          <div class="netz">${pfeile.join('') || '<div class="leise">Noch keine Verbindungen.</div>'}</div></section>
+        <section class="karte"><h2>Hinweise</h2>${(w.hinweise ?? []).length
+          ? w.hinweise.map((h) => `<div class="offen-hinweis" style="margin-bottom:8px"><b>Pflegen ${esc(name(h.a))} und ${esc(name(h.b))} dasselbe?</b> ${esc(h.tabellen)}: ${esc(h.grund)}. Besprechen mit <code>/plattform-check</code>.</div>`).join('')
+          : '<p class="leise" style="margin:0">Keine. Die Prüfung findet keine Module, die offenbar dasselbe pflegen.</p>'}</section>`;
+    }
+    $('werkstatt').innerHTML = `<div class="bereich"><nav class="reiter">${[['rahmen', 'Rahmen'], ['module', 'Module'], ['verbindungen', 'Verbindungen']]
+      .map(([id, t]) => `<button class="${id === reiterWahl ? 'aktiv' : ''}" data-reiter="${id}">${t}</button>`).join('')}</nav>${inhalt}</div>`;
+    document.querySelectorAll('[data-reiter]').forEach((b) => b.addEventListener('click', () => {
+      reiterWahl = b.dataset.reiter;
+      try { localStorage.setItem('werkstatt-reiter', reiterWahl); } catch { /* egal */ }
+      werkstattZeigen(stand);
+    }));
+  }
+
   async function laden() {
     try {
       const stand = await (await fetch('/api/stand', { cache: 'no-store' })).json();
@@ -362,6 +527,7 @@
       fortschritt(stand);
       schritt(stand);
       zugaenge(stand);
+      werkstattZeigen(stand);
     } catch {
       $('verbindung').textContent = 'keine Verbindung';
     }

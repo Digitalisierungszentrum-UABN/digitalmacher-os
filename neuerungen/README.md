@@ -45,6 +45,7 @@ erwarteter Antwort oder ein Eintrag, der vorhanden sein muss.
 
 | Datum | Neuerung | Art |
 |---|---|---|
+| 18.11.2026 | [Assistent wird nach der Einrichtung zur Werkstatt](2026-11-18-assistent-als-werkstatt.md) | Verbesserung |
 | 18.11.2026 | [Rahmen im Repo, schlanke Einstellungen im Admin](2026-11-18-rahmen-statt-profil.md) | Verbesserung |
 | 18.11.2026 | [Modulübersicht im Admin](2026-11-18-moduluebersicht-im-admin.md) | Verbesserung |
 | 17.11.2026 | [Verbindungen zwischen Modulen ausgebaut](2026-11-17-verbindungen-ausgebaut.md) | Verbesserung |

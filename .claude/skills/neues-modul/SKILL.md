@@ -18,6 +18,22 @@ aller Module (`module/*/modul.ts`).
 Läuft die Plattform noch nicht (Schritt 3 in `docs/plattform.md` offen),
 darauf hinweisen. Bauen geht trotzdem, ausrollen erst danach.
 
+**Werkstatt im Assistenten.** Bei jedem Abschnitt zeigen, wo ihr steht und
+wer dran ist (`npm run assistent:zeige -- …`). `--schritt` ist die Nummer
+des Abschnitts unten (1 bis 8), `--modul` die id, sobald sie feststeht
+(vorher einen Arbeitsnamen), `--modul-name` der Name.
+
+| Wann | Aufruf |
+|---|---|
+| Interview, Fragen | `--modul <id> --modul-name "<Name>" --schritt 1 --art frage --titel "Was soll das Werkzeug können?"` |
+| Claude recherchiert, ordnet ein, baut | `--modul <id> --schritt <n> --art claude --titel "<was gerade entsteht>" --hinweis "<ein Satz>"` |
+| Plan zur Bestätigung | `--modul <id> --schritt 4 --art frage --titel "Passt der Plan?" --hinweis "Der Plan steht im Chat."` |
+| Person probiert aus | `--modul <id> --schritt 7 --art du --titel "Ausprobieren" --aufgabe "<Seite öffnen>" --aufgabe "<Schritt>" --fertig-wenn "Passt so"` |
+| Fertig | `--modul <id> --schritt 8 --art fertig --titel "<Name> ist ausgerollt"`, danach `--leeren` |
+
+Die Person sieht dort auch den Rahmen, die Module und die Verbindungen. Was
+du in Abschnitt 3 vorschlägst, kann sie unter „Verbindungen“ nachvollziehen.
+
 ## 1. Idee verstehen
 
 Thematisch nachfragen, bis das Bild klar ist, nicht länger. Ist die

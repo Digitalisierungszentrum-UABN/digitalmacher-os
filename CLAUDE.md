@@ -200,11 +200,15 @@ Die Plattform läuft nie auf dem Arbeitsrechner. Keinen Server zum
 Ausprobieren starten. Geprüft wird mit `npm run pruefen`, ausprobiert nach
 dem Ausrollen auf der Plattform.
 
-**Einzige Ausnahme: der Einrichtungs-Assistent** (`npm run assistent`,
-Vorschau „assistent“ in der Desktop-App). Er ist nicht die Plattform,
-sondern zeigt während der Einrichtung Anleitung, Stand und Felder für
-Zugänge, erreichbar nur vom eigenen Rechner. Gesteuert wird er mit
-`npm run assistent:zeige -- …` (siehe `/plattform-einrichten`).
+**Einzige Ausnahme: der Assistent** (`npm run assistent`, Vorschau
+„assistent“ in der Desktop-App). Er ist nicht die Plattform, sondern läuft
+neben dem Chat, erreichbar nur vom eigenen Rechner. Während der Einrichtung
+zeigt er Anleitung, Stand und Felder für Zugänge. Sobald die Plattform läuft,
+wird er zur **Werkstatt**: Rahmen (`gestaltung/`), Module im Repo,
+Verbindungen und was beim Bau eines Moduls gerade passiert. Gesteuert wird er
+mit `npm run assistent:zeige -- …` (siehe `/plattform-einrichten` und
+`/neues-modul`). Läuft er nicht, beim Start einer Sitzung anbieten, ihn zu
+starten.
 
 ## Text
 
