@@ -4,7 +4,7 @@
 //   npm run einrichten:hetzner -- ssh-schluessel --datei ~/.ssh/id_ed25519.pub [--name arbeitsrechner]
 //   npm run einrichten:hetzner -- firewall [--name plattform] [--coolify-einrichtung]
 //   npm run einrichten:hetzner -- port-8000-schliessen [--name plattform]
-//   npm run einrichten:hetzner -- server --name plattform [--typ cx23] [--ort nbg1] [--image ubuntu-24.04] [--ssh-schluessel arbeitsrechner] [--firewall plattform]
+//   npm run einrichten:hetzner -- server --name plattform [--typ <typ>] [--ort <ort>] [--image ubuntu-24.04] [--ssh-schluessel arbeitsrechner] [--firewall plattform]
 //   npm run einrichten:hetzner -- dns --zone firma.de --name plattform --ip 1.2.3.4
 //   npm run einrichten:hetzner -- storage-box --name backup [--typ bx11] [--ort fsn1] [--ssh-datei ~/.ssh/id_ed25519.pub]
 //   npm run einrichten:hetzner -- status
@@ -47,20 +47,35 @@ function regeln(mit8000) {
   return ports.map(([port, beschreibung]) => ({ direction: 'in', protocol: 'tcp', port, source_ips: ueberall, description: beschreibung }));
 }
 
+/**
+ * Servertypen mit 4–8 GB, die in Deutschland jetzt bestellbar sind, günstigster zuerst.
+ * Verfügbarkeit steht seit 2026 direkt am Servertyp (locations[].available). Der frühere Weg über
+ * /datacenters ist abgeschaltet (HTTP 410, Hetzner-Changelog).
+ */
+async function bestellbar() {
+  const { locations } = await cloud('GET', '/locations');
+  const { server_types } = await cloud('GET', '/server_types?per_page=50');
+  const deutsch = new Set(locations.filter((l) => l.country === 'DE').map((l) => l.name));
+  return server_types
+    .filter((t) => t.memory >= 4 && t.memory <= 8 && !t.deprecation)
+    .map((t) => {
+      const orte = (t.locations ?? []).filter((l) => l.available && !l.deprecation && deutsch.has(l.name)).map((l) => l.name);
+      const preis = Number(t.prices?.find((p) => orte.includes(p.location))?.price_monthly?.net ?? NaN);
+      return { typ: t, orte, preis };
+    })
+    .filter((e) => e.orte.length)
+    .sort((x, y) => (x.preis || 1e9) - (y.preis || 1e9));
+}
+
 switch (befehl) {
   case 'pruefen': {
-    const { datacenters } = await cloud('GET', '/datacenters');
-    const { server_types } = await cloud('GET', '/server_types?per_page=50');
+    const liste = await bestellbar();
     console.log('Schlüssel gültig.');
-    const passend = server_types.filter((t) => t.memory >= 4 && t.memory <= 8 && !t.deprecation);
-    const deutsch = datacenters.filter((d) => d.location.country === 'DE');
-    console.log('\nServer mit 4–8 GB in Deutschland, jetzt bestellbar:');
-    for (const t of passend) {
-      const orte = deutsch.filter((d) => d.server_types.available.includes(t.id)).map((d) => d.location.name);
-      if (!orte.length) continue;
-      const preis = t.prices?.find((p) => orte.includes(p.location))?.price_monthly?.net;
-      console.log(`  ${t.name.padEnd(8)} ${t.cores} CPU, ${t.memory} GB, ${t.disk} GB, ${t.architecture}, ab ${preis ? Number(preis).toFixed(2) : '?'} € netto/Monat, Orte: ${[...new Set(orte)].join(', ')}`);
+    console.log('\nServer mit 4–8 GB in Deutschland, jetzt bestellbar (günstigster zuerst):');
+    for (const { typ: t, orte, preis } of liste) {
+      console.log(`  ${t.name.padEnd(8)} ${t.cores} CPU, ${t.memory} GB, ${t.disk} GB, ${t.architecture}, ab ${Number.isNaN(preis) ? '?' : preis.toFixed(2)} € netto/Monat, Orte: ${orte.join(', ')}`);
     }
+    if (!liste.length) console.log('  gerade keiner. Später erneut prüfen oder einen anderen Typ in der Hetzner Console wählen.');
     break;
   }
 
@@ -110,11 +125,21 @@ switch (befehl) {
       console.log(`Server „${name}“ gibt es schon: ${s.public_net.ipv4?.ip ?? '–'} (${s.status}).`);
       break;
     }
+    // Ohne Angabe: günstigster jetzt bestellbarer Typ mit 4–8 GB in Deutschland und sein erster Ort.
+    let typ = a.typ;
+    let ort = a.ort;
+    if (!typ) {
+      const [erster] = await bestellbar();
+      if (!erster) abbrechen('Gerade ist kein passender Servertyp in Deutschland bestellbar. Später erneut versuchen.');
+      typ = erster.typ.name;
+      ort ??= erster.orte[0];
+      console.log(`Gewählt: ${typ} in ${ort} (günstigster bestellbarer Typ).`);
+    }
     const erg = await cloud('POST', '/servers', {
       name,
-      server_type: a.typ ?? 'cx23',
+      server_type: typ,
       image: a.image ?? 'ubuntu-24.04',
-      location: a.ort ?? 'nbg1',
+      location: ort ?? 'nbg1',
       ssh_keys: [a['ssh-schluessel'] ?? 'arbeitsrechner'],
       firewalls: a.firewall === false ? [] : [{ firewall: await firewallId(a.firewall ?? 'plattform') }],
       start_after_create: true,
@@ -194,7 +219,7 @@ switch (befehl) {
     const { servers } = await cloud('GET', '/servers');
     const { firewalls } = await cloud('GET', '/firewalls');
     console.log('Server:');
-    for (const s of servers) console.log(`  ${s.name}: ${s.server_type.name}, ${s.datacenter.location.name}, ${s.public_net.ipv4?.ip ?? '–'}, ${s.status}`);
+    for (const s of servers) console.log(`  ${s.name}: ${s.server_type.name}, ${s.location?.name ?? '–'},${s.public_net.ipv4?.ip ?? '–'}, ${s.status}`);
     console.log('Firewalls:');
     for (const f of firewalls) console.log(`  ${f.name}: Ports ${f.rules.map((r) => r.port).join(', ')}`);
     try {
