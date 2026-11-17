@@ -339,7 +339,14 @@ onModuleInit() {
 - Änderungen an Schnittstellen und Ereignissen stehen in der `HISTORIE.md`
   des anbietenden Moduls.
 - `docs/schnittstellen.json` und `docs/schnittstellen.md` erzeugt
-  `npm run pruefen`. Beide gehören in den Commit.
+  `npm run pruefen`. Beide gehören in den Commit. Die Übersicht zeigt auch
+  die **Daten der Module**, damit vor jedem neuen Modul und jedem Ausbau
+  sichtbar ist, was andere Module schon pflegen.
+- **Doppelt gepflegt?** Haben zwei Module Tabellen mit gleichem Namen
+  (`Kontakt`, `Kontakte`) oder mindestens zwei gleichen kennzeichnenden
+  Feldern (E-Mail, Telefon, Kennzeichen, Adresse …), gibt `npm run pruefen`
+  einen Hinweis. Besprochen wird er in `/plattform-check`. Bewusst getrennt
+  gelassene Paare stehen in `docs/verbindungen-geprueft.json`.
 
 ## Texte für Externe
 

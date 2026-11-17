@@ -114,9 +114,12 @@ Runde heraus, wie viel sie weiß, und passe Tiefe und Fachsprache an.
   `/neues-modul` aus `module/_vorlage/`. Jedes Modul folgt dem Modulvertrag
   (`docs/modulvertrag.md`): ein Manifest `modul.ts`, Einstellungen im eigenen
   Admin-Reiter, Änderungshistorie in `HISTORIE.md`.
-- **Vor einem neuen Modul abgleichen**, ob es das schon gibt (Modulübersicht
-  im Profil, `module/*/modul.ts`). „Fahrzeuge pflegst du schon im Modul
-  Fahrzeugstamm. Dort ergänzen, verbinden oder neu?“
+- **Vor einem neuen Modul und vor jedem Ausbau abgleichen**, ob es das
+  schon gibt (`docs/schnittstellen.md`, Abschnitt „Daten der Module“, und
+  `module/*/modul.ts`). Das gilt auch, wenn ein Modul nur neue Tabellen oder
+  Felder bekommt. „Fahrzeuge pflegst du schon im Modul Fahrzeugstamm. Dort
+  ergänzen, verbinden oder neu?“ Naheliegende Verbindungen von dir aus
+  vorschlagen; die Person entscheidet.
 - **Unternehmensdaten nur aus dem Profil lesen** (`useProfil()` im Frontend,
   `ProfilService` im Backend). Module speichern keine Kopien davon. Ein
   Modul darf Änderungen am Profil vorschlagen, übernommen werden sie erst

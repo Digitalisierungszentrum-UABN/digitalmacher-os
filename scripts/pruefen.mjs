@@ -16,7 +16,7 @@ import { createRequire } from 'node:module';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { modulPruefsumme } from './lib/pruefsumme.mjs';
-import { inkompatibel, manifestPruefen, markdown, standErmitteln } from './lib/schnittstellen.mjs';
+import { aehnlicheDaten, inkompatibel, manifestPruefen, markdown, standErmitteln, tabellenLesen } from './lib/schnittstellen.mjs';
 import { einsammeln } from './module-einsammeln.mjs';
 
 // Echter Pfad (unter Windows mit korrekter Schreibweise), damit Node den Kern nicht doppelt lädt.
@@ -100,6 +100,7 @@ const apiGebaut =
 schritt('Manifeste und Modulvertrag');
 const require = createRequire(import.meta.url);
 const schnittstellen = []; // { id, m, ordner } für die Prüfung der Verbindungen über alle Module
+const tabellen = []; // { modul, name, beschreibung, felder } aus api/daten.prisma, für Übersicht und Doppelte
 for (const id of alleModule) {
   const ordner = join(modulOrdner, id);
   const vorlage = id.startsWith('_');
@@ -170,6 +171,7 @@ for (const id of alleModule) {
     const text = readFileSync(schema, 'utf8');
     const praefix = pascal(modulId);
     const tabelle = `modul_${modulId.replace(/-/g, '_')}_`;
+    if (!vorlage) tabellen.push(...tabellenLesen(id, text));
     for (const t of text.matchAll(/^model\s+(\w+)\s*\{([\s\S]*?)^\}/gm)) {
       if (!t[1].startsWith(praefix)) fehler.push(`${rel(schema)}: Tabelle ${t[1]} muss mit ${praefix} beginnen (z. B. ${praefix}Eintrag).`);
       const map = t[2].match(/@@map\(\s*"([^"]+)"\s*\)/);
@@ -231,7 +233,7 @@ for (const id of alleModule) {
       }
     }
     const json = `${JSON.stringify(neu, null, 2)}\n`;
-    const md = markdown(neu);
+    const md = markdown(neu, tabellen);
     const veraltet = !alt || readFileSync(standDatei, 'utf8') !== json || !existsSync(uebersichtDatei) || readFileSync(uebersichtDatei, 'utf8') !== md;
     if (veraltet && process.env.CI && fehler.length === 0) {
       fehler.push('docs/schnittstellen.json oder docs/schnittstellen.md passt nicht zu den Manifesten. Auf dem Arbeitsrechner npm run pruefen ausführen und beide Dateien committen.');
@@ -240,6 +242,22 @@ for (const id of alleModule) {
       writeFileSync(uebersichtDatei, md);
       console.log('  docs/schnittstellen.json und docs/schnittstellen.md aktualisiert (mit committen).');
     }
+  }
+}
+
+// Pflegen zwei Module dasselbe (z. B. beide Kontakte mit E-Mail)? Nur ein Hinweis; ob verbunden
+// wird, entscheidet die Person mit Claude (/plattform-check, Abschnitt Verbindungen).
+// Bewusst getrennt gelassene Paare stehen in docs/verbindungen-geprueft.json.
+{
+  const geprueftDatei = join(wurzel, 'docs/verbindungen-geprueft.json');
+  let geprueft = [];
+  try {
+    geprueft = existsSync(geprueftDatei) ? JSON.parse(readFileSync(geprueftDatei, 'utf8')) : [];
+  } catch {
+    fehler.push('docs/verbindungen-geprueft.json ist kein gültiges JSON.');
+  }
+  for (const f of aehnlicheDaten(tabellen, geprueft)) {
+    warnungen.push(`Pflegen ${f.a.modul} und ${f.b.modul} dasselbe? ${f.a.name} und ${f.b.name}: ${f.grund}. Verbinden statt doppelt pflegen? Mit /plattform-check besprechen.`);
   }
 }
 

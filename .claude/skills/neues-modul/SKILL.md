@@ -79,12 +79,26 @@ planst, denk mit: Was braucht so ein Werkzeug wirklich?
 
 ## 3. Abgleichen und verbinden
 
-Mit den vorhandenen Modulen vergleichen: Manifeste (`module/*/modul.ts`),
-**`docs/schnittstellen.md`** (alle Schnittstellen und Ereignisse mit
-Feldern) und „Module“ in `docs/plattform.md`.
+Mit den vorhandenen Modulen vergleichen, **auch wenn die Person nichts von
+Verbindungen gesagt hat**. Zwei Module, die nichts voneinander wissen, sind
+der häufigste Fall, und Manifeste zeigen nur, was schon verbunden ist.
+Deshalb lesen:
+
+- **`docs/schnittstellen.md`**: Abschnitt „Daten der Module“ (was jedes
+  Modul in eigenen Tabellen pflegt) sowie alle Schnittstellen und
+  Ereignisse mit Feldern
+- Manifeste (`module/*/modul.ts`) und bei Bedarf `module/*/api/daten.prisma`
+- „Module“ in `docs/plattform.md`
+
+Dann für jedes Ding, das das neue Modul pflegen soll (Kunden, Kontakte,
+Fahrzeuge, Termine, Fristen, Dokumente, Mitarbeitende), fragen: **Führt das
+schon ein anderes Modul?**
 
 - Gibt es das schon ganz oder teilweise? „Fahrzeuge pflegst du schon im
-  Modul Fahrzeugstamm. Dort ergänzen, verbinden oder neu?“
+  Modul Fahrzeugstamm. Dort ergänzen, verbinden oder neu?“ Hat das andere
+  Modul noch keine Schnittstelle dafür, vorschlagen, sie dort anzubieten
+  (z. B. `kontakt.suchen`), statt die Daten im neuen Modul ein zweites Mal
+  zu pflegen.
 - **Verbindungen vorschlagen, von dir aus.** Entstehen in diesem Modul
   Aufgaben, Termine, Kontakte, Dokumente oder Meldungen, die ein anderes
   Modul schon führt? Dann über dessen Schnittstelle (`bietetAn`) gehen

@@ -21,8 +21,13 @@ Dazu kommen:
 - **Aufrufe ohne angemeldete Person** (`aufrufenOhnePerson`), nur bei
   Schnittstellen mit `ohnePerson: true`, und ein **Zeitplan** im Kern
   (`zeitplan.taeglich`), z. B. für „jeden Morgen Fristen prüfen“.
-- **Übersicht** `docs/schnittstellen.md`, die `npm run pruefen` aus den
-  Manifesten erzeugt. Claude liest sie vor jedem neuen Modul.
+- **Übersicht** `docs/schnittstellen.md`, die `npm run pruefen` aus
+  Manifesten und Tabellen der Module erzeugt, mit „Daten der Module“.
+  Claude liest sie vor jedem neuen Modul und vor jedem Ausbau.
+- **Doppelt gepflegt?** `npm run pruefen` gibt einen Hinweis, wenn zwei
+  Module offenbar dasselbe pflegen. `/plattform-check` bespricht das und
+  sucht nach naheliegenden, fehlenden Verbindungen. Bewusst getrennte Paare
+  stehen in `docs/verbindungen-geprueft.json`.
 - **Schutz vor stillen Brüchen:** `npm run pruefen` vergleicht mit dem
   letzten Stand `docs/schnittstellen.json` und stoppt, wenn eine genutzte
   Schnittstelle oder ein gehörtes Ereignis inkompatibel geändert wurde.
@@ -48,8 +53,9 @@ Aus der Vorlage übernehmen:
   Einträge in `kern.module.ts` und `oeffentlich.ts`
 - `kern/web/src/admin/freigaben.tsx` (Spalte Verbindungen)
 - `scripts/pruefen.mjs` und `scripts/lib/schnittstellen.mjs`
-- Modulvertrag (Abschnitt „Verbindungen zwischen Modulen“), `CLAUDE.md`,
-  Skills `/neues-modul` und `/modul-pruefen`, `module/_vorlage/modul.ts`
+- Modulvertrag (Abschnitt „Verbindungen zwischen Modulen“), `CLAUDE.md`
+  (Abgleich auch beim Ausbau), Skills `/neues-modul`, `/modul-pruefen` und
+  `/plattform-check` (Abschnitt Verbindungen), `module/_vorlage/modul.ts`
 - Modul Aufgaben: Manifest mit Beschreibung, `meldet`, Feld
   `herkunftModul` mit Migration, Ereignis beim Erledigen
 

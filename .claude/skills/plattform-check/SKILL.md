@@ -1,6 +1,6 @@
 ---
 name: plattform-check
-description: Prüft den Ist-Zustand der Plattform - läuft alles, sind Zertifikate gültig, ist das Backup frisch, ist der Restore-Test aktuell, sind Sicherheitshinweise oder Updates offen, stimmen die Pflichtpunkte noch. Ändert nichts ohne Bestätigung. Aufrufen mit /plattform-check, auch für "läuft alles", "Bestandsprüfung", "ist die Plattform in Ordnung".
+description: Prüft den Ist-Zustand der Plattform - läuft alles, sind Zertifikate gültig, ist das Backup frisch, ist der Restore-Test aktuell, sind Sicherheitshinweise oder Updates offen, stimmen die Pflichtpunkte noch, pflegen Module etwas doppelt oder fehlen naheliegende Verbindungen. Ändert nichts ohne Bestätigung. Aufrufen mit /plattform-check, auch für "läuft alles", "Bestandsprüfung", "ist die Plattform in Ordnung".
 ---
 
 # Plattform-Check
@@ -41,6 +41,36 @@ Im Repo:
 - `npm run pruefen`
 - `git status`: nicht committete Änderungen?
 - Gesperrte Module unverändert (meldet die Prüfung)
+
+## Verbindungen zwischen Modulen
+
+Ab zwei Modulen. Ziel: Nichts wird doppelt gepflegt, und Module, die
+zusammengehören, arbeiten zusammen. Nur Vorschläge, Ampel höchstens gelb.
+
+1. `docs/schnittstellen.md` lesen (Daten der Module, Schnittstellen,
+   Ereignisse) und die Hinweise „Pflegen … dasselbe?“ aus `npm run pruefen`.
+2. Selbst durchdenken, über die Hinweise hinaus:
+   - **Doppelt gepflegt:** Führen zwei Module dieselben Dinge (Kunden,
+     Kontakte, Fahrzeuge, Mitarbeitende)? Dann eines als Quelle, das andere
+     liest über eine Schnittstelle.
+   - **Fristen ohne Erinnerung:** Hat ein Modul Fälligkeiten, Abläufe oder
+     Wiedervorlagen, und es gibt ein Modul Aufgaben? Dann Aufgaben anlegen,
+     gegebenenfalls aus dem Zeitplan.
+   - **Kein Rückweg:** Legt ein Modul Dinge in einem anderen an, erfährt
+     aber nie, wenn sie erledigt sind? Dann auf das Ereignis hören.
+   - **Ungenutztes:** Schnittstellen oder Ereignisse, die niemand nutzt,
+     sind in Ordnung. Nur erwähnen, wenn ein Modul offensichtlich davon
+     profitieren würde.
+3. Je Vorschlag in Alltagssprache: was verbunden würde, was es spart, was
+   der Umbau kostet, ob gesperrte Module betroffen sind
+   (`/modul-entsperren`).
+4. Die Person entscheidet je Vorschlag:
+   - **Verbinden:** als eigene Aufgabe festhalten (offene Punkte in
+     `docs/plattform.md`), umgesetzt wie ein Ausbau.
+   - **Bewusst getrennt lassen:** in `docs/verbindungen-geprueft.json`
+     eintragen, dann meldet die Prüfung das Paar nicht mehr:
+     `[{ "module": ["angebote", "crm"], "grund": "…", "am": "2026-11-17" }]`
+   - **Später:** offen lassen, beim nächsten Check wieder ansprechen.
 
 ## Bericht
 

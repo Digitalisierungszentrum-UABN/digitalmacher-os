@@ -130,13 +130,14 @@ export function inkompatibel(alt, neu) {
 }
 
 /** Übersicht für Menschen und für Claude vor dem Bau eines Moduls. */
-export function markdown(stand) {
+export function markdown(stand, tabellen = []) {
   const zeilen = [
     '# Verbindungen zwischen Modulen',
     '',
-    'Erzeugt von `npm run pruefen` aus den Manifesten. Nicht von Hand ändern.',
-    'Regeln: `docs/modulvertrag.md`, Abschnitte „Schnittstellen“ und „Ereignisse“.',
+    'Erzeugt von `npm run pruefen` aus Manifesten und Tabellen der Module. Nicht von Hand ändern.',
+    'Regeln: `docs/modulvertrag.md`, Abschnitt „Verbindungen zwischen Modulen“.',
     '',
+    ...datenAbschnitt(tabellen),
     '## Schnittstellen',
     '',
   ];
@@ -167,4 +168,78 @@ export function markdown(stand) {
     felder('Daten', e.daten);
   }
   return zeilen.join('\n').replace(/\n+$/, '\n');
+}
+
+// ---------------------------------------------------------------- Daten der Module
+// Damit Claude vor einem neuen Modul oder einem Ausbau sieht, was andere Module schon pflegen,
+// und die Prüfung einen Hinweis geben kann, wenn zwei Module offenbar dasselbe führen.
+
+const STANDARDFELDER = new Set(['id', 'erstelltAm', 'geaendertAm', 'erstelltVon', 'geaendertVon']);
+
+/** Kennzeichnende Felder: Teilen zwei Tabellen mindestens zwei davon, pflegen sie vermutlich dasselbe. */
+const KENNFELDER = ['email', 'telefon', 'mobil', 'kennzeichen', 'fahrgestell', 'iban', 'kundennummer', 'steuernummer', 'ustid', 'strasse', 'plz', 'adresse', 'firma', 'geburtsdatum', 'vorname', 'nachname'];
+
+function pascal(id) {
+  return id
+    .split('-')
+    .map((t) => t[0].toUpperCase() + t.slice(1))
+    .join('');
+}
+
+/** Tabellen aus api/daten.prisma eines Moduls: Name, Beschreibung (///-Kommentar darüber), Felder. */
+export function tabellenLesen(modulId, text) {
+  const ergebnis = [];
+  for (const t of text.matchAll(/((?:^[ \t]*\/\/\/.*\n)*)^model\s+(\w+)\s*\{([\s\S]*?)^\}/gm)) {
+    const beschreibung = t[1]
+      .split('\n')
+      .map((z) => z.replace(/^\s*\/\/\/\s?/, '').trim())
+      .filter(Boolean)
+      .join(' ');
+    const felder = t[3]
+      .split('\n')
+      .map((z) => z.trim())
+      .filter((z) => z && !z.startsWith('@@') && !z.startsWith('//'))
+      .map((z) => z.match(/^(\w+)\s+(\w+)/))
+      .filter(Boolean)
+      .map((z) => ({ name: z[1], typ: z[2] }));
+    ergebnis.push({ modul: modulId, name: t[2], kurz: t[2].replace(new RegExp(`^${pascal(modulId)}`), '') || t[2], beschreibung, felder });
+  }
+  return ergebnis;
+}
+
+function stamm(wort) {
+  return wort.toLowerCase().replace(/(en|er|e|n|s)$/, '');
+}
+
+/** Paare von Tabellen aus verschiedenen Modulen, die vermutlich dasselbe pflegen. */
+export function aehnlicheDaten(tabellen, geprueft = []) {
+  const bewusst = (a, b) => geprueft.some((g) => Array.isArray(g.module) && g.module.includes(a) && g.module.includes(b));
+  const kennfelder = (t) => new Set(t.felder.filter((f) => !STANDARDFELDER.has(f.name)).flatMap((f) => KENNFELDER.filter((k) => f.name.toLowerCase().includes(k))));
+  const funde = [];
+  for (let i = 0; i < tabellen.length; i++) {
+    for (let j = i + 1; j < tabellen.length; j++) {
+      const a = tabellen[i];
+      const b = tabellen[j];
+      if (a.modul === b.modul || bewusst(a.modul, b.modul)) continue;
+      const gemeinsam = [...kennfelder(a)].filter((k) => kennfelder(b).has(k));
+      if (stamm(a.kurz).length >= 4 && stamm(a.kurz) === stamm(b.kurz)) funde.push({ a, b, grund: `gleicher Name „${a.kurz}“` });
+      else if (gemeinsam.length >= 2) funde.push({ a, b, grund: `beide mit ${gemeinsam.join(', ')}` });
+    }
+  }
+  return funde;
+}
+
+/** Abschnitt „Daten der Module“ für docs/schnittstellen.md */
+export function datenAbschnitt(tabellen) {
+  const zeilen = ['## Daten der Module', '', 'Was jedes Modul in eigenen Tabellen pflegt. Vor einem neuen Modul oder einem Ausbau prüfen: Führt ein anderes Modul das schon?', ''];
+  if (!tabellen.length) return [...zeilen, 'Noch keine.', ''];
+  for (const modul of [...new Set(tabellen.map((t) => t.modul))].sort()) {
+    zeilen.push(`### ${modul}`, '');
+    for (const t of tabellen.filter((x) => x.modul === modul)) {
+      const felder = t.felder.filter((f) => !STANDARDFELDER.has(f.name)).map((f) => `\`${f.name}\``);
+      zeilen.push(`- **${t.kurz}**${t.beschreibung ? `: ${t.beschreibung}` : ''}${felder.length ? ` Felder: ${felder.join(', ')}` : ''}`);
+    }
+    zeilen.push('');
+  }
+  return zeilen;
 }

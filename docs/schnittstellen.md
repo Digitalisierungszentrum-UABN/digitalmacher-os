@@ -1,7 +1,15 @@
 # Verbindungen zwischen Modulen
 
-Erzeugt von `npm run pruefen` aus den Manifesten. Nicht von Hand ändern.
-Regeln: `docs/modulvertrag.md`, Abschnitte „Schnittstellen“ und „Ereignisse“.
+Erzeugt von `npm run pruefen` aus Manifesten und Tabellen der Module. Nicht von Hand ändern.
+Regeln: `docs/modulvertrag.md`, Abschnitt „Verbindungen zwischen Modulen“.
+
+## Daten der Module
+
+Was jedes Modul in eigenen Tabellen pflegt. Vor einem neuen Modul oder einem Ausbau prüfen: Führt ein anderes Modul das schon?
+
+### aufgaben
+
+- **Aufgabe**: Eine Aufgabe im Team. Felder: `titel`, `beschreibung`, `zustaendigId`, `faelligAm`, `erledigtAm`, `herkunft`, `herkunftModul`, `herkunftLink`
 
 ## Schnittstellen
 
