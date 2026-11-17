@@ -109,6 +109,27 @@ schon ein anderes Modul?**
 - Führt ein anderes Modul Objekte, die das neue braucht (Fahrzeuge,
   Kontakte)? Über dessen Schnittstelle lesen (z. B. `fahrzeug.liste`),
   nicht doppelt halten.
+- **Zentrales Modul vorschlagen, von dir aus.** Pflegt das neue Modul
+  Dinge, die erfahrungsgemäß mehrere Werkzeuge brauchen, gehören sie in ein
+  eigenes Modul, das sie für alle führt:
+  - **Stammdaten**, die andere lesen: Kunden, Kontakte, Lieferanten,
+    Fahrzeuge, Objekte, Artikel, Standorte
+  - **Klammern**, an die andere ihre Einträge hängen: Projekte, Aufträge,
+    Vorgänge (Angebote, Zeiten, Aufgaben, Dokumente zum Projekt)
+
+  Beispiel: „Du legst hier Kunden an. Die brauchen später sicher auch
+  Angebote und Rechnungen. Ich empfehle ein eigenes Modul Kunden, das sie
+  zentral pflegt und `kunde.suchen` anbietet. Dein Modul nutzt es nur.“
+  Faustregel gegen Überbau: vorschlagen, sobald ein zweites Modul dieselben
+  Dinge braucht oder es schon absehbar ist. Sonst bleiben sie im Modul, mit
+  dem Hinweis, dass man sie später auslagern kann.
+  Pflegt ein **vorhandenes** Modul sie schon, drei Wege nennen und einen
+  empfehlen: das neue Modul nutzt das vorhandene über eine Schnittstelle
+  (klein); die Daten wandern in ein neues zentrales Modul (sauber, aber mit
+  Datenübernahme per Migration und Anpassung des alten Moduls, gesperrt über
+  `/modul-entsperren`); oder bewusst getrennt mit Grund.
+  **Mitarbeitende sind schon zentral:** das Team im Kern
+  (`NutzendeService`). Nie eine eigene Tabelle dafür.
 - **Zurückmelden mitdenken.** Muss das neue Modul erfahren, wenn im anderen
   etwas passiert (Aufgabe erledigt, Termin abgesagt)? Dann auf das Ereignis
   hören (`hoert: ['aufgabe.erledigt']`). Fehlt das Ereignis, vorschlagen,

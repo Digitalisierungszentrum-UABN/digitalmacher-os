@@ -51,8 +51,12 @@ zusammengehören, arbeiten zusammen. Nur Vorschläge, Ampel höchstens gelb.
    Ereignisse) und die Hinweise „Pflegen … dasselbe?“ aus `npm run pruefen`.
 2. Selbst durchdenken, über die Hinweise hinaus:
    - **Doppelt gepflegt:** Führen zwei Module dieselben Dinge (Kunden,
-     Kontakte, Fahrzeuge, Mitarbeitende)? Dann eines als Quelle, das andere
-     liest über eine Schnittstelle.
+     Kontakte, Fahrzeuge, Projekte)? Zwei Wege nennen: eines wird die
+     Quelle und das andere liest über eine Schnittstelle, oder die Daten
+     wandern in ein **zentrales Modul** (Stammdaten wie Kunden, Klammern wie
+     Projekte), das beide nutzen. Bei mehr als zwei beteiligten Modulen oder
+     absehbar weiteren das zentrale Modul empfehlen. Mitarbeitende gehören
+     immer ins Team des Kerns.
    - **Fristen ohne Erinnerung:** Hat ein Modul Fälligkeiten, Abläufe oder
      Wiedervorlagen, und es gibt ein Modul Aufgaben? Dann Aufgaben anlegen,
      gegebenenfalls aus dem Zeitplan.

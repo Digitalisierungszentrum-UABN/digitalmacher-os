@@ -315,6 +315,21 @@ onModuleInit() {
   Moment neu, geht eines verloren. Ist das nicht verkraftbar, gleicht das
   Modul zusätzlich im Zeitplan ab.
 
+### Zentrale Module: Stammdaten und Klammern
+
+Dinge, die mehrere Werkzeuge brauchen, pflegt genau ein Modul für alle:
+
+| Art | Beispiele | Andere Module … |
+|---|---|---|
+| **Stammdaten** | Kunden, Kontakte, Lieferanten, Fahrzeuge, Objekte, Artikel | lesen sie über `kunde.suchen`, `kunde.details` und speichern nur die id |
+| **Klammern** | Projekte, Aufträge, Vorgänge | hängen eigene Einträge daran (Angebot zum Projekt) und speichern die id; das zentrale Modul kann über Ereignisse erfahren, was dazugekommen ist |
+
+Ein Modul speichert von fremden Stammdaten nur die id (z. B. `kundeId`),
+keine Kopie von Name oder Adresse. Angezeigt wird, was die Schnittstelle
+liefert. Ausnahme: Belege, die einen Stand festhalten müssen (Rechnung,
+Vertrag, Protokoll), speichern die Angaben zum Zeitpunkt zusätzlich.
+Mitarbeitende sind das Team im Kern, nie eine eigene Tabelle.
+
 ### Regeln
 
 - Namen in der Form `objekt.taetigkeit`, klein, z. B. `aufgabe.anlegen`,
