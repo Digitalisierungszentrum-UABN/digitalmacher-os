@@ -4,7 +4,8 @@
 //
 // Skripte lesen sie selbst und geben nie einen Wert aus. Claude darf die Datei nicht lesen
 // (Lese-Verbot in .claude/settings.json und Hook .claude/hooks/zugaenge-schuetzen.mjs).
-// Eingetragen werden Werte nur im eigenen Terminal: npm run zugang -- setzen <NAME>
+// Eingetragen werden Werte im Assistenten (verdeckte Felder, --zugang <NAME>), nur ersatzweise
+// im eigenen Terminal: npm run zugang -- setzen <NAME>
 
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -80,7 +81,8 @@ export function brauche(name) {
   if (!wert) {
     console.error(`Fehler: Zugang ${name} fehlt.`);
     if (BEKANNT[name]) console.error(`  Woher: ${BEKANNT[name]}`);
-    console.error(`  Eintragen im eigenen Terminal (nicht im Chat): npm run zugang -- setzen ${name}`);
+    console.error(`  Eintragen im Assistenten (Claude blendet das Feld ein: npm run assistent:zeige -- --art du --titel "${name} eintragen" --zugang ${name}).`);
+    console.error(`  Nur wenn der Assistent nicht läuft: im eigenen Terminal (nicht im Chat) npm run zugang -- setzen ${name}`);
     process.exit(2);
   }
   return wert;

@@ -204,6 +204,12 @@ Erst nach Bestätigung bauen. Lieber klein anfangen und erweitern.
   `npm run db:migration -- <kurzname>`.
 - Backend in `api/`: jeder Controller mit `@UseGuards(AnmeldungGuard,
   ModulGuard)` und `@Modul('<id>')`. Eingaben prüfen. Nur eigene Tabellen.
+- Braucht das Modul einen Zugang (z. B. einen Schlüssel für einen
+  KI-Anbieter), heißt er `MODUL_<ID>_<NAME>`. Die Person trägt ihn **im
+  Assistenten** ein (`--art du --titel "<Name> eintragen" --zugang MODUL_<ID>_<NAME>`),
+  kopiert ihn dort mit „in Zwischenablage kopieren“ und fügt ihn in Coolify
+  bei der API unter Environment Variables ein. Nie im Chat, nie zuerst im
+  Terminal.
 - Frontend in `web/`: nur Bausteine aus `@kern/ui`. Jede Seite mit `Seite`,
   jede Liste mit Leerzustand, Löschen mit Bestätigung, Speichern unten
   rechts. Texte in Ansprache, Ton und Begriffen aus `gestaltung/unternehmen.md`.

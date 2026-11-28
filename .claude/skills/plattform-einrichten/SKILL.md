@@ -43,8 +43,10 @@ Grundhaltung (gilt für jeden Abschnitt):
   Eingaben. Läuft er nicht, geht alles auch ohne ihn.
 - **Geheimnisse nie im Chat, nie mit `!`.** Die Person trägt Schlüssel,
   Tokens und Passwörter **im Assistenten** ein: Du setzt dafür
-  `--zugang <NAME>`, dort erscheint ein verdecktes Feld. Rückfallebene ist
-  das Terminal (`npm run zugang -- setzen <NAME>`, Anleitung
+  `--zugang <NAME>`, dort erscheint ein verdecktes Feld. Das ist immer der
+  Weg; nie zuerst das Terminal vorschlagen. Läuft der Assistent nicht, erst
+  anbieten, ihn zu starten. Nur wenn das nicht geht, ist das Terminal die
+  Rückfallebene (`npm run zugang -- setzen <NAME>`, Anleitung
   `docs/anleitungen/zugaenge-eingeben.md`). Du liest die Datei der Zugänge
   nie, die Zwischenablage auch nicht, und zeigst keinen Wert an. Ob alles
   da ist, siehst du mit `npm run zugang -- liste`. Schreibt die Person doch
@@ -289,8 +291,8 @@ zweite Sitzung. Nichts aus dem server-starter in dieses Repo kopieren.
      („Ich bin abgesichert“). Danach fragen, ob auch der angekommen ist.
    - Notzugang: Konsole bei Hetzner ausprobiert? (Pflichtpunkt S6)
 3. `npm run geheimnisse` (legt `ADMIN_SUDO_PASSWORT` an, falls noch
-   nicht da). Die Person übernimmt es im eigenen Terminal in den
-   Passwort-Manager.
+   nicht da). Die Person übernimmt es im Assistenten in den
+   Passwort-Manager: `--art du --titel "Passwort sichern" --zugang ADMIN_SUDO_PASSWORT --aufgabe "„in Zwischenablage kopieren“ klicken" --aufgabe "Im Passwort-Manager speichern" --fertig-wenn "Passwort ist gesichert"`.
 4. `npm run einrichten:server-absichern -- absichern --server <ip> [--admin <name>] [--meldungen <url>]`
    Das Skript überträgt den server-starter in fester Version, installiert
    Ansible auf dem Server, legt den Admin-User an, **testet den Login vom

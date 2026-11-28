@@ -7,9 +7,10 @@
 > beim Verstehen, was die Skripte anlegen.
 
 Claude führt dich durch, du klickst in Coolify und trägst Geheimnisse
-selbst ein. Die Werte stehen in der Datei der Zugänge; im eigenen Terminal
-legst du sie mit `npm run zugang -- kopieren <NAME>` in die Zwischenablage
-und fügst sie in Coolify ein. Angezeigt werden sie nie.
+selbst ein. Die Werte stehen in der Datei der Zugänge; im Assistenten legst
+du sie mit „in Zwischenablage kopieren“ in die Zwischenablage (ohne
+Assistent im eigenen Terminal mit `npm run zugang -- kopieren <NAME>`) und
+fügst sie in Coolify ein. Angezeigt werden sie nie.
 
 > Die Oberfläche von Coolify ändert sich gelegentlich. Heißt ein Menüpunkt
 > anders als hier beschrieben, sieht Claude in der aktuellen Dokumentation
@@ -67,7 +68,7 @@ Internet ──HTTPS──▶ Coolify-Proxy ──▶ web (Port 3000) ──inte
    Volume sind hochgeladene Dateien nach dem nächsten Ausrollen weg.
 5. **Environment Variables** (Erklärung in `.env.example`):
    - `DATABASE_URL`: interne Adresse der Datenbank aus Schritt 2
-   - `SITZUNG_GEHEIMNIS`: erzeugt mit `npm run geheimnisse`, anzeigen im eigenen Terminal
+   - `SITZUNG_GEHEIMNIS`: erzeugt mit `npm run geheimnisse`, kopieren im Assistenten
    - `PLATTFORM_ADRESSE`: z. B. `https://plattform.firma.de`
    - `ERSTER_ADMIN_EMAIL`: Mailadresse der Person, die die Plattform betreut
    - `SMTP_HOST`, `SMTP_PORT`, `SMTP_BENUTZER`, `SMTP_PASSWORT`, `SMTP_ABSENDER`

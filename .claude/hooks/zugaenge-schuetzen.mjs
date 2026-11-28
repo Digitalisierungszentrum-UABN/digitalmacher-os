@@ -30,7 +30,8 @@ for (const [muster, was] of VERBOTEN) {
     console.error(
       `Blockiert: Zugriff auf ${was}. Geheimnisse liest Claude nie. ` +
         'Skripte unter scripts/ lesen Zugänge selbst und zeigen nur Ergebnisse. ' +
-        'Werte trägt die Person im eigenen Terminal ein: npm run zugang -- setzen <NAME>',
+        'Werte trägt die Person im Assistenten ein (npm run assistent:zeige -- --art du --titel "…" --zugang <NAME>), ' +
+        'nur wenn er nicht läuft im eigenen Terminal: npm run zugang -- setzen <NAME>',
     );
     process.exit(2);
   }

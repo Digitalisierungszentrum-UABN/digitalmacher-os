@@ -79,7 +79,16 @@ Runde heraus, wie viel sie weiß, und passe Tiefe und Fachsprache an.
 - **Geheimnisse nie in den Chat, nie ins Git.** Passwörter, Schlüssel und
   Tokens liegen in der Datei der Zugänge außerhalb des Repos
   (`~/.config/digitalmacher-os/zugaenge.env`) und in Coolify.
-  - Die Person trägt sie **im eigenen Terminal** ein:
+  - **Der Weg ist der Assistent.** Die Person trägt Zugänge immer dort ein,
+    in einem verdeckten Feld. Du blendest es ein:
+    `npm run assistent:zeige -- --art du --titel "<was>" --zugang <NAME>`
+    (mehrere `--zugang` möglich). Werte, die Skripte erzeugt haben (z. B.
+    Admin-Passwörter), kopiert sie dort mit „in Zwischenablage kopieren“ in
+    den Passwort-Manager. Fordere sie nie auf, etwas im Terminal einzugeben,
+    solange der Assistent geht.
+  - Läuft der Assistent nicht: erst anbieten, ihn zu starten
+    (`npm run assistent`, in der Desktop-App Vorschau „assistent“). Nur wenn
+    das nicht geht, ist das eigene Terminal die Rückfallebene:
     `npm run zugang -- setzen <NAME>` (`docs/anleitungen/zugaenge-eingeben.md`).
     Nie mit `!` im Chat: Was ein `!`-Befehl ausgibt, landet im Gespräch.
   - Du liest die Datei der Zugänge und `.env`-Dateien nie und führst
@@ -185,7 +194,7 @@ Befehle:
 | `npm run db:migration -- <kurzname>` | Migration nach einer Änderung am Datenmodell, ohne Datenbank auf dem Arbeitsrechner |
 | `npm run modul:sperren -- <id>` | Modul sperren (vorher `HISTORIE.md` ergänzen) |
 | `npm run geheimnisse` | erzeugt Sitzungsgeheimnis und Admin-Passwort für Coolify in der Datei der Zugänge, zeigt keine Werte |
-| `npm run zugang -- liste` | welche Zugänge eingetragen sind (ohne Werte). `setzen`/`zeigen` nur die Person im eigenen Terminal |
+| `npm run zugang -- liste` | welche Zugänge eingetragen sind (ohne Werte). Eintragen im Assistenten (`--zugang <NAME>`), `setzen`/`zeigen` nur als Rückfallebene, nur die Person im eigenen Terminal |
 | `npm run einrichten:hetzner -- …` | Server, Firewall, SSH-Schlüssel, Storage Box, DNS bei Hetzner per API |
 | `npm run einrichten:server-absichern -- absichern / bereinigen / root-begrenzen / docker-firewall / audit` | server-starter auf dem Server ausführen (kein Ansible auf dem Arbeitsrechner), Audit |
 | `npm run einrichten:backup -- einrichten / sichern / restore-test` | Backup mit dem server-starter auf eine Storage Box, Restore-Test mit Probe in einer frischen Datenbank |

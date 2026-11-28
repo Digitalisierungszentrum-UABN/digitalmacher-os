@@ -32,4 +32,4 @@ Skripte holen sie sich selbst und zeigen sie nie an.
 
 Ist dir doch einmal ein Geheimnis in den Chat gerutscht: beim Anbieter
 sofort einen neuen Schlüssel erzeugen und den alten löschen. Dann den neuen
-im eigenen Terminal eintragen.
+im Assistenten eintragen.

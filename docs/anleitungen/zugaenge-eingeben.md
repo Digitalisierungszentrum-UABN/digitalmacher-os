@@ -11,15 +11,16 @@ einer Datei **außerhalb** deines Repos:
 So kann die Datei nie versehentlich ins Git geraten. Claude darf sie nicht
 lesen. Skripte holen sich die Werte selbst und zeigen sie nie an.
 
-## Der einfache Weg: im Einrichtungs-Assistenten
+## Der Weg: im Assistenten
 
-Während der Einrichtung zeigt der Assistent rechts neben dem Chat ein Feld
+Der Assistent zeigt rechts neben dem Chat ein Feld
 für jeden Zugang, den Claude gerade braucht. Wert einfügen, **Speichern**
 klicken, fertig. Die Eingabe erscheint nur als Punkte und wird nur auf
 deinem Rechner gespeichert. Claude sieht sie nicht. Sag Claude danach im
 Chat: „Ist eingetragen.“
 
-Läuft der Assistent nicht, geht es auch über das Terminal:
+Läuft der Assistent nicht, starte ihn (Claude hilft dabei). Nur wenn das
+nicht geht, gibt es die Rückfallebene über das Terminal:
 
 ## 1. Terminal öffnen
 
@@ -57,8 +58,8 @@ Datei auf dem Rechner ist kein Ersatz dafür: Geht der Rechner kaputt, ist
 sie weg.
 
 Werte, die Claude für dich erzeugt hat (z. B. das Admin-Passwort für
-Coolify), legst du im Terminal in die Zwischenablage. Angezeigt werden sie
-dabei nicht:
+Coolify), kopierst du im Assistenten mit **in Zwischenablage kopieren**.
+Angezeigt werden sie dabei nicht. Ohne Assistent geht es im Terminal:
 
 ```
 npm run zugang -- kopieren COOLIFY_ADMIN_PASSWORT

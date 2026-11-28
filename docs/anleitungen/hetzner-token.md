@@ -23,12 +23,9 @@ Claude durch die Oberfläche.
    **Generate API token**.
 4. Beschreibung: z. B. „Einrichtung Plattform“. Rechte: **Read & Write**.
 5. Das Token wird **nur einmal** angezeigt. Kopieren.
-6. Im eigenen Terminal eintragen (siehe
-   [Zugänge sicher eingeben](zugaenge-eingeben.md)):
-
-   ```
-   npm run zugang -- setzen HETZNER_TOKEN
-   ```
+6. Unten im Feld **HETZNER_TOKEN** einfügen und **Speichern** klicken.
+   Läuft der Assistent nicht, geht es auch im Terminal (siehe
+   [Zugänge sicher eingeben](zugaenge-eingeben.md)).
 
 7. Zusätzlich im Passwort-Manager ablegen.
 8. Claude im Chat sagen: „Hetzner-Token ist eingetragen.“
