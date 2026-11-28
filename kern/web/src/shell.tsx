@@ -14,6 +14,13 @@ export function Shell() {
   const ort = useLocation();
 
   useEffect(() => setMenueOffen(false), [ort.pathname]);
+  // Offenes Menü (schmale Bildschirme) schließt auch mit Escape
+  useEffect(() => {
+    if (!menueOffen) return;
+    const taste = (e: KeyboardEvent) => e.key === 'Escape' && setMenueOffen(false);
+    window.addEventListener('keydown', taste);
+    return () => window.removeEventListener('keydown', taste);
+  }, [menueOffen]);
 
   const meineModule = MODULE.filter((m) => sitzung.module.includes(m.manifest.id));
   const name = plattformName(profil);
@@ -57,6 +64,7 @@ export function Shell() {
           </button>
         </div>
       </nav>
+      {menueOffen ? <div className="k-nav-schleier" onClick={() => setMenueOffen(false)} aria-hidden="true" /> : null}
       <div className="k-haupt">
         <button type="button" className="k-knopf k-knopf-sekundaer k-menue-knopf" onClick={() => setMenueOffen((o) => !o)} aria-expanded={menueOffen}>
           <Icon name="menue" />

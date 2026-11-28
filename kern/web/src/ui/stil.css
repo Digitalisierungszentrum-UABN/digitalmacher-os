@@ -151,13 +151,16 @@ a:hover { text-decoration: underline; }
 .k-inhalt { flex: 1; padding: var(--a6) clamp(var(--a4), 4vw, 48px); max-width: var(--inhalt-breite); width: 100%; }
 .k-fuss { padding: var(--a4) clamp(var(--a4), 4vw, 48px); font-size: 12px; color: var(--text-leise); border-top: 1px solid var(--linie); display: flex; gap: var(--a4); flex-wrap: wrap; }
 .k-fuss a { color: var(--text-leise); }
-.k-menue-knopf { display: none; }
+/* Menü-Knopf nur auf schmalen Bildschirmen. Doppelte Klasse, damit .k-knopf (weiter unten) ihn nicht wieder einblendet. */
+.k-knopf.k-menue-knopf { display: none; }
 
 @media (max-width: 800px) {
   .k-shell { grid-template-columns: 1fr; }
   .k-nav { position: fixed; inset: 0 auto 0 0; width: 272px; z-index: 20; transform: translateX(-100%); transition: transform 0.2s; }
   .k-nav.offen { transform: none; box-shadow: var(--schatten-hoch); }
-  .k-menue-knopf { display: inline-flex; margin: var(--a3) var(--a4) 0; }
+  /* Fläche neben dem offenen Menü: ein Tipp darauf schließt es */
+  .k-nav-schleier { position: fixed; inset: 0; z-index: 19; background: color-mix(in srgb, #000 25%, transparent); }
+  .k-knopf.k-menue-knopf { display: inline-flex; align-self: flex-start; margin: var(--a3) var(--a4) 0; }
   .k-inhalt { padding: var(--a4); }
 }
 
