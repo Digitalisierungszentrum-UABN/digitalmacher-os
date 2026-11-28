@@ -230,7 +230,7 @@ function stand() {
     status,
     anleitung,
     sshSchluessel: existsSync(SSH_DATEI),
-    plattform: standLesen(lesenText(join(wurzel, 'docs', 'plattform.md'))),
+    plattform: standLesen(lesenText(join(wurzel, 'docs', 'plattform.md')), lesenText(join(wurzel, 'docs', 'pflichtpunkte.md'))),
     zugaenge: [...namen].map((n) => ({ name: n, erklaerung: BEKANNT[n] ?? null, eingetragen: Boolean(werte[n]) })),
     werkstatt: werkstatt(),
   };

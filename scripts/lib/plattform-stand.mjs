@@ -29,32 +29,79 @@ const PUNKTNAMEN = {
 };
 
 export const ETAPPEN = [
-  { id: 'A', titel: 'Vorbereiten und Vision', punkte: ['P2', 'P3'] },
-  { id: 'B', titel: 'Konten und Zugänge', punkte: ['P1', 'K1', 'K2', 'K4'] },
-  { id: 'C', titel: 'Server', punkte: ['S1', 'S2', 'S3', 'S4', 'S5'] },
-  { id: 'D', titel: 'Coolify', punkte: ['L3'] },
+  { id: 'A', titel: 'Vorbereiten und Vision', worum: 'Werkzeuge auf dem Arbeitsrechner, eigenes privates Repo, Name und Zweck der Plattform.', punkte: ['P2', 'P3'], empfohlen: [] },
+  { id: 'B', titel: 'Konten und Zugänge', worum: 'Haftungsausschluss, Konten auf das Unternehmen, Zugänge im Assistenten eintragen und im Passwort-Manager sichern.', punkte: ['P1', 'K1', 'K2', 'K4'], empfohlen: ['K3'] },
+  { id: 'C', titel: 'Server', worum: 'Server bei Hetzner anlegen und mit dem server-starter absichern.', punkte: ['S1', 'S2', 'S3', 'S4', 'S5'], empfohlen: ['S6'] },
+  { id: 'D', titel: 'Coolify', worum: 'Werkzeug zum Ausrollen installieren, unter eigener Domain per HTTPS.', punkte: ['L3'], empfohlen: [] },
   // Backup gleich nach Coolify, Rahmen und Gestaltung vor dem Ausrollen (17.11.2026). Die Plattform
   // übernimmt beim ersten Start die Startwerte aus gestaltung/ und läuft ab der ersten Minute mit Backup.
-  { id: 'E', titel: 'Backup', punkte: ['L5', 'L6', 'L7'] },
-  { id: 'F', titel: 'Rahmen und Gestaltung', punkte: ['U2', 'U3'] },
-  { id: 'G', titel: 'Plattform', punkte: ['L1', 'L2', 'L4', 'L9', 'L10'] },
-  { id: 'H', titel: 'Erstes Modul', punkte: [] },
+  { id: 'E', titel: 'Backup', worum: 'Tägliche Sicherung auf eine Storage Box, Restore-Test, Meldung, wenn etwas schiefgeht.', punkte: ['L5', 'L6', 'L7'], empfohlen: [] },
+  { id: 'F', titel: 'Rahmen und Gestaltung', worum: 'Wer ihr seid, wie ihr sprecht, wie die Plattform aussieht. Startwerte für Name, Farben und Logo.', punkte: ['U2', 'U3'], empfohlen: ['U1', 'U4'] },
+  { id: 'G', titel: 'Plattform', worum: 'Plattform per Coolify ausrollen, erste Anmeldung, Zugang festlegen.', punkte: ['L1', 'L2', 'L4', 'L9', 'L10'], empfohlen: ['L8', 'L11'] },
+  { id: 'H', titel: 'Erstes Modul', worum: 'Das erste eigene Werkzeug, gebaut mit /neues-modul. Erledigt, sobald es in docs/plattform.md unter „Module“ steht.', punkte: [], empfohlen: [] },
 ];
 
 const erledigt = (stand) => /grün|gruen|erledigt|nicht nötig|nicht noetig/i.test(stand ?? '');
 
-export function standLesen(text) {
+/**
+ * Bedeutung, Farbe und Prüfung jedes Pflichtpunkts aus docs/pflichtpunkte.md
+ * (alle Tabellenzeilen der Form „| P1 | Punkt | rot | Wie prüfen |“).
+ */
+export function pflichtpunkteLesen(text) {
+  const punkte = new Map();
+  for (const zeile of (text ?? '').split(/\r?\n/)) {
+    const t = zeile.match(/^\|\s*([A-Z]\d+)\s*\|(.*)\|\s*$/);
+    if (!t) continue;
+    const [punkt = '', farbe = '', wiePruefen = ''] = t[2].split('|').map((c) => c.trim().replace(/`/g, '').replace(/\*\*/g, ''));
+    punkte.set(t[1], { punkt, farbe: farbe.toLowerCase(), wiePruefen });
+  }
+  return punkte;
+}
+
+/**
+ * Stand der Einrichtung aus docs/plattform.md. Mit dem Text von docs/pflichtpunkte.md gibt es je Etappe
+ * zusätzlich die Checkliste: jeder Punkt mit Bedeutung, Pflicht oder Empfehlung, Stand, Datum, Bemerkung,
+ * wie geprüft wird, und ob er bewusst übersprungen wurde.
+ */
+export function standLesen(text, pflichtText = null) {
   if (!text || !text.includes('# Unsere Plattform')) return null;
   const punkte = new Map(tabelle(abschnitt(text, 'Pflichtpunkte')).map((p) => [p['Nr.'], p]));
+  const uebersprungen = new Map(
+    tabelle(abschnitt(text, 'Bewusst übersprungen'))
+      .map((u) => [u.Punkt?.match(/^[A-Z]\d+/)?.[0], u])
+      .filter(([nr]) => nr),
+  );
+  const definitionen = pflichtpunkteLesen(pflichtText);
   const module = tabelle(abschnitt(text, 'Module')).filter((m) => m.Modul);
+
+  const eintrag = (nr, pflicht) => {
+    const p = punkte.get(nr);
+    const d = definitionen.get(nr);
+    const u = uebersprungen.get(nr);
+    const zustand = erledigt(p?.Stand) ? 'erledigt' : u || /übersprungen|uebersprungen/i.test(p?.Stand ?? '') ? 'uebersprungen' : 'offen';
+    return {
+      nr,
+      punkt: d?.punkt || p?.Punkt || PUNKTNAMEN[nr] || nr,
+      pflicht: d ? d.farbe === 'rot' : pflicht,
+      zustand,
+      stand: p?.Stand || '',
+      datum: p?.Datum || u?.Datum || '',
+      bemerkung: p?.Bemerkung || '',
+      wiePruefen: d?.wiePruefen || '',
+      uebersprungen: u ? { datum: u.Datum || '', von: u['Risiko bestätigt von'] || '', begruendung: u['Begründung'] || '' } : null,
+    };
+  };
+
   const etappen = ETAPPEN.map((e) => {
-    if (e.id === 'H') return { ...e, ampel: module.length ? 'erledigt' : 'offen', offen: [] };
+    const liste = [...e.punkte.map((nr) => eintrag(nr, true)), ...e.empfohlen.map((nr) => eintrag(nr, false))];
+    if (e.id === 'H') return { ...e, ampel: module.length ? 'erledigt' : 'offen', offen: [], liste, module: module.map((m) => m.Modul) };
     const offen = e.punkte.filter((nr) => !erledigt(punkte.get(nr)?.Stand));
     const angefangen = e.punkte.some((nr) => punkte.has(nr));
     return {
       ...e,
       ampel: offen.length === 0 ? 'erledigt' : angefangen ? 'teilweise' : 'offen',
       offen: offen.map((nr) => `${nr} ${punkte.get(nr)?.Punkt || PUNKTNAMEN[nr] || ''}`.trim()),
+      liste,
     };
   });
   return {

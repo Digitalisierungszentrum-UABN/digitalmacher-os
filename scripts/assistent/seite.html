@@ -49,6 +49,26 @@
   .wuerfel span.teilweise i { background: var(--gelb); color: #111; }
   .wuerfel span.jetzt { background: var(--tuerkis); color: #111; outline: 3px solid #111; outline-offset: -3px; }
   .wuerfel span.jetzt i { background: #111; color: var(--tuerkis); }
+  /* Etappen oben: anklickbar, zeigen ihre Checkliste */
+  .wuerfel span[data-etappe] { cursor: pointer; }
+  .wuerfel span[data-etappe]:hover { filter: brightness(.95); }
+  .wuerfel span[data-etappe]:focus-visible { outline: 3px solid var(--lila); outline-offset: 1px; }
+  .wuerfel span.gewaehlt { box-shadow: inset 0 -3px 0 #111; }
+  .checkliste { margin-top: 10px; border-top: 1px solid var(--linie); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .checkliste .kopfzeile { display: flex; align-items: baseline; gap: 10px; }
+  .checkliste h3 { font-family: var(--titel); font-weight: 400; font-size: 16px; margin: 0; }
+  .checkliste .kopfzeile button { margin-left: auto; }
+  .checkliste ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .checkliste li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; background: #f7f8f9; border-left: 4px solid #c9cdd3; font-size: 14px; }
+  .checkliste li .zeichen { font-family: var(--titel); width: 20px; flex: none; text-align: center; }
+  .checkliste li.erledigt { border-left-color: var(--gruen); }
+  .checkliste li.erledigt .zeichen { color: var(--gruen); }
+  .checkliste li.uebersprungen { border-left-color: var(--gelb); background: #fff8e8; }
+  .checkliste li.offen.pflicht { border-left-color: var(--rot); }
+  .checkliste li .art { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 1px 6px; margin-left: 6px; }
+  .checkliste li .art.pflicht { background: #fbe9e6; color: var(--rot-dunkel); }
+  .checkliste li .art.empfohlen { background: #fff3d6; color: #7a5200; }
+  .checkliste li .detail { font-size: 13px; color: var(--leise); margin-top: 2px; }
   .fortschritt .wo { font-size: 13px; color: var(--leise); }
   .fortschritt .wo b { color: var(--text); }
 
@@ -224,12 +244,40 @@
   const MODULSCHRITTE = ['Idee', 'Fachlich einordnen', 'Abgleichen und verbinden', 'Plan', 'Gerüst', 'Bauen', 'Prüfen', 'Abschluss'];
 
   let letzterFortschritt = '';
+  // per Klick aufgeklappte Checkliste einer Etappe (auch per Adresse, z. B. ?etappe=C)
+  let gewaehlteEtappe = (new URLSearchParams(location.search).get('etappe') || '').toUpperCase().match(/^[A-H]$/)?.[0] ?? null;
+
+  /** Checkliste einer Etappe: was zu tun ist, was erledigt, offen oder bewusst übersprungen ist. */
+  function checkliste(e) {
+    const zeichen = { erledigt: '✓', uebersprungen: '↷', offen: '○' };
+    const punkte = (e.liste ?? []).map((p) => {
+      let detail;
+      if (p.zustand === 'erledigt') {
+        detail = `Erledigt${p.datum ? ' am ' + esc(p.datum) : ''}${p.bemerkung ? ' · ' + esc(p.bemerkung) : ''}`;
+      } else if (p.zustand === 'uebersprungen') {
+        const u = p.uebersprungen;
+        detail = `Bewusst übersprungen${u?.datum || p.datum ? ' am ' + esc(u?.datum || p.datum) : ''}${u?.von ? ', Risiko bestätigt von ' + esc(u.von) : ''}${u?.begruendung ? '. Grund: ' + esc(u.begruendung) : p.bemerkung ? '. ' + esc(p.bemerkung) : ''}`;
+      } else {
+        detail = `${p.stand ? 'Stand: ' + esc(p.stand) + '. ' : 'Noch offen. '}${p.wiePruefen ? 'Erledigt, wenn: ' + esc(p.wiePruefen) : ''}${p.bemerkung ? ' · ' + esc(p.bemerkung) : ''}`;
+      }
+      return `<li class="${p.zustand} ${p.pflicht ? 'pflicht' : 'empfohlen'}"><span class="zeichen">${zeichen[p.zustand]}</span><div><b>${esc(p.nr)}</b> ${esc(p.punkt)}<span class="art ${p.pflicht ? 'pflicht' : 'empfohlen'}">${p.pflicht ? 'Pflicht' : 'empfohlen'}</span><div class="detail">${detail}</div></div></li>`;
+    });
+    if (e.id === 'H') {
+      punkte.unshift(`<li class="${(e.module ?? []).length ? 'erledigt' : 'offen'}"><span class="zeichen">${(e.module ?? []).length ? '✓' : '○'}</span><div>Erstes eigenes Modul<div class="detail">${(e.module ?? []).length ? 'Eingetragen: ' + e.module.map(esc).join(', ') : 'Noch keins in docs/plattform.md unter „Module“. Im Chat: /neues-modul'}</div></div></li>`);
+    }
+    const offenPflicht = (e.liste ?? []).filter((p) => p.pflicht && p.zustand === 'offen').length;
+    return `<div class="checkliste"><div class="kopfzeile"><h3>Etappe ${esc(e.id)} · ${esc(e.titel)}</h3><button class="leise" data-etappe-zu>zuklappen</button></div>
+      <p class="leise" style="margin:0">${esc(e.worum ?? '')}${offenPflicht ? ` <b>${offenPflicht} Pflichtpunkt${offenPflicht === 1 ? '' : 'e'} offen.</b>` : ''}</p>
+      ${punkte.length ? `<ul>${punkte.join('')}</ul>` : '<p class="leise" style="margin:0">Keine Pflichtpunkte in dieser Etappe.</p>'}
+      <p class="leise" style="margin:0">Stand aus <code>docs/plattform.md</code>, Erklärung der Punkte in <code>docs/pflichtpunkte.md</code>. Etwas stimmt nicht? Sag es Claude im Chat.</p></div>`;
+  }
+
   function fortschritt(stand) {
     const aktuell = stand.status?.etappe;
     const liste = stand.plattform?.etappen ?? [];
     const werkstatt = istWerkstatt(stand);
     $('untertitel').textContent = werkstatt ? 'Werkstatt deiner Plattform' : 'Einrichtung deiner Plattform';
-    const schluessel = JSON.stringify([liste, aktuell, werkstatt]);
+    const schluessel = JSON.stringify([liste, aktuell, werkstatt, gewaehlteEtappe]);
     if (schluessel !== letzterFortschritt) {
       letzterFortschritt = schluessel;
       if (!liste.length) {
@@ -237,16 +285,22 @@
       } else {
         const fertig = liste.filter((e) => e.ampel === 'erledigt').length;
         const wuerfel = `<div class="wuerfel">${liste
-          .map((e) => `<span class="${e.id === aktuell ? 'jetzt' : e.ampel}" title="${e.offen.length ? 'offen: ' + esc(e.offen.join(', ')) : 'Etappe ' + esc(e.id)}"><i>${e.ampel === 'erledigt' && e.id !== aktuell ? '✓' : e.id}</i>${esc(e.titel)}</span>`)
-          .join('')}</div>`;
+          .map((e) => `<span class="${e.id === aktuell ? 'jetzt' : e.ampel}${e.id === gewaehlteEtappe ? ' gewaehlt' : ''}" data-etappe="${esc(e.id)}" role="button" tabindex="0" aria-expanded="${e.id === gewaehlteEtappe}" title="Checkliste anzeigen${e.offen.length ? ' · offen: ' + esc(e.offen.join(', ')) : ''}"><i>${e.ampel === 'erledigt' && e.id !== aktuell ? '✓' : e.id}</i>${esc(e.titel)}</span>`)
+          .join('')}</div>${(() => { const g = liste.find((e) => e.id === gewaehlteEtappe); return g ? checkliste(g) : ''; })()}`;
         if (werkstatt) {
           // Eingeklappt; offen bleibt, was die Person aufgeklappt hat
           const offen = document.querySelector('details.einrichtung')?.open || (aktuell && liste.some((e) => e.id === aktuell));
           const rest = liste.length - fertig;
           $('fortschritt').innerHTML = `<details class="einrichtung${rest ? ' offen-punkte' : ''}"${offen ? ' open' : ''}><summary>${rest ? `Einrichtung: ${fertig} von ${liste.length} Etappen erledigt` : 'Einrichtung abgeschlossen'}<span class="auf"></span></summary><div class="innen">${wuerfel}<div class="wo">Einen Schritt wiederholen oder fortsetzen: im Chat <code>/plattform-einrichten</code>.</div></div></details>`;
         } else {
-          $('fortschritt').innerHTML = `${wuerfel}<div class="wo">${fertig} von ${liste.length} Etappen erledigt</div>`;
+          $('fortschritt').innerHTML = `${wuerfel}<div class="wo">${fertig} von ${liste.length} Etappen erledigt · auf eine Etappe klicken für ihre Checkliste</div>`;
         }
+        const waehlen = (id) => { gewaehlteEtappe = gewaehlteEtappe === id ? null : id; fortschritt(stand); };
+        document.querySelectorAll('#fortschritt [data-etappe]').forEach((el) => {
+          el.addEventListener('click', () => waehlen(el.dataset.etappe));
+          el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); waehlen(el.dataset.etappe); } });
+        });
+        document.querySelector('#fortschritt [data-etappe-zu]')?.addEventListener('click', () => waehlen(gewaehlteEtappe));
       }
     }
     const hinweise = stand.plattform?.sicherheitshinweise ?? [];
