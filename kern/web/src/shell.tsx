@@ -77,7 +77,7 @@ export function Shell() {
           <span>Betrieben von {profil.identitaet.name}</span>
           {profil.rechtliches.impressum ? <a href={profil.rechtliches.impressum}>Impressum</a> : null}
           {profil.rechtliches.datenschutz ? <a href={profil.rechtliches.datenschutz}>Datenschutz</a> : null}
-          <Link to="/hinweise">Auf Basis von Digitalmacher-OS, ohne Gewähr</Link>
+          <Link to="/hinweise">Über Digitalmacher-OS</Link>
         </footer>
       </div>
     </div>

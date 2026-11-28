@@ -298,6 +298,19 @@ const server = createServer(async (anfrage, antwort) => {
     return;
   }
 
+  // Über Digitalmacher-OS: Herausgeber, Förderer, Haftungsausschluss
+  if (anfrage.method === 'GET' && url.pathname === '/ueber') {
+    antwort.writeHead(200, { ...SICHERHEIT, 'Content-Type': 'text/html; charset=utf-8' });
+    antwort.end(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'ueber.html')));
+    return;
+  }
+  if (anfrage.method === 'GET' && url.pathname === '/api/haftungsausschluss') {
+    const text = lesenText(join(wurzel, 'docs', 'haftungsausschluss.md')) ?? '';
+    // Nur der Wortlaut ab der ersten Trennlinie; die Zeilen davor erklären die Datei für das Repo.
+    json(antwort, 200, { html: zuHtml(text.split(/\r?\n---\r?\n/).slice(1).join('\n\n'), '/anleitungen') });
+    return;
+  }
+
   if (anfrage.method === 'GET' && url.pathname === '/api/stand') {
     json(antwort, 200, stand());
     return;

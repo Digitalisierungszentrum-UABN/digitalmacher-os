@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Einrichtung · Digitalmacher-OS</title>
+<link rel="icon" href="/medien/digitalmacher-os-zeichen.svg" type="image/svg+xml">
 <style>
   /* Gestaltung des Herausgebers (Digitalisierungszentrum): Markenfarben, eckige Formen,
      Überschriften in Archivo Black, Text in Public Sans. Beide Schriften frei (OFL), liegen in medien/. */
@@ -27,11 +28,18 @@
   code { background: #eef0f2; padding: 1px 5px; font-size: 13px; }
 
   /* Kopf */
-  .kopf { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--flaeche); border-bottom: 4px solid var(--tuerkis); position: sticky; top: 0; z-index: 5; }
-  .kopf img { height: 34px; width: auto; }
-  .kopf .marke { font-family: var(--titel); font-size: 16px; line-height: 1.1; }
-  .kopf .marke small { display: block; font-family: 'Public Sans', sans-serif; font-weight: 600; font-size: 12px; color: var(--leise); }
+  .kopf { display: flex; align-items: center; gap: 14px; padding: 10px 16px 14px; background: var(--flaeche); position: sticky; top: 0; z-index: 5; }
+  .kopf .logo { height: 40px; width: auto; }
+  .kopf .marke small { display: block; font-family: 'Public Sans', sans-serif; font-weight: 600; font-size: 13px; color: var(--leise); }
   .kopf .verbindung { margin-left: auto; font-size: 12px; color: var(--rot-dunkel); font-weight: 600; }
+  .kopf .ueber { font-size: 13px; font-weight: 600; white-space: nowrap; }
+  /* DZ-Markenbalken nach Corporate Design: Lila, Grün, Rot, Gelb, Türkis, nie gleich breit */
+  .markenbalken { position: absolute; left: 0; right: 0; bottom: 0; display: flex; height: 4px; }
+  .markenbalken i:nth-child(1) { width: 10%; background: var(--lila); }
+  .markenbalken i:nth-child(2) { width: 14%; background: var(--gruen); }
+  .markenbalken i:nth-child(3) { width: 19%; background: var(--rot); }
+  .markenbalken i:nth-child(4) { width: 26%; background: var(--gelb); }
+  .markenbalken i:nth-child(5) { width: 31%; background: var(--tuerkis); }
 
   main { padding: 16px; max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
   .karte { background: var(--flaeche); box-shadow: var(--schatten); padding: 18px 20px; }
@@ -181,9 +189,11 @@
 </head>
 <body>
 <header class="kopf">
-  <img src="/medien/dz-logo.svg" alt="Digitalisierungszentrum">
-  <div class="marke">Digitalmacher-OS<small id="untertitel">Einrichtung deiner Plattform</small></div>
+  <img src="/medien/digitalmacher-os.svg" alt="Digitalmacher-OS" class="logo">
+  <div class="marke"><small id="untertitel">Einrichtung deiner Plattform</small></div>
   <span class="verbindung" id="verbindung"></span>
+  <a class="ueber" href="/ueber" target="_blank" rel="noopener">Über Digitalmacher-OS</a>
+  <div class="markenbalken" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 </header>
 <main>
   <div id="sicherheit"></div>
@@ -198,7 +208,7 @@
       <div id="alle"></div>
     </details>
   </section>
-  <p class="unten">Claude im Chat führt dich, diese Seite zeigt, was gerade zu tun ist. Werte, die du hier eingibst, bleiben auf deinem Rechner. Claude sieht sie nicht.<br>Digitalmacher-OS, herausgegeben vom Digitalisierungszentrum Ulm | Alb-Donau | Biberach. Ohne Gewähr.</p>
+  <p class="unten">Claude im Chat führt dich, diese Seite zeigt, was gerade zu tun ist. Werte, die du hier eingibst, bleiben auf deinem Rechner. Claude sieht sie nicht.<br>Digitalmacher-OS, herausgegeben vom Digitalisierungszentrum Ulm | Alb-Donau | Biberach | Neu-Ulm. Ohne Gewähr. <a href="/ueber" target="_blank" rel="noopener">Mehr dazu</a></p>
 </main>
 <script>
   let ANLEITUNGEN = [];

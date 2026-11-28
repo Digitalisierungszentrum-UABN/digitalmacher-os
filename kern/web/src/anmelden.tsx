@@ -26,7 +26,7 @@ function Rahmen({ profil, children }: { profil: OeffentlichesProfil; children: R
           {profil.rechtliches.impressum && profil.rechtliches.datenschutz ? ' · ' : null}
           {profil.rechtliches.datenschutz ? <a href={profil.rechtliches.datenschutz}>Datenschutz</a> : null}
           {profil.rechtliches.impressum || profil.rechtliches.datenschutz ? ' · ' : null}
-          <Link to="/hinweise">Hinweise</Link>
+          <Link to="/hinweise">Über Digitalmacher-OS</Link>
         </p>
       </div>
     </div>

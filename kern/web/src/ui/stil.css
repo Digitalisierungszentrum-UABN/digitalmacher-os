@@ -164,6 +164,35 @@ a:hover { text-decoration: underline; }
   .k-inhalt { padding: var(--a4); }
 }
 
+/* ---------- Über Digitalmacher-OS (Herausgeber) ----------
+   Feste Farben des Digitalisierungszentrums, unabhängig vom Thema des Unternehmens.
+   Markenbalken nach Corporate Design: Lila, Grün, Rot, Gelb, Türkis, nie gleich breit. */
+
+.k-dz { display: flex; flex-direction: column; gap: var(--a5); }
+.k-dz p { margin: 0 0 var(--a3); }
+.k-dz-kopf { background: var(--flaeche); border: var(--rand); border-radius: var(--radius); box-shadow: var(--schatten); overflow: hidden; }
+.k-dz-markenbalken { display: flex; height: 8px; }
+.k-dz-markenbalken i:nth-child(1) { width: 10%; background: #753088; }
+.k-dz-markenbalken i:nth-child(2) { width: 14%; background: #009878; }
+.k-dz-markenbalken i:nth-child(3) { width: 19%; background: #eb573f; }
+.k-dz-markenbalken i:nth-child(4) { width: 26%; background: #fabc43; }
+.k-dz-markenbalken i:nth-child(5) { width: 31%; background: #24b9ce; }
+.k-dz-kopf-innen { display: flex; gap: var(--a5); align-items: center; flex-wrap: wrap; padding: var(--a5); }
+.k-dz-kopf-innen img { width: 233px; height: auto; max-width: 100%; }
+.k-dz-kopf-innen p { flex: 1; min-width: 240px; margin: 0; font-size: 17px; }
+.k-dz-drei { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--a3); margin-top: var(--a2); }
+.k-dz-drei div { border-top: 5px solid #24b9ce; background: var(--flaeche-2); padding: var(--a3) var(--a4); }
+.k-dz-drei div:nth-child(2) { border-top-color: #fabc43; }
+.k-dz-drei div:nth-child(3) { border-top-color: #009878; }
+.k-dz-drei strong { display: block; margin-bottom: var(--a1); }
+.k-dz-herausgeber { display: flex; gap: var(--a5); align-items: flex-start; flex-wrap: wrap; border-left: 6px solid #24b9ce; }
+.k-dz-herausgeber > img { width: 64px; height: auto; flex: none; }
+.k-dz-herausgeber > div { flex: 1; min-width: 240px; }
+.k-dz-leise { color: var(--text-leise); font-size: 14px; }
+.k-dz-links { display: flex; gap: var(--a2); flex-wrap: wrap; }
+.k-dz-foerderlogos { display: flex; gap: var(--a6); align-items: center; flex-wrap: wrap; margin: var(--a3) 0 var(--a4); padding: var(--a4); background: #fff; border-radius: var(--radius-klein); }
+.k-dz-foerderlogos img { height: 48px; width: auto; max-width: 100%; }
+
 /* ---------- Seite ---------- */
 
 .k-seite-kopf { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--a4); margin-bottom: var(--a6); flex-wrap: wrap; }
