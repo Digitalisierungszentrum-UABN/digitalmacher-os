@@ -9,7 +9,7 @@ betrifft: kern
 ## Worum es geht
 Die bisherige Seite „Hinweise“ heißt jetzt „Über Digitalmacher-OS“. Sie
 zeigt, wer die Vorlage herausgibt und warum, mit Links zum
-Digitalisierungszentrum (Website, Veranstaltungskalender, Beratung), den
+Digitalisierungszentrum (Website, Veranstaltungskalender), den
 Förderern und darunter dem Haftungsausschluss. Erreichbar über den Fuß der
 Plattform und der Anmeldeseite. Der Assistent hat dieselbe Seite und trägt
 das neue Logo von Digitalmacher-OS und den Markenbalken des DZ.
@@ -33,4 +33,4 @@ Aus der Vorlage übernehmen: `kern/web/src/hinweise.tsx`, den Ordner
 ## Prüfung
 - `npm run pruefen` bestanden.
 - Im Fuß der Plattform „Über Digitalmacher-OS“ anklicken: Logo, DZ-Block mit
-  drei Knöpfen und die Förderleiste erscheinen.
+  zwei Knöpfen und die Förderleiste erscheinen.

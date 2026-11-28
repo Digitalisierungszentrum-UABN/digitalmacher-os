@@ -104,7 +104,6 @@ export function Hinweise() {
                   Website des DZ
                 </Extern>
                 <Extern zu={`${DZ}veranstaltungskalender/`}>Veranstaltungskalender</Extern>
-                <Extern zu={`${DZ}weitere-beratungen/`}>Beratung</Extern>
               </div>
             </div>
           </section>
