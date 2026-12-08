@@ -45,6 +45,8 @@ erwarteter Antwort oder ein Eintrag, der vorhanden sein muss.
 
 | Datum | Neuerung | Art |
 |---|---|---|
+| 08.12.2026 | [Aufbau der Module mit Reitern, Einstellungen nur im Admin](2026-12-08-aufbau-der-module.md) | Verbesserung |
+| 08.12.2026 | [Kurzname der Plattform für Server, Backup und Coolify](2026-12-08-kurzname.md) | Verbesserung |
 | 28.11.2026 | [Seite „Über Digitalmacher-OS“ und neues Logo](2026-11-28-ueber-digitalmacher-os.md) | Verbesserung |
 | 28.11.2026 | [Zugänge immer im Assistenten eintragen](2026-11-28-zugaenge-im-assistenten.md) | Verbesserung |
 | 18.11.2026 | [Assistent wird nach der Einrichtung zur Werkstatt](2026-11-18-assistent-als-werkstatt.md) | Verbesserung |

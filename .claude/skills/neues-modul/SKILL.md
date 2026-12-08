@@ -167,9 +167,20 @@ Kurz und in Alltagssprache vorlegen:
 
 - Name, Kennung (`id`), ein Satz Beschreibung
 - Wer darf es benutzen (`standardRollen`)
-- Seiten: was man auf jeder Seite sieht und tun kann
+- **Aufbau** nach `docs/ui-regeln.md` („Aufbau eines Moduls“), als kleine
+  Skizze im Chat und im Assistenten:
+  ```
+  Startseite „Datenschutz“            [Neuer Dienstleister]
+    Reiter: Dienstleister (12) · Verträge · Prüfungen fällig (3)
+    Detailseite je Dienstleister: Angaben, Verträge, Prüfungen
+  Admin → Datenschutz: Prüfintervall, Vorlage für AVV
+  ```
+  Je Reiter ein Satz, was man dort tut. Nie mehrere Bereiche untereinander.
 - Daten: welche Tabellen mit welchen Feldern
-- Einstellungen im Admin-Reiter, falls nötig
+- **Einstellungen:** alles, was festlegt, wie das Modul arbeitet, im
+  Admin-Reiter (`adminReiter`, `web/Einstellungen.tsx`), nur für Admins.
+  Keine Einstellungen im Modul, auch nicht für die Leitung. Gibt es keine,
+  das ausdrücklich sagen.
 - Was es aus den Einstellungen der Plattform liest (`liest`)
 - Verbindungen: welche Schnittstellen es nutzt (`nutzt`) und anbietet
   (`bietetAn`), auf welche Ereignisse es hört (`hoert`) und welche es
@@ -210,7 +221,10 @@ Erst nach Bestätigung bauen. Lieber klein anfangen und erweitern.
   kopiert ihn dort mit „in Zwischenablage kopieren“ und fügt ihn in Coolify
   bei der API unter Environment Variables ein. Nie im Chat, nie zuerst im
   Terminal.
-- Frontend in `web/`: nur Bausteine aus `@kern/ui`. Jede Seite mit `Seite`,
+- Frontend in `web/`: Aufbau wie im bestätigten Plan, Arbeitsbereiche als
+  `Reiter` (gewählter Reiter in der Adresse, Vorbild `module/aufgaben`),
+  Einstellungen nur in `web/Einstellungen.tsx`. Nur Bausteine aus
+  `@kern/ui`. Jede Seite mit `Seite`,
   jede Liste mit Leerzustand, Löschen mit Bestätigung, Speichern unten
   rechts. Texte in Ansprache, Ton und Begriffen aus `gestaltung/unternehmen.md`.
 - `kern/` nicht ändern. Fehlt ein Baustein, anhalten und vorschlagen, ihn

@@ -62,7 +62,7 @@ export default defineModul({
 | `beschreibung` | ja | ein Satz: wofür das Modul da ist. Steht auf der Startseite und in der Modulübersicht |
 | `icon` | ja | Name aus der Icon-Liste des Kerns (`kern/web/src/ui/icons.tsx`) |
 | `standardRollen` | ja | Rollen, die das Modul ohne Einzelfreigabe benutzen dürfen: `team`, `leitung`, `admin` |
-| `adminReiter` | nein | Titel des eigenen Reiters im Admin. Dann ist `web/Einstellungen.tsx` Pflicht |
+| `adminReiter` | nein | Titel des eigenen Reiters im Admin. Dann ist `web/Einstellungen.tsx` Pflicht. Der **einzige** Ort für Einstellungen des Moduls |
 | `liest` | ja | was das Modul aus den Einstellungen der Plattform liest, z. B. `profil.ansprache`, `profil.plattform`, `team`. Leere Liste, wenn nichts |
 | `bietetAn` | nein | Schnittstellen, die das Modul anderen anbietet, mit Beschreibung, Eingabe und Antwort. Siehe „Verbindungen zwischen Modulen“ |
 | `nutzt` | nein | Namen von Schnittstellen anderer Module, die das Modul nutzt, wenn sie installiert sind, z. B. `aufgabe.anlegen` |
@@ -78,7 +78,7 @@ von Frontend und Backend gleichermaßen gelesen.
 
 - Rollen beschreiben Rechte, keine Hierarchie:
   - `team`: Mitarbeitende, die Module benutzen
-  - `leitung`: wie `team`, dazu Auswertungen und Einstellungen, die das Modul ausdrücklich für die Leitung vorsieht
+  - `leitung`: wie `team`, dazu Auswertungen, die das Modul ausdrücklich für die Leitung vorsieht. Einstellungen gibt es nur im Admin
   - `admin`: verwaltet Plattform, Nutzende und Freigaben
 - **Rolle = Voreinstellung, Person = Ausnahme.** `standardRollen` legt fest,
   wer ein Modul benutzen darf. Im Admin kann eine einzelne Person zusätzlich
@@ -106,6 +106,14 @@ von Frontend und Backend gleichermaßen gelesen.
   `useSitzung()`.
 - Texte schreibt Claude nach `gestaltung/unternehmen.md` (Ton, Begriffe)
   fest ins Modul.
+- **Aufbau nach `docs/ui-regeln.md`, „Aufbau eines Moduls“:** Arbeitsbereiche
+  als Reiter, nie untereinander; Einträge auf eigener Detailseite.
+- **Einstellungen nur im Admin-Reiter.** Was festlegt, wie das Modul
+  arbeitet (Kategorien, Vorlagen, Fristen, Schwellwerte, Empfänger, Texte),
+  steht in `web/Einstellungen.tsx` und ist nur für Admins sichtbar. Im Modul
+  selbst gibt es keine Seite, keinen Reiter und keinen Dialog
+  „Einstellungen“, auch nicht für die Leitung. `npm run pruefen` meldet das
+  als Fehler.
 - `web/Einstellungen.tsx` exportiert als `default` den Inhalt des
   Admin-Reiters. Speichern über die API des Moduls.
 

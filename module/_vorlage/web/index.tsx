@@ -3,6 +3,9 @@ import { Route, Routes, useNavigate, useParams } from 'react-router';
 import { api, datumText, Fehlermeldung, Formular, Knopf, Laden, Seite, Tabelle, Textfeld, useBestaetigung, useDaten, useMeldung, useProfil } from '@kern/ui';
 
 // Seiten des Moduls unter /vorlage. Nur Bausteine aus @kern/ui, Daten nur über die API des Moduls.
+// Aufbau nach docs/ui-regeln.md („Aufbau eines Moduls“): Hat das Modul mehr als einen Arbeitsbereich,
+// bekommt jeder einen Reiter (gewählter Reiter in der Adresse, ?ansicht=…), nie untereinander.
+// Vorbild: module/aufgaben/web/index.tsx. Einstellungen nur in web/Einstellungen.tsx (Admin-Reiter).
 
 interface Eintrag {
   id: string;

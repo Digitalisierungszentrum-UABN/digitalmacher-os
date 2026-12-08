@@ -288,6 +288,25 @@ for (const id of alleModule) {
     if (/art\s*=\s*\{?\s*['"]gefahr['"]/.test(text) && !/useBestaetigung/.test(text)) {
       fehler.push(`${rel(datei)}: Knopf mit art="gefahr" ohne useBestaetigung(). Löschen immer mit Bestätigung.`);
     }
+    // Aufbau eines Moduls (docs/ui-regeln.md): Einstellungen nur im Admin-Reiter, Bereiche als Reiter
+    if (!/[\\/]web[\\/]Einstellungen\.tsx$/.test(datei)) {
+      const einstellungen = [
+        ...text.matchAll(/\b(path|titel|zu)\s*[=:]\s*\{?\s*['"`][^'"`]*\beinstellungen\b[^'"`]*['"`]/gi),
+        ...text.matchAll(/>\s*Einstellungen\s*</g),
+      ];
+      for (const t of einstellungen) {
+        fehler.push(
+          `${rel(datei)}:${zeileVon(text, t.index)}: Einstellungen im Modul. Einstellungen gehören nur in den Admin-Reiter des Moduls ` +
+            '(adminReiter im Manifest, web/Einstellungen.tsx), nicht in eine eigene Seite, Route oder einen Reiter im Modul.',
+        );
+      }
+      const abschnitte = (text.match(/<Ueberschrift\b/g) ?? []).length + (text.match(/<Karte\s+titel=/g) ?? []).length;
+      if (abschnitte >= 3 && !/<Reiter\b/.test(text)) {
+        warnungen.push(
+          `${rel(datei)}: ${abschnitte} Abschnitte untereinander, aber keine Reiter. Arbeitsbereiche gehören in Reiter (docs/ui-regeln.md, „Aufbau eines Moduls“).`,
+        );
+      }
+    }
   }
 }
 

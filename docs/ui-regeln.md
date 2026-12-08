@@ -17,7 +17,7 @@ daraus.
 | Baustein | Wofür |
 |---|---|
 | `Seite` | Rahmen jeder Seite: Titel, Kurzbeschreibung, Primäraktion oben rechts |
-| `Reiter` | Unterteilung einer Seite |
+| `Reiter` | Arbeitsbereiche eines Moduls auf einer Seite (siehe „Aufbau eines Moduls“) |
 | `Werkzeugleiste` | Suche, Filter und Aktionen über einer Liste |
 | `Knopf` | jede Schaltfläche, mit `art`: `primaer`, `sekundaer`, `gefahr` |
 | `Tabelle` | Listen mit Suche, Sortierung und Leerzustand |
@@ -57,6 +57,38 @@ Bestätigung), nicht im Modul nachgebaut.
   durchgehend, Begriffe wie dort festgelegt.
 - **Datum** in der Oberfläche als `08.11.2026`, Uhrzeit als `9.30 Uhr`.
 
+## Aufbau eines Moduls
+
+Ein Modul ist leicht zu bedienen, wenn man auf einen Blick sieht, wo man
+ist und was man hier tun kann. Deshalb gilt für jedes Modul dieselbe
+Gliederung:
+
+| Ebene | Was | Baustein |
+|---|---|---|
+| **Startseite des Moduls** | `Seite` mit Titel, einem Satz Beschreibung und der wichtigsten Aktion oben rechts | `Seite` |
+| **Arbeitsbereiche** | je Bereich ein Reiter, z. B. Offen · Mir zugeteilt · Erledigt, oder Verträge · Dienstleister · Prüfungen | `Reiter` |
+| **Einzelner Eintrag** | eigene Detailseite unter `/<modul>/<id>`, mit „zurück“ zur Liste | `Seite` mit `zurueck` |
+| **Anlegen, Bearbeiten** | eigene Seite oder die Detailseite, Speichern unten rechts | `Formular` |
+| **Einstellungen** | **nie im Modul**, nur im Admin-Reiter des Moduls (`web/Einstellungen.tsx`) | `adminReiter` |
+
+Regeln:
+
+- **Nie mehrere Arbeitsbereiche untereinander.** Hat eine Seite mehr als
+  einen Bereich (mehrere Listen, Liste plus Auswertung, mehrere Formulare),
+  bekommt jeder Bereich einen Reiter. Höchstens etwa sechs Reiter; sind es
+  mehr, ist es vermutlich mehr als ein Modul.
+- **Ein Reiter, eine Aufgabe.** Jeder Reiter zeigt eine Liste, eine
+  Auswertung oder ein Formular, nicht alles zusammen.
+- **Der gewählte Reiter steht in der Adresse** (`?ansicht=…`), damit Links
+  und Neuladen dort landen, wo man war.
+- **Zahlen im Reiter** helfen, wenn sie Arbeit anzeigen: „Offen (4)“.
+- **Keine Admin- oder Einstellungs-Reiter im Modul**, auch nicht nur für die
+  Leitung. Alles, was festlegt, wie das Modul arbeitet (Kategorien,
+  Vorlagen, Fristen, Schwellwerte, Empfänger, Texte), gehört in den
+  Admin-Reiter des Moduls. Im Modul steht nur die tägliche Arbeit.
+- Vorbild: das Modul Aufgaben (Reiter Offen, Mir zugeteilt, Erledigt,
+  Detailseite je Aufgabe, Einstellungen im Admin).
+
 ## Design-Tokens
 
 Farben und Logo kommen aus den Einstellungen der Plattform (Admin →
@@ -75,5 +107,7 @@ davon, ändern sich alle Module mit.
 | Leerzustand | `Tabelle` ohne `leer`-Angabe |
 | Löschen mit Bestätigung | `Knopf` mit `art="gefahr"` in einer Datei ohne `useBestaetigung` |
 | Getrennt vom Backend | Zugriff auf `process.env`, Datenbank oder fremde Adressen (`fetch('http`) in `web/` |
+| Einstellungen nur im Admin | Seite, Route, Reiter oder Überschrift „Einstellungen“ in `web/` außerhalb von `Einstellungen.tsx` (Fehler) |
+| Bereiche als Reiter | drei oder mehr Abschnitte (`Ueberschrift`, `Karte titel=`) in einer Datei ohne `Reiter` (Hinweis) |
 
 Eine Regel, die niemand prüft, wird beim dritten Modul gebrochen.
