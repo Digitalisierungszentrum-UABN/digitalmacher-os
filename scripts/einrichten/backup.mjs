@@ -24,6 +24,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { namenHinweis, plattformNamen } from '../lib/kurzname.mjs';
 import { brauche } from '../lib/zugaenge.mjs';
 import { abbrechen, argumente, aufruf, pflicht, warten } from './lib/werkzeug.mjs';
 
@@ -31,7 +32,10 @@ const ZIEL = '/opt/server-starter';
 const VENV = '/opt/server-starter-venv';
 const HOST_VARS = `${ZIEL}/inventory/host_vars/plattform.yml`;
 const SCHLUESSEL = '/root/.ssh/id_ed25519_backup'; // Pfad und Kommentar wie im server-starter (roles/backup)
-const STORAGE_BOX_NAME = 'backup-plattform';
+// Namen aus dem Kurznamen der Plattform (docs/plattform.md), sonst „plattform“. Gleich wie in coolify.mjs.
+const PN = plattformNamen();
+const KURZ = PN.kurz;
+const STORAGE_BOX_NAME = `backup-${KURZ}`;
 
 const befehl = process.argv[2];
 const a = argumente();
@@ -107,7 +111,7 @@ async function datenbankContainer() {
   if (typeof a['db-container'] === 'string') return a['db-container'];
   const basis = `${brauche('COOLIFY_URL').replace(/\/+$/, '')}/api/v1`;
   const dbs = await aufruf(basis, brauche('COOLIFY_TOKEN'), 'GET', '/databases');
-  const db = (Array.isArray(dbs) ? dbs : []).find((d) => d.name === 'plattform-datenbank');
+  const db = (Array.isArray(dbs) ? dbs : []).find((d) => d.name === `${KURZ}-datenbank`);
   return db?.uuid ?? null; // Coolify benennt den Container der Datenbank nach ihrer uuid; null = noch nicht eingerichtet
 }
 
@@ -151,6 +155,7 @@ async function restoreTest({ mitPlattform = true } = {}) {
 switch (befehl) {
   case 'einrichten': {
     brauche('BACKUP_PASSPHRASE');
+    console.log(`${namenHinweis(PN)}: Storage Box ${STORAGE_BOX_NAME}`);
     console.log('▸ Backup-Schlüssel auf dem Server');
     const pubKey = oderAbbrechen(
       fern(`[ -f ${SCHLUESSEL} ] || ssh-keygen -q -t ed25519 -N "" -C "backup@plattform" -f ${SCHLUESSEL}\ncat ${SCHLUESSEL}.pub`),
@@ -158,7 +163,7 @@ switch (befehl) {
     ).split('\n').pop();
 
     const box = await storageBox(pubKey);
-    const repository = `ssh://${box.username}@${box.server}:23/./backups/plattform`;
+    const repository = `ssh://${box.username}@${box.server}:23/./backups/${KURZ}`;
 
     // borg init legt nur das letzte Verzeichnis an. Auf einer neuen Storage Box fehlt „backups“,
     // dann meldet borg „The parent path of the repo directory does not exist“.
@@ -184,7 +189,7 @@ switch (befehl) {
     console.log('▸ Datenbank und Dateien der Plattform suchen');
     const container = await datenbankContainer();
     const volume = oderAbbrechen(
-      fern(`docker volume ls --format '{{.Name}}' | grep -m1 'plattform-dateien' || true`),
+      fern(`docker volume ls --format '{{.Name}}' | grep -m1 '${KURZ}-dateien' || true`),
       'Suche nach dem Volume',
     );
     // Läuft der Container der Datenbank? Vor dem ersten Ausrollen gibt es ihn noch nicht.

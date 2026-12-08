@@ -31,6 +31,7 @@ später Admin → Plattform).
 | | |
 |---|---|
 | Name der Plattform | |
+| Kurzname (technisch) | |
 | Wofür ist sie da (ein Satz) | |
 | Wer nutzt sie | |
 | Ansprache | du / Sie |

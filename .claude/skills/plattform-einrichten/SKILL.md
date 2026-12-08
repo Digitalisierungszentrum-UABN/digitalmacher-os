@@ -187,9 +187,19 @@ Plattform“. Eine Runde, kurz, mit Vorschlägen:
 - Erste Ideen für Module nur **notieren**, nicht vertiefen. Die kommen
   nach der Einrichtung mit `/neues-modul`.
 
-Ergebnis in `docs/plattform.md`, Abschnitt „Vision“. Name und Zweck gehen
-später in die Startwerte (`gestaltung/plattform.json`, Bereich `plattform`).
-Nicht mehr fragen als das: Details klärt `/profil`.
+Aus dem Namen leitest du den **Kurznamen** ab und lässt ihn bestätigen:
+klein, ohne Umlaute und Leerzeichen, Wörter mit Bindestrich, z. B.
+„Dashboard“ → `dashboard`, „Müller intern“ → `mueller-intern`. Damit heißen
+Server, Firewall, Storage Box (`backup-<kurzname>`) und die Teile in Coolify
+(`<kurzname>-datenbank`, `-api`, `-web`, `-dateien`). Die Skripte lesen ihn
+selbst aus `docs/plattform.md`; gib keinen eigenen Namen mit `--name` vor.
+Er wird nachträglich nicht mehr geändert, weil die Skripte Vorhandenes über
+ihn wiederfinden.
+
+Ergebnis in `docs/plattform.md`, Abschnitt „Vision“, mit der Zeile
+„Kurzname (technisch)“. Name und Zweck gehen später in die Startwerte
+(`gestaltung/plattform.json`, Bereich `plattform`). Nicht mehr fragen als
+das: Details klärt `/profil`.
 
 ## Abschnitt 2: Weiche und Ausgangslage
 
@@ -255,7 +265,8 @@ liegen).
 3. Mit der Person Servertyp und Ort festlegen (Ausgabe von `pruefen`,
    günstigster zuerst; 4 GB reichen zum Start). Typen sind nicht immer
    bestellbar, deshalb nie einen Typ aus dem Gedächtnis nehmen. Dann
-   `npm run einrichten:hetzner -- server --name plattform --typ <typ> --ort <ort>`.
+   `npm run einrichten:hetzner -- server --typ <typ> --ort <ort>` (der Server
+   heißt wie der Kurzname aus der Vision; vorher prüfen, dass er dort steht).
    Ohne `--typ` nimmt das Skript den günstigsten bestellbaren.
    Die IP-Adresse in `docs/plattform.md` eintragen.
 
@@ -312,8 +323,9 @@ Später (z. B. bei `/plattform-check`): `npm run einrichten:server-absichern -- 
 
 1. **DNS:** Einträge für Plattform und Coolify auf die IP des Servers.
    Domain bei Hetzner:
-   `npm run einrichten:hetzner -- dns --zone <domain> --name plattform --ip <ip>`
-   und dasselbe für `coolify`. Sonst nach `docs/anleitungen/dns-von-hand.md`.
+   `npm run einrichten:hetzner -- dns --zone <domain> --name <subdomain> --ip <ip>`
+   und dasselbe für `coolify`. Die Subdomain der Plattform mit der Person
+   festlegen, Vorschlag: der Kurzname (z. B. `dashboard.firma.de`). Sonst nach `docs/anleitungen/dns-von-hand.md`.
    Mit `nslookup` prüfen, ob die Einträge wirken.
 2. **Installieren mit erstem Admin:**
    `npm run einrichten:coolify-installieren -- --server <ip> --admin <mail>`.

@@ -2,10 +2,12 @@
 //
 //   npm run einrichten:hetzner -- pruefen
 //   npm run einrichten:hetzner -- ssh-schluessel --datei ~/.ssh/id_ed25519.pub [--name arbeitsrechner]
-//   npm run einrichten:hetzner -- firewall [--name plattform] [--coolify-einrichtung]
-//   npm run einrichten:hetzner -- port-8000-schliessen [--name plattform]
-//   npm run einrichten:hetzner -- server --name plattform [--typ <typ>] [--ort <ort>] [--image ubuntu-24.04] [--ssh-schluessel arbeitsrechner] [--firewall plattform]
-//   npm run einrichten:hetzner -- dns --zone firma.de --name plattform --ip 1.2.3.4
+//   npm run einrichten:hetzner -- firewall [--name <kurzname>] [--coolify-einrichtung]
+//   npm run einrichten:hetzner -- port-8000-schliessen [--name <kurzname>]
+//   npm run einrichten:hetzner -- server [--name <kurzname>] [--typ <typ>] [--ort <ort>] [--image ubuntu-24.04] [--ssh-schluessel arbeitsrechner] [--firewall <kurzname>]
+//   npm run einrichten:hetzner -- dns --zone firma.de --name <subdomain> --ip 1.2.3.4
+//
+// <kurzname>: aus docs/plattform.md (Vision), sonst „plattform“ (scripts/lib/kurzname.mjs).
 //   npm run einrichten:hetzner -- storage-box --name backup [--typ bx11] [--ort fsn1] [--ssh-datei ~/.ssh/id_ed25519.pub]
 //   npm run einrichten:hetzner -- status
 //
@@ -14,6 +16,7 @@
 
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
+import { namenHinweis, plattformNamen } from '../lib/kurzname.mjs';
 import { brauche, passwortErzeugen, setzen } from '../lib/zugaenge.mjs';
 import { abbrechen, argumente, aufruf, pflicht, warten } from './lib/werkzeug.mjs';
 
@@ -22,6 +25,7 @@ const KONSOLE = 'https://api.hetzner.com/v1';
 const token = brauche('HETZNER_TOKEN');
 const cloud = (m, p, d) => aufruf(CLOUD, token, m, p, d);
 const a = argumente();
+const { kurz: KURZ } = plattformNamen(); // Standardname für Server und Firewall
 const befehl = process.argv[2];
 
 const pfad = (p) => p.replace(/^~/, homedir());
@@ -95,7 +99,7 @@ switch (befehl) {
   }
 
   case 'firewall': {
-    const name = a.name ?? 'plattform';
+    const name = a.name ?? KURZ;
     const { firewalls } = await cloud('GET', `/firewalls?name=${encodeURIComponent(name)}`);
     if (firewalls.length) {
       await cloud('POST', `/firewalls/${firewalls[0].id}/actions/set_rules`, { rules: regeln(!!a['coolify-einrichtung']) });
@@ -109,7 +113,7 @@ switch (befehl) {
   }
 
   case 'port-8000-schliessen': {
-    const name = a.name ?? 'plattform';
+    const name = a.name ?? KURZ;
     const { firewalls } = await cloud('GET', `/firewalls?name=${encodeURIComponent(name)}`);
     if (!firewalls.length) abbrechen(`Firewall „${name}“ nicht gefunden.`);
     await cloud('POST', `/firewalls/${firewalls[0].id}/actions/set_rules`, { rules: regeln(false) });
@@ -118,7 +122,8 @@ switch (befehl) {
   }
 
   case 'server': {
-    const name = pflicht(a, 'name', 'plattform');
+    const name = a.name ?? KURZ;
+    if (!a.name) console.log(namenHinweis());
     const { servers } = await cloud('GET', `/servers?name=${encodeURIComponent(name)}`);
     if (servers.length) {
       const s = servers[0];
@@ -141,7 +146,7 @@ switch (befehl) {
       image: a.image ?? 'ubuntu-24.04',
       location: ort ?? 'nbg1',
       ssh_keys: [a['ssh-schluessel'] ?? 'arbeitsrechner'],
-      firewalls: a.firewall === false ? [] : [{ firewall: await firewallId(a.firewall ?? 'plattform') }],
+      firewalls: a.firewall === false ? [] : [{ firewall: await firewallId(a.firewall ?? KURZ) }],
       start_after_create: true,
     });
     await aktionAbwarten(erg.action);
@@ -154,7 +159,7 @@ switch (befehl) {
 
   case 'dns': {
     const zone = pflicht(a, 'zone', 'firma.de');
-    const name = pflicht(a, 'name', 'plattform');
+    const name = pflicht(a, 'name', KURZ);
     const ip = pflicht(a, 'ip', '1.2.3.4');
     const typ = ip.includes(':') ? 'AAAA' : 'A';
     try {

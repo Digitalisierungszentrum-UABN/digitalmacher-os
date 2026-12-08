@@ -16,6 +16,7 @@ import { randomBytes } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { namenHinweis, plattformNamen } from '../lib/kurzname.mjs';
 import { brauche, lesen } from '../lib/zugaenge.mjs';
 import { abbrechen, argumente, aufruf, pflicht, warten } from './lib/werkzeug.mjs';
 
@@ -25,8 +26,12 @@ const api = (m, p, d, geheim) => aufruf(BASIS, token, m, p, d, geheim);
 const a = argumente();
 const befehl = process.argv[2];
 
-const NAMEN = { projekt: 'Plattform', datenbank: 'plattform-datenbank', api: 'plattform-api', web: 'plattform-web', schluessel: 'github-deploy-key' };
-const INTERN_API = 'plattform-api'; // fester interner Name der API im Netz von Coolify
+// Namen aus dem Kurznamen der Plattform (docs/plattform.md, Vision), sonst „plattform“ wie bei älteren
+// Installationen. Die Skripte finden Vorhandenes über diese Namen wieder; backup.mjs nutzt dieselben.
+const PN = plattformNamen();
+const KURZ = PN.kurz;
+const NAMEN = { projekt: PN.gesetzt ? PN.name : 'Plattform', datenbank: `${KURZ}-datenbank`, api: `${KURZ}-api`, web: `${KURZ}-web`, schluessel: 'github-deploy-key' };
+const INTERN_API = NAMEN.api; // interner Name der API im Netz von Coolify
 
 async function finde(liste, name) {
   const eintraege = await api('GET', liste);
@@ -77,6 +82,7 @@ switch (befehl) {
     // 1. Server und Projekt
     const server = (await api('GET', '/servers')).find((s) => (a.server ? s.name === a.server : true));
     if (!server) abbrechen('Kein Server in Coolify gefunden.');
+    console.log(namenHinweis(PN));
     let projekt = await finde('/projects', NAMEN.projekt);
     if (!projekt) projekt = await api('POST', '/projects', { name: NAMEN.projekt, description: 'Digitalmacher-OS' });
     console.log(`✓ Projekt „${NAMEN.projekt}“`);
@@ -202,7 +208,7 @@ switch (befehl) {
       console.log('✓ Volume /data/dateien gibt es schon');
     } else {
       try {
-        await api('POST', `/applications/${uuids.api}/storages`, { type: 'persistent', name: 'plattform-dateien', mount_path: '/data/dateien' });
+        await api('POST', `/applications/${uuids.api}/storages`, { type: 'persistent', name: `${KURZ}-dateien`, mount_path: '/data/dateien' });
         console.log('✓ Volume /data/dateien angelegt');
       } catch (e) {
         if ([409, 422].includes(e.status)) console.log('✓ Volume /data/dateien gibt es schon');

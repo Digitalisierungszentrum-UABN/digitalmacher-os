@@ -34,9 +34,9 @@ server-starter (borgmatic):
 
 | Was | Wie |
 |---|---|
-| Ziel | Hetzner Storage Box (Name `backup-plattform`), Zugriff nur mit einem eigenen Schlüssel des Servers |
+| Ziel | Hetzner Storage Box (Name `backup-<kurzname>`, ältere Installationen `backup-plattform`), Zugriff nur mit einem eigenen Schlüssel des Servers |
 | Datenbank | vor jedem Backup `pg_dump` aus dem Container der Datenbank in Coolify |
-| Dateien | das Volume `plattform-dateien`, dazu `/etc` und `/opt/stacks` |
+| Dateien | das Volume `<kurzname>-dateien`, dazu `/etc` und `/opt/stacks` |
 | Verschlüsselung | Passphrase `BACKUP_PASSPHRASE`, liegt in den Zugängen und **muss im Passwort-Manager liegen** |
 | Zeitpunkt | täglich um 0.30 Uhr, vor den automatischen Updates |
 | Aufbewahrung | 7 tägliche, 4 wöchentliche, 6 monatliche Sicherungen |
