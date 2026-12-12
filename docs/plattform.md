@@ -49,7 +49,7 @@ später Admin → Plattform).
 |---|---|
 | Vorlage | Digitalmacher-OS |
 | Stand der Vorlage beim Anlegen | |
-| Quelle für Neuerungen | `https://github.com/AlexanderNikolausDZ/dz-digitalmacher-os`, Ordner `neuerungen/` |
+| Quelle für Neuerungen | `https://github.com/Digitalisierungszentrum-UABN/digitalmacher-os`, Ordner `neuerungen/` |
 
 ## Konten
 

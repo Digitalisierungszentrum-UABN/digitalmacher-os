@@ -203,7 +203,7 @@ genau zwei Wege, beide laufen über den Kern:
 
 | Weg | Wofür | Beispiel |
 |---|---|---|
-| **Schnittstelle** (`bietetAn`, `nutzt`) | ein Modul fragt ein anderes oder lässt es etwas tun | Datenschutz legt eine Aufgabe an; Vermietung liest die Fahrzeuge aus dem Fuhrpark |
+| **Schnittstelle** (`bietetAn`, `nutzt`) | ein Modul fragt ein anderes oder lässt es etwas tun | Datenschutz legt eine Aufgabe an; Vermietung liest die Fahrzeuge aus dem Fahrzeugstamm |
 | **Ereignis** (`meldet`, `hoert`) | ein Modul sagt Bescheid, dass etwas passiert ist, andere reagieren | Aufgaben meldet „erledigt“, Datenschutz hakt den Prüfpunkt ab |
 
 **Vor jedem neuen Modul `docs/schnittstellen.md` lesen.** Dort stehen alle
