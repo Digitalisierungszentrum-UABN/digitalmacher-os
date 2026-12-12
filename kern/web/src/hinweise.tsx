@@ -95,10 +95,9 @@ export function Hinweise() {
               <h2 className="k-karte-titel">Herausgegeben vom Digitalisierungszentrum Ulm | Alb-Donau | Biberach | Neu-Ulm</h2>
               <p>
                 Das Digitalisierungszentrum unterstützt kleine und mittlere Unternehmen der Region bei der Digitalisierung. Digitalmacher-OS beruht auf den
-                Erfahrungen mit der eigenen Plattform des DZ: Ein kleines Team hat sich damit in wenigen Monaten über ein Dutzend Werkzeuge unter einem Dach
-                gebaut.
+                Erfahrungen mit der eigenen Plattform des DZ, auf der wir viele nützliche Werkzeuge für unsere tägliche Arbeit gebaut haben.
               </p>
-              <p className="k-dz-leise">Mit freundlicher Unterstützung der Innolizer GmbH (Fachbeirat).</p>
+              <p className="k-dz-leise">Unser Dank gilt den Mitgliedern des Fachbeirats: Matthias Rink (Innolizer GmbH) und Sebastian Almer.</p>
               <div className="k-dz-links">
                 <Extern zu={DZ} art="primaer">
                   Website des DZ

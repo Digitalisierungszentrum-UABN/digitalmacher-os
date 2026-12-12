@@ -104,9 +104,36 @@ Das ist eine Empfehlung, kein Supportversprechen.
 ## Herausgeber
 
 Herausgegeben vom Digitalisierungszentrum Ulm | Alb-Donau | Biberach | Neu-Ulm
-([www.dz-uab.de](https://www.dz-uab.de)), mit freundlicher Unterstützung der
-Innolizer GmbH. Die Server- und Sicherheitsschicht kommt aus dem
-[server-starter](https://github.com/Innolizer-GmbH/server-starter).
+([digitalisierungszentrum-uab.de](https://digitalisierungszentrum-uab.de/)).
+Die Server- und Sicherheitsschicht kommt aus dem
+[server-starter](https://github.com/Innolizer-GmbH/server-starter) der
+Innolizer GmbH.
+
+## Dank
+
+Digitalmacher-OS ist nicht allein entstanden. Es gibt die Vorlage, weil
+Menschen und Unternehmen ihre Erfahrungen teilen, offen über Fehler sprechen
+und gemeinsam weiterkommen wollen. Dieser Austausch im Netzwerk des
+Digitalisierungszentrums ist die eigentliche Grundlage für dieses Projekt.
+
+Die Idee stammt aus der eigenen Plattform des DZ, auf der wir viele
+nützliche Werkzeuge für unsere tägliche Arbeit gebaut haben. Die Absicherung
+der Server bringt der server-starter mit, den die Innolizer GmbH offen zur
+Verfügung stellt. Und jeder Testlauf mit Unternehmen hat die Vorlage
+verbessert. Deshalb geben wir Digitalmacher-OS offen weiter: Was hier
+entsteht, soll allen in der Region zugutekommen.
+
+Mein Dank gilt den Mitgliedern unseres Fachbeirats, Matthias Rink (Innolizer
+GmbH) und Sebastian Almer, für die Begleitung. Ebenso danke ich allen, die
+Testläufe gemacht, Rückmeldungen gegeben und Ideen eingebracht haben.
+
+Möglich ist das alles auch durch das Digitalisierungszentrum selbst: getragen
+vom Verein Digitalisierungsregion Ulm | Alb-Donau | Biberach | Neu-Ulm e.V.
+und seinen Mitgliedern, gefördert vom Ministerium für Wirtschaft, Handwerk
+und Tourismus Baden-Württemberg. Für diese Offenheit, den Austausch und
+diesen Rahmen bin ich als Leiter des DZ sehr dankbar.
+
+Alexander Nikolaus, Leiter des Digitalisierungszentrums
 
 ## Haftungsausschluss
 
