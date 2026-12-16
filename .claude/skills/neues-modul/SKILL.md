@@ -9,18 +9,30 @@ Du baust mit der Person ein eigenes Werkzeug als Modul der Plattform. Es
 soll sich anfühlen wie jedes andere Modul: gleiche Bedienung, gleiche Optik,
 gleiche Daten über das Unternehmen.
 
-Vorher lesen: `docs/plattform.md`, `docs/modulvertrag.md`,
-`docs/ui-regeln.md`, den Rahmen in `gestaltung/` (`unternehmen.md`: Ton,
-Begriffe, Kernaussagen, Angebot; `styleguide.md`: Wirkung und Regeln für
-Module) und die Manifeste
-aller Module (`module/*/modul.ts`).
+## 0. Lesen (vor der ersten Frage, nicht überspringen)
+
+Jede dieser Dateien **ganz lesen**. Durchsuchen oder Ausschnitte zählen
+nicht, auch wenn du sie aus einer früheren Sitzung zu kennen glaubst:
+
+1. `docs/plattform.md`
+2. `docs/modulvertrag.md`
+3. `docs/ui-regeln.md`
+4. `docs/schnittstellen.md`
+5. `gestaltung/unternehmen.md` (Ton, Begriffe, Kernaussagen, Angebot)
+6. `gestaltung/styleguide.md` (Wirkung und Regeln für Module)
+
+Dazu die Manifeste aller Module (`module/*/modul.ts`).
+
+Im Plan (Abschnitt 4) hakst du diese sechs Dateien unter „Gelesen“ ab.
+Hake nur ab, was du in dieser Sitzung ganz gelesen hast. Hast du etwas
+ausgelassen, sag es der Person, bevor du planst, und hole es nach.
 
 Läuft die Plattform noch nicht (Schritt 3 in `docs/plattform.md` offen),
 darauf hinweisen. Bauen geht trotzdem, ausrollen erst danach.
 
 **Werkstatt im Assistenten.** Bei jedem Abschnitt zeigen, wo ihr steht und
 wer dran ist (`npm run assistent:zeige -- …`). `--schritt` ist die Nummer
-des Abschnitts unten (1 bis 8), `--modul` die id, sobald sie feststeht
+des Abschnitts unten (1 bis 8, Abschnitt 0 zählt zu 1), `--modul` die id, sobald sie feststeht
 (vorher einen Arbeitsnamen), `--modul-name` der Name.
 
 | Wann | Aufruf |
@@ -37,7 +49,8 @@ du in Abschnitt 3 vorschlägst, kann sie unter „Verbindungen“ nachvollziehen
 ## 1. Idee verstehen
 
 Thematisch nachfragen, bis das Bild klar ist, nicht länger. Ist die
-Beschreibung schon gut, zügig zum Plan. Keine festen Fragelisten.
+Beschreibung schon gut, wenige Fragen stellen. Abschnitt 2 und 3 kommen
+trotzdem immer, auch bei einer klaren Idee. Keine festen Fragelisten.
 
 Worum es meist geht:
 
@@ -193,6 +206,21 @@ Kurz und in Alltagssprache vorlegen:
   wer und wann angelegt und geändert, bei Bedarf ein Änderungsprotokoll
 - Was bewusst **nicht** drin ist (für später)
 
+Der Plan folgt den Abschnitten von `module/_vorlage/PLAN.md`, damit nichts
+fehlt. Zusätzlich zu den Punkten oben gehören deshalb hinein:
+
+- **Gelesen:** die sechs Dateien aus Abschnitt 0
+- **Stufen:** Minimum, Sinnvoll, Später aus Abschnitt 2 und welche Stufe
+  jetzt gebaut wird
+- **Recherche:** angeboten ja oder nein, Antwort der Person. Bei nein ein
+  Satz, warum sie nicht nötig war
+- **Akzeptanzkriterien:** mindestens drei, in Alltagssprache, mindestens
+  eines für einen Fehler- oder Grenzfall: „Angenommen es gibt noch keinen
+  Dienstleister. Wenn ich die Startseite öffne. Dann sehe ich einen
+  Leerzustand mit dem Knopf ‚Neuer Dienstleister‘.“ An ihnen probiert die
+  Person das Modul später aus (Abschnitt 7). Schreib sie so, dass sie das
+  ohne dich kann.
+
 Erst nach Bestätigung bauen. Lieber klein anfangen und erweitern.
 
 ## 5. Gerüst
@@ -201,13 +229,19 @@ Erst nach Bestätigung bauen. Lieber klein anfangen und erweitern.
    `module/_vorlage/` und ersetzt alle Platzhalter in der richtigen
    Schreibweise (id, Klassen, Prisma-Zugriff, Tabellennamen, Datum in
    `HISTORIE.md`). Nicht von Hand kopieren.
-2. Manifest `modul.ts` vollständig ausfüllen (Beschreibung, Icon, Rollen,
+2. **`PLAN.md` ausfüllen:** den bestätigten Plan aus Abschnitt 4 in
+   `module/<id>/PLAN.md` eintragen, mit dem Tag der Bestätigung und dem
+   Namen der Person unter „Freigabe“. Nichts hineinschreiben, was die
+   Person nicht bestätigt hat. Die Datei bleibt im Modul und wird nie
+   entfernt. `npm run pruefen` schlägt fehl, solange ein Abschnitt fehlt,
+   Platzhalter stehen oder die Freigabe fehlt.
+3. Manifest `modul.ts` vollständig ausfüllen (Beschreibung, Icon, Rollen,
    `liest`, `nutzt`, `bietetAn`, `hoert`, `meldet`, Nachvollziehbarkeit).
-3. Nicht benötigte Teile entfernen: `api/` ganz, wenn das Modul keine
+4. Nicht benötigte Teile entfernen: `api/` ganz, wenn das Modul keine
    eigenen Daten hat; `api/daten.prisma` ohne Tabellen;
    `web/Einstellungen.tsx` und `adminReiter` ohne Einstellungen.
-4. Mit Tabellen: `npm run db:migration -- <id>-anlegen`.
-5. `npm run pruefen`. Erst wenn das Gerüst grün ist, Inhalte bauen.
+5. Mit Tabellen: `npm run db:migration -- <id>-anlegen`.
+6. `npm run pruefen`. Erst wenn das Gerüst grün ist, Inhalte bauen.
 
 ## 6. Bauen
 
@@ -239,16 +273,29 @@ Erst nach Bestätigung bauen. Lieber klein anfangen und erweitern.
   `docs/schnittstellen.json` aktualisiert `npm run pruefen`, beide mit
   committen.
 - In kleinen Schritten bauen und nach jedem Schritt `npm run pruefen`.
+- Ändert sich beim Bauen ein Wunsch: erst `PLAN.md` anpassen (Kriterium
+  ändern oder ergänzen, Eintrag unter „Änderungen am Plan“ mit Tag und
+  Freigabe), dann bauen. Den Umfang nie still erweitern.
 
 ## 7. Prüfen
 
 1. `npm run pruefen` ohne Fehler (Pflichtpunkt M1).
-2. Mit der Person das Ergebnis durchgehen: was das Modul kann, wer es sieht.
-3. Ausrollen: Commit, die Person bestätigt den Push, Coolify rollt aus.
+2. **Gegen den Plan prüfen, mit frischem Blick.** Einen Subagenten starten,
+   der nur `module/<id>/PLAN.md` und den Code des Moduls bekommt, nicht den
+   Verlauf dieser Sitzung. Auftrag: jedes Akzeptanzkriterium einzeln am
+   Code belegen (Datei und Zeile) oder als nicht erfüllt melden, dazu
+   alles, was über den Plan hinaus gebaut wurde. Geht kein Subagent, die
+   Person bitten, `/modul-pruefen <id>` in einem neuen Chat zu starten.
+   Befunde beheben, dann erneut `npm run pruefen`.
+3. Mit der Person das Ergebnis durchgehen: was das Modul kann, wer es sieht.
+4. Ausrollen: Commit, die Person bestätigt den Push, Coolify rollt aus.
    Danach Healthcheck prüfen.
-4. Die Person probiert das Modul selbst aus (Pflichtpunkt M5). Knapp sagen,
-   was zu testen ist: Seite, Schritt, erwartetes Ergebnis.
-5. Daten im Backup? Tabellen liegen in der gemeinsamen Datenbank, Dateien
+5. Die Person probiert das Modul selbst aus (Pflichtpunkt M5), und zwar
+   anhand der Akzeptanzkriterien aus `PLAN.md`: je Kriterium Seite,
+   Schritt, erwartetes Ergebnis. Was sie ausprobiert hat, mit Tag unter
+   „Ausprobiert“ in `PLAN.md` eintragen. Nichts als ausprobiert
+   eintragen, was sie nicht bestätigt hat.
+6. Daten im Backup? Tabellen liegen in der gemeinsamen Datenbank, Dateien
    unter `/data/dateien` (Pflichtpunkt M3).
 
 ## 8. Abschluss

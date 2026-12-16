@@ -18,7 +18,19 @@ Alltagssprache erklären.
 
 ## 2. Durchsicht
 
-Lies das Modul vollständig: `modul.ts`, `HISTORIE.md`, `web/`, `api/`.
+Lies das Modul vollständig: `modul.ts`, `PLAN.md`, `HISTORIE.md`, `web/`,
+`api/`.
+
+**Plan** (`PLAN.md`)
+- Jedes Akzeptanzkriterium einzeln: erfüllt (mit Datei und Zeile),
+  nicht erfüllt oder am Code nicht entscheidbar (dann muss die Person es
+  ausprobieren). Nicht aus dem Gedächtnis einer früheren Sitzung urteilen.
+- Wurde etwas gebaut, das nicht im Plan steht oder unter „Nicht enthalten“
+  ausgeschlossen ist?
+- Steht unter „Ausprobiert“ etwas zu jedem Kriterium?
+- Fehlt `PLAN.md`: Module aus der Zeit vor dem Plan haben keinen. Das ist
+  kein Fehler. Keinen Plan nachträglich erfinden. Vor dem nächsten Ausbau
+  vorschlagen, mit der Person einen anzulegen.
 
 **Modulvertrag** (`docs/modulvertrag.md`)
 - Manifest stimmt mit dem überein, was das Modul tut (`liest`,
@@ -50,7 +62,8 @@ Lies das Modul vollständig: `modul.ts`, `HISTORIE.md`, `web/`, `api/`.
 
 Kurz, nach Ampel:
 
-- **Rot:** muss behoben werden (Sicherheit, Vertrag verletzt)
+- **Rot:** muss behoben werden (Sicherheit, Vertrag verletzt,
+  Akzeptanzkriterium nicht erfüllt)
 - **Gelb:** sollte behoben werden (Bedienung, Pflege)
 - **Grün:** in Ordnung
 

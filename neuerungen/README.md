@@ -45,6 +45,7 @@ erwarteter Antwort oder ein Eintrag, der vorhanden sein muss.
 
 | Datum | Neuerung | Art |
 |---|---|---|
+| 16.12.2026 | [Bestätigter Plan mit Akzeptanzkriterien je Modul](2026-12-16-plan-je-modul.md) | Verbesserung |
 | 08.12.2026 | [Aufbau der Module mit Reitern, Einstellungen nur im Admin](2026-12-08-aufbau-der-module.md) | Verbesserung |
 | 08.12.2026 | [Kurzname der Plattform für Server, Backup und Coolify](2026-12-08-kurzname.md) | Verbesserung |
 | 28.11.2026 | [Seite „Über Digitalmacher-OS“ und neues Logo](2026-11-28-ueber-digitalmacher-os.md) | Verbesserung |

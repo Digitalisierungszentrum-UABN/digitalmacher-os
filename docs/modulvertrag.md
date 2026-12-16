@@ -15,6 +15,7 @@ Neue Module entstehen mit `/neues-modul` aus `module/_vorlage/`.
 module/<id>/
   modul.ts               Manifest (Pflicht)
   HISTORIE.md            Änderungshistorie in Alltagssprache (Pflicht)
+  PLAN.md                bestätigter Plan mit Akzeptanzkriterien (bei neuen Modulen)
   web/
     index.tsx            Seiten des Moduls (Pflicht)
     Einstellungen.tsx    Inhalt des Admin-Reiters (nur mit adminReiter)
@@ -398,6 +399,24 @@ Die Historie ist im Modul sichtbar.
 
 Entsperrungen stehen mit Grund ebenfalls dort.
 
+## Plan: `PLAN.md`
+
+Die Historie sagt, was geändert wurde. Der Plan sagt, was gewollt war und
+woran man erkennt, dass es erfüllt ist. Er entsteht in `/neues-modul`,
+sobald die Person den Plan im Chat bestätigt hat, und bleibt im Modul.
+
+- Abschnitte: Gelesen, Worum es geht, Stufen (Minimum, Sinnvoll, Später),
+  Recherche, Nicht enthalten, Akzeptanzkriterien, Freigabe, Ausprobiert,
+  Änderungen am Plan. Vorlage: `module/_vorlage/PLAN.md`.
+- Akzeptanzkriterien in Alltagssprache („Angenommen … Wenn … Dann …“),
+  mindestens drei. An ihnen probiert die Person das Modul aus
+  (Pflichtpunkt M5), und `/modul-pruefen` prüft das Modul dagegen.
+- Ändert sich ein Wunsch, wird erst der Plan angepasst, dann gebaut.
+- Module, die es schon vor dem Plan gab, haben keinen. Für sie wird keiner
+  nachträglich erfunden.
+- Bei gesperrten Modulen gehört `PLAN.md` zur Sperre. „Ausprobiert“ also
+  vor dem Sperren ergänzen.
+
 ## Sperre: `sperre.json`
 
 Ein fertiges Modul kann gesperrt werden, damit es nicht „nebenbei“
@@ -423,6 +442,10 @@ weiterentwickelt wird.
 - `web/index.tsx` vorhanden, `web/Einstellungen.tsx` genau dann, wenn
   `adminReiter` gesetzt ist
 - `HISTORIE.md` vorhanden und nicht leer
+- `PLAN.md`, wenn vorhanden: alle Abschnitte ausgefüllt, keine Platzhalter,
+  die sechs Dateien unter „Gelesen“ abgehakt, mindestens drei
+  Akzeptanzkriterien, Freigabe mit Tag und Name. Geprüft wird die Form,
+  nicht der Inhalt
 - Verbindungen: Schnittstellen und Ereignisse beschrieben und im Backend
   wirklich angeboten oder gehört, keine doppelt, nichts stillschweigend
   inkompatibel geändert

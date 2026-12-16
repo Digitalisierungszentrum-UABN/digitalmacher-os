@@ -2,7 +2,7 @@
 // Eine Regel, die niemand prüft, wird beim dritten Modul gebrochen.
 //
 //  1. Module einsammeln
-//  2. Manifeste, Modulvertrag, Tabellen der Module
+//  2. Manifeste, Modulvertrag, Plan (PLAN.md), Tabellen der Module
 //  3. UI-Regeln in den Modulen (docs/ui-regeln.md)
 //  4. Gesperrte Module unverändert
 //  5. Datenmodell: jede Änderung hat eine Migration
@@ -71,7 +71,47 @@ function pascal(id) {
     .join('');
 }
 
-const iconNamen = [...readFileSync(join(wurzel, 'kern/web/src/ui/icons.tsx'), 'utf8').matchAll(/^ {2}(\w+): '/gm)].map((t) => t[1]);
+const PLAN_GELESEN = ['docs/plattform.md', 'docs/modulvertrag.md', 'docs/ui-regeln.md', 'docs/schnittstellen.md', 'gestaltung/unternehmen.md', 'gestaltung/styleguide.md'];
+const PLAN_ABSCHNITTE = ['## Gelesen', '## Worum es geht', '## Stufen', '### Minimum', '### Sinnvoll', '### Später', '## Recherche', '## Nicht enthalten', '## Akzeptanzkriterien', '## Freigabe'];
+
+/** Ist der Plan eines Moduls ausgefüllt und freigegeben? Prüft die Form, nicht den Inhalt. */
+function planPruefen(text) {
+  const meldungen = [];
+  const zeilen = text.replace(/\r\n/g, '\n').split('\n');
+  const abschnitt = (titel) => {
+    const start = zeilen.findIndex((z) => z.trim() === titel);
+    if (start < 0) return null;
+    const ebene = titel.match(/^#+/)[0].length;
+    const ende = zeilen.findIndex((z, i) => i > start && /^#+ /.test(z) && z.match(/^#+/)[0].length <= ebene);
+    return zeilen.slice(start + 1, ende < 0 ? undefined : ende).join('\n').trim();
+  };
+  for (const titel of PLAN_ABSCHNITTE) {
+    const inhalt = abschnitt(titel);
+    if (inhalt === null) meldungen.push(`Abschnitt „${titel.replace(/^#+ /, '')}“ fehlt.`);
+    else if (!inhalt) meldungen.push(`Abschnitt „${titel.replace(/^#+ /, '')}“ ist leer.`);
+  }
+  if (meldungen.length) return meldungen;
+
+  const platzhalter = [...text.matchAll(/<[^<>\n]{2,}>/g)].map((t) => t[0]);
+  if (platzhalter.length) meldungen.push(`noch nicht ausgefüllt, z. B. ${platzhalter.slice(0, 2).join(' und ')}. Den bestätigten Plan eintragen, dann bauen.`);
+
+  const gelesen = abschnitt('## Gelesen');
+  for (const datei of PLAN_GELESEN) {
+    if (!new RegExp(String.raw`^- \[[xX]\] ` + datei.replace(/[.]/g, String.raw`\.`) + String.raw`\s*$`, 'm').test(gelesen)) {
+      meldungen.push(`${datei} ist unter „Gelesen“ nicht abgehakt. Erst ganz lesen, dann planen.`);
+    }
+  }
+  if (!/^Gebaut wird jetzt:\s*\S/m.test(abschnitt('## Stufen'))) meldungen.push('Unter „Stufen“ fehlt die Zeile „Gebaut wird jetzt: …“.');
+  if (!/^Angeboten:\s*(ja|nein)\b/m.test(abschnitt('## Recherche'))) meldungen.push('Unter „Recherche“ fehlt „Angeboten: ja“ oder „Angeboten: nein“ mit einem Satz dazu.');
+  const kriterien = (abschnitt('## Akzeptanzkriterien').match(/^- AK-\d+:\s*\S/gm) ?? []).length;
+  if (kriterien < 3) meldungen.push(`${kriterien} Akzeptanzkriterien, mindestens drei („- AK-01: Angenommen … Wenn … Dann …“).`);
+  if (!/^Freigegeben am:\s*\d{1,2}\. \S+ \d{4} von \S/m.test(abschnitt('## Freigabe'))) {
+    meldungen.push('Freigabe fehlt („Freigegeben am: 8. November 2026 von <Name>“). Erst nach der Bestätigung der Person bauen.');
+  }
+  return meldungen;
+}
+
+const iconNamen =[...readFileSync(join(wurzel, 'kern/web/src/ui/icons.tsx'), 'utf8').matchAll(/^ {2}(\w+): '/gm)].map((t) => t[1]);
 const alleModule = existsSync(modulOrdner)
   ? readdirSync(modulOrdner, { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith('.')).map((e) => e.name)
   : [];
@@ -114,6 +154,12 @@ for (const id of alleModule) {
   }
   const historie = existsSync(join(ordner, 'HISTORIE.md')) ? readFileSync(join(ordner, 'HISTORIE.md'), 'utf8') : '';
   if (historie && !/^- /m.test(historie)) fehler.push(`${ort}/HISTORIE.md hat noch keinen Eintrag („- <Datum>: …“).`);
+
+  // Plan (docs/modulvertrag.md): Neue Module bringen PLAN.md aus der Vorlage mit. Gibt es ihn, muss er
+  // ausgefüllt und freigegeben sein. Module aus der Zeit vor dem Plan haben keinen und bleiben ausgenommen.
+  const planDatei = join(ordner, 'PLAN.md');
+  if (vorlage && !existsSync(planDatei)) fehler.push(`${ort}/PLAN.md fehlt. Neue Module bekommen ihren Plan aus der Vorlage.`);
+  if (!vorlage && existsSync(planDatei)) for (const meldung of planPruefen(readFileSync(planDatei, 'utf8'))) fehler.push(`${ort}/PLAN.md: ${meldung}`);
 
   // Manifest aus dem Build lesen (nur echte Module; die Vorlage wird nicht gebaut)
   if (!vorlage && apiGebaut) {

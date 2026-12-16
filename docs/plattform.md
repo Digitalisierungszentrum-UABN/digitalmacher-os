@@ -112,7 +112,8 @@ Ein Dienst mit Daten gilt erst als fertig, wenn „Daten im Backup“ und
 
 ## Entscheidungen
 
-Jede Entscheidung mit Datum und einem Satz Begründung.
+Jede Entscheidung mit Datum und einem Satz Begründung. Die Begründung nennt
+auch, was verworfen wurde („Mietserver statt Server im Haus, weil …“).
 
 | Datum | Entscheidung | Begründung |
 |---|---|---|

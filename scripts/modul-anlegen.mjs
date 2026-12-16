@@ -61,5 +61,5 @@ for (const datei of dateien(ziel)) {
 }
 
 console.log(`Modul angelegt: module/${id}`);
-console.log('Als Nächstes: Manifest (modul.ts) ausfüllen, nicht Benötigtes entfernen, dann npm run pruefen.');
+console.log('Als Nächstes: den bestätigten Plan in PLAN.md eintragen, Manifest (modul.ts) ausfüllen, nicht Benötigtes entfernen, dann npm run pruefen.');
 console.log(`Hat das Modul Tabellen: npm run db:migration -- ${id}-anlegen`);

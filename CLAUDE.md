@@ -122,7 +122,8 @@ Runde heraus, wie viel sie weiß, und passe Tiefe und Fachsprache an.
 - **Eigene Werkzeuge sind Module** unter `module/<id>/`, erzeugt mit
   `/neues-modul` aus `module/_vorlage/`. Jedes Modul folgt dem Modulvertrag
   (`docs/modulvertrag.md`): ein Manifest `modul.ts`, Einstellungen im eigenen
-  Admin-Reiter, Änderungshistorie in `HISTORIE.md`.
+  Admin-Reiter, Änderungshistorie in `HISTORIE.md`, bestätigter Plan in
+  `PLAN.md`.
 - **Vor einem neuen Modul und vor jedem Ausbau abgleichen**, ob es das
   schon gibt (`docs/schnittstellen.md`, Abschnitt „Daten der Module“, und
   `module/*/modul.ts`). Das gilt auch, wenn ein Modul nur neue Tabellen oder
@@ -153,6 +154,17 @@ Runde heraus, wie viel sie weiß, und passe Tiefe und Fachsprache an.
 
 ### Arbeitsweise
 - **Erst verstehen, dann bauen.** Interview, Plan, Bestätigung, Umsetzung.
+  Bei Modulen steht der bestätigte Plan mit Akzeptanzkriterien in
+  `module/<id>/PLAN.md`. Ändert sich ein Wunsch: erst den Plan anpassen,
+  dann bauen.
+- **Pflichtlektüre ganz lesen.** Verlangt ein Skill oder diese Datei, etwas
+  vorher zu lesen, dann die ganze Datei, nicht Ausschnitte. Hast du einen
+  Schritt ausgelassen oder abgekürzt, sag es sofort, nicht erst auf
+  Nachfrage.
+- **Entscheidungen mit dem Verworfenen festhalten.** In `docs/plattform.md`
+  unter „Entscheidungen“ nennt die Begründung auch, was nicht gewählt wurde.
+- **Am Ende jeder Sitzung drei Zeilen:** was getan wurde, was entschieden
+  wurde, was die Person noch beantworten oder ausprobieren muss.
 - **Grün ist nicht fertig.** Nach jeder Änderung `npm run pruefen`
   ausführen. Ein erfolgreicher Build beweist nur, dass der Build fertig ist.
   Was die Person ausprobieren soll, knapp benennen (Seite, Schritt,
