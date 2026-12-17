@@ -58,7 +58,7 @@ export function Hinweise() {
             <div className="k-dz-kopf-innen">
               <img src={logo} alt="Digitalmacher-OS" width={233} height={74} />
               <p>
-                Eine offene Vorlage, mit der Unternehmen der Region ihre eigene, sichere Plattform aufbauen und darauf mit KI-Unterstützung eigene Werkzeuge
+                Eine offene Vorlage, mit der Unternehmen der Region ihre eigene Plattform aufbauen und darauf mit KI-Unterstützung eigene Werkzeuge
                 entwickeln.
               </p>
             </div>

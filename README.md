@@ -1,6 +1,6 @@
 # Digitalmacher-OS
 
-Deine eigene, sichere Plattform für Werkzeuge, die du mit KI-Unterstützung
+Deine eigene Plattform für Werkzeuge, die du mit KI-Unterstützung
 selbst baust. Ein Login für dein Team, ein Erscheinungsbild und ein
 Rahmen, nach dem jedes Werkzeug gebaut wird. Jedes neue Werkzeug wird ein
 Modul in derselben Plattform und keine neue Insel.
