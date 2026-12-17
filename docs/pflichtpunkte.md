@@ -9,8 +9,8 @@ jedes Punkts steht in `docs/plattform.md`.
 | **Gelb** | Empfohlen. Überspringen geht, das Risiko wird ausdrücklich bestätigt und mit Datum in `docs/plattform.md` notiert. |
 | **Grün** | Erledigt oder nicht nötig. |
 
-> **Stand:** erste Fassung für die Erprobung. Die Liste wird mit den
-> Erfahrungen aus den ersten Installationen ergänzt. Jeder Punkt nennt, wie
+> **Stand:** erste Fassung. Die Liste wird mit den Erfahrungen aus den
+> Installationen ergänzt. Jeder Punkt nennt, wie
 > er geprüft wird. Eine Prüfung stellt das Ergebnis fest, nicht den Weg.
 
 ## Vor Schritt 1: Planen

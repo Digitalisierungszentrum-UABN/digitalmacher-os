@@ -3,7 +3,7 @@
 Kurze Anleitungen für die Handgriffe, die du selbst machst. Alles andere
 richtet Claude für dich ein. Claude sagt dir, wann welche Anleitung dran ist.
 
-> Bilder und kurze Videos folgen nach der Erprobung.
+> Bilder und kurze Videos folgen.
 
 | Anleitung | Wann |
 |---|---|

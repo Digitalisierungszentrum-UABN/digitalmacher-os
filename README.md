@@ -10,8 +10,10 @@ deinen Konten. Du baust sie mit der Claude-App Schritt für Schritt auf. Claude
 fragt nach, empfiehlt, richtet ein und prüft nach jedem Schritt, ob er
 wirklich funktioniert.
 
-> **Stand:** Vorabversion für die Erprobung. Noch nicht für den produktiven
-> Einsatz freigegeben.
+> **Stand:** Digitalmacher-OS ist jung. Es ist eine frei verfügbare Vorlage
+> mit Anleitung und kein fertiges Softwareprodukt: ein Gerüst, das dein
+> Unternehmen selbst füllt und selbst prüft. Wir freuen uns über
+> Rückmeldungen, damit die Vorlage besser wird.
 
 ## Start hier
 
