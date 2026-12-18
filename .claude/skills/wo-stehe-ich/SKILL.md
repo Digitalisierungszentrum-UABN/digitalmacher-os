@@ -23,7 +23,7 @@ Den Stand den Schritten zuordnen:
 | Schritt | Erledigt, wenn |
 |---|---|
 | 0 Vorbereiten | Repo privat, Arbeitsrechner vollständig (P2, P3) |
-| 1 Planen | Haftungsausschluss bestätigt, Weiche gewählt, Konten angelegt (P1, K1–K4) |
+| 1 Planen | Haftungsausschluss bestätigt, Weiche gewählt, Konten angelegt (P1, K1–K5) |
 | 2 Server | Pflichtpunkte S1–S5 grün |
 | 3 Plattform | Pflichtpunkte L1–L7 und L9 grün |
 | 4 Rahmen | Pflichtpunkte U2 und U3 grün, U1 grün oder bewusst übersprungen |

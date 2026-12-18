@@ -11,7 +11,9 @@ Mit jedem Anbieter, der personenbezogene Daten für dich verarbeitet,
 brauchst du einen Vertrag zur Auftragsverarbeitung (AV-Vertrag). Die meisten
 Anbieter stellen ihn im Kundenkonto bereit.
 
-- [ ] Server (Mietserver-Anbieter)
+- [ ] Server (Mietserver-Anbieter, Pflichtpunkt K5). Bei Hetzner kommt der
+      Vertrag nicht von selbst zustande: im Kundenkonto unter
+      `accounts.hetzner.com/account/dpa` abschließen.
 - [ ] Backup-Ziel (z. B. Speicherplatz bei einem Anbieter)
 - [ ] Mailversand (SMTP-Anbieter)
 - [ ] KI-Anbieter, falls ein Modul personenbezogene Daten an eine KI schickt

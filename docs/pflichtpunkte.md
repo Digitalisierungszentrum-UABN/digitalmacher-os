@@ -29,6 +29,7 @@ jedes Punkts steht in `docs/plattform.md`.
 | K2 | Zugangsdaten liegen in einem Passwort-Manager des Unternehmens, nicht in Dateien oder Chats | rot | Angabe der Person |
 | K3 | Zweite Person kennt den Ablageort der Zugänge (Vertretung) | gelb | Angabe der Person |
 | K4 | Server im Haus: Zugang von außen nur per VPN, keine Portfreigabe | rot | Angabe der Person mit Router-Verantwortlichen, Prüfung von außen in Schritt 2 |
+| K5 | Vertrag zur Auftragsverarbeitung mit dem Anbieter des Servers abgeschlossen (bei Hetzner im Kundenkonto, er kommt nicht von selbst zustande). Server im Haus: nicht nötig | rot | Angabe der Person mit Datum |
 
 ## Nach Schritt 2: Server abgesichert
 

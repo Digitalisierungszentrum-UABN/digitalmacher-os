@@ -23,7 +23,7 @@ export interface Stand {
 
 const SCHRITTE: { nr: string; titel: string; punkte: string[]; skill: string }[] = [
   { nr: '0', titel: 'Vorbereiten', punkte: ['P2', 'P3'], skill: '/plattform-einrichten' },
-  { nr: '1', titel: 'Planen und Konten', punkte: ['P1', 'K1', 'K2', 'K4'], skill: '/plattform-einrichten' },
+  { nr: '1', titel: 'Planen und Konten', punkte: ['P1', 'K1', 'K2', 'K4', 'K5'], skill: '/plattform-einrichten' },
   { nr: '2', titel: 'Server absichern', punkte: ['S1', 'S2', 'S3', 'S4', 'S5'], skill: '/plattform-einrichten' },
   { nr: '3', titel: 'Plattform aufbauen', punkte: ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L9', 'L10'], skill: '/plattform-einrichten' },
   { nr: '4', titel: 'Profil', punkte: ['U2', 'U3'], skill: '/profil' },
@@ -37,6 +37,7 @@ const PUNKTNAMEN: Record<string, string> = {
   K1: 'Konten laufen auf das Unternehmen',
   K2: 'Zugänge im Passwort-Manager',
   K4: 'Server im Haus nur per VPN',
+  K5: 'Vertrag zur Auftragsverarbeitung mit dem Server-Anbieter',
   S1: 'Anmeldung nur per SSH-Schlüssel',
   S2: 'Kein Login als root mit Passwort',
   S3: 'Firewall aktiv',

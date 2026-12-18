@@ -225,7 +225,7 @@ Antworten in `docs/plattform.md` (Steckbrief).
 
 Für jedes Konto: wozu, Empfehlung, ungefähre Kosten (beim Anbieter
 nachsehen), **auf das Unternehmen** anlegen. Zugänge in den
-Passwort-Manager (Pflichtpunkte K1, K2, K3).
+Passwort-Manager (Pflichtpunkte K1, K2, K3, K5).
 
 1. **Hetzner** (bei Mietserver Hetzner): Konto mit Zahlungsmittel. Neukunden
    müssen sich manchmal ausweisen, das dauert. Dann Token nach
@@ -233,6 +233,11 @@ Passwort-Manager (Pflichtpunkte K1, K2, K3).
    Prüfen: `npm run einrichten:hetzner -- pruefen` (zeigt auch, welche
    Servertypen gerade bestellbar sind). Will die Person kein Token: durch
    die Oberfläche von Hetzner führen.
+   **Vertrag zur Auftragsverarbeitung** (Pflichtpunkt K5): Er kommt bei
+   Hetzner nicht von selbst zustande. Die Person schließt ihn im
+   Kundenkonto ab (`accounts.hetzner.com/account/dpa`). Bei einem anderen
+   Anbieter: im Kundenkonto oder beim Support nachfragen. Datum in
+   `docs/plattform.md` eintragen.
 2. **Mailversand (SMTP):** vorhandenes Postfach oder Versanddienst.
    Eintragen: `SMTP_HOST`, `SMTP_PORT`, `SMTP_BENUTZER`, `SMTP_PASSWORT`,
    `SMTP_ABSENDER`. Prüfen: `npm run einrichten:smtp -- --an <adresse>`.

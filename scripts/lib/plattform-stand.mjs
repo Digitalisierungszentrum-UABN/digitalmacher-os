@@ -10,6 +10,7 @@ const PUNKTNAMEN = {
   K1: 'Konten laufen auf das Unternehmen',
   K2: 'Zugänge im Passwort-Manager',
   K4: 'Server im Haus nur per VPN',
+  K5: 'Vertrag zur Auftragsverarbeitung mit dem Server-Anbieter',
   S1: 'Anmeldung nur per SSH-Schlüssel',
   S2: 'Kein Login als root mit Passwort',
   S3: 'Firewall aktiv',
@@ -30,7 +31,7 @@ const PUNKTNAMEN = {
 
 export const ETAPPEN = [
   { id: 'A', titel: 'Vorbereiten und Vision', worum: 'Werkzeuge auf dem Arbeitsrechner, eigenes privates Repo, Name und Zweck der Plattform.', punkte: ['P2', 'P3'], empfohlen: [] },
-  { id: 'B', titel: 'Konten und Zugänge', worum: 'Haftungsausschluss, Konten auf das Unternehmen, Zugänge im Assistenten eintragen und im Passwort-Manager sichern.', punkte: ['P1', 'K1', 'K2', 'K4'], empfohlen: ['K3'] },
+  { id: 'B', titel: 'Konten und Zugänge', worum: 'Haftungsausschluss, Konten auf das Unternehmen, Zugänge im Assistenten eintragen und im Passwort-Manager sichern.', punkte: ['P1', 'K1', 'K2', 'K4', 'K5'], empfohlen: ['K3'] },
   { id: 'C', titel: 'Server', worum: 'Server bei Hetzner anlegen und mit dem server-starter absichern.', punkte: ['S1', 'S2', 'S3', 'S4', 'S5'], empfohlen: ['S6'] },
   { id: 'D', titel: 'Coolify', worum: 'Werkzeug zum Ausrollen installieren, unter eigener Domain per HTTPS.', punkte: ['L3'], empfohlen: [] },
   // Backup gleich nach Coolify, Rahmen und Gestaltung vor dem Ausrollen (17.11.2026). Die Plattform
