@@ -72,9 +72,10 @@ Alle Konten laufen auf das Unternehmen, nicht auf eine Privatperson.
 
 Abgesichert mit dem server-starter, der auf dem Server selbst läuft
 (`npm run einrichten:server-absichern`). Sein Inventar liegt auf dem
-Server unter `/opt/server-starter/inventory/`. Bekannte Abweichung im
-Audit bis zum Coolify-Modus des server-starter: root darf sich per
-Schlüssel anmelden (nur der Schlüssel von Coolify).
+Server unter `/opt/server-starter/inventory/`. Er läuft im Coolify-Modus:
+root darf sich nur aus dem Netz von Coolify per Schlüssel anmelden, von
+außen gar nicht. Welche Version läuft, steht oben in der Spalte „Stand
+server-starter“ und auf dem Server in `/opt/server-starter/.dmos-stand`.
 
 ## Pflichtpunkte
 

@@ -10,7 +10,9 @@ Handgriffe im Browser, die nur du machen kannst.
 ## Vorher
 
 - Coolify ist installiert. Claude hat dir die Adresse gesagt
-  (`http://<server-ip>:8000`).
+  (`http://<server-ip>:8000`). Sie funktioniert nur von dem Rechner aus,
+  an dem du mit Claude arbeitest. Kommt keine Seite, sag es Claude: Dann
+  hat sich deine Internetadresse geändert, und Claude gibt die neue frei.
 - Der DNS-Eintrag für Coolify (z. B. `coolify.firma.de`) zeigt auf den
   Server.
 

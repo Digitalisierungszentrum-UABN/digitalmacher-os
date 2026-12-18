@@ -284,7 +284,9 @@ zweite Sitzung. Nichts aus dem server-starter in dieses Repo kopieren.
 
 1. Kurz erklären, was passiert: Anmeldung nur noch per Schlüssel, ein
    Admin-User für Menschen mit sudo-Passwort, Firewall, Sperre nach
-   Fehl-Logins, automatische Sicherheitsupdates, Kernel-Härtung.
+   Fehl-Logins, automatische Sicherheitsupdates mit Neustart in der Nacht,
+   wenn ein Update ihn braucht, Kernel-Härtung, Docker mit eigener
+   Firewall, wöchentlicher Scan der Container auf bekannte Lücken (Trivy).
 2. Fragen mit Vorgaben, eine Runde:
    - Name des Admin-Users (Vorgabe `admin`)
    - Meldungen bei Problemen: ntfy-Adresse (**Pflicht**, Pflichtpunkt L7:
@@ -305,15 +307,25 @@ zweite Sitzung. Nichts aus dem server-starter in dieses Repo kopieren.
    nicht da). Die Person übernimmt es im Assistenten in den
    Passwort-Manager: `--art du --titel "Passwort sichern" --zugang ADMIN_SUDO_PASSWORT --aufgabe "„in Zwischenablage kopieren“ klicken" --aufgabe "Im Passwort-Manager speichern" --fertig-wenn "Passwort ist gesichert"`.
 4. `npm run einrichten:server-absichern -- absichern --server <ip> [--admin <name>] [--meldungen <url>]`
-   Das Skript überträgt den server-starter in fester Version, installiert
-   Ansible auf dem Server, legt den Admin-User an, **testet den Login vom
-   Arbeitsrechner aus, bevor es weiter absichert**, und läuft dann
-   `site.yml` und das Audit. Bricht es ab, die Meldung lesen; der
-   root-Zugang bleibt bis zum erfolgreichen Login-Test bestehen.
-5. Audit-Ergebnis lesen. **Zwei Abweichungen sind gewollt** (Übergang, bis
-   der server-starter einen Coolify-Modus hat): root darf sich per
-   Schlüssel anmelden, und bei root liegt nach der Installation der
-   Schlüssel von Coolify. Alles andere ist ein echter Befund.
+   Das Skript überträgt den server-starter in der **neuesten
+   Veröffentlichung** (die Version steht in der Ausgabe; eine bestimmte
+   mit `--stand v0.4.0`), installiert Ansible auf dem Server, legt den
+   Admin-User an, **testet den Login vom Arbeitsrechner aus, bevor es
+   weiter absichert**, und läuft dann `site.yml` und das Audit. Bricht es
+   ab, die Meldung lesen; der root-Zugang bleibt bis zum erfolgreichen
+   Login-Test bestehen.
+   Es nutzt den **Coolify-Modus** des server-starter (ab v0.4.0) und folgt
+   dessen Reihenfolge. Nicht dagegen arbeiten: Docker installiert der
+   server-starter, root ist danach von außen gesperrt, die Oberfläche von
+   Coolify (Port 8000) hält die Docker-Firewall zu. Für die Einrichtung
+   gibt das Skript nur die Adresse dieses Arbeitsrechners frei.
+   Verlangt eine neuere Version einen Schalter, den das Skript nicht
+   setzt, bricht der server-starter mit einer Meldung ab. Dann die
+   Hinweise zur Veröffentlichung lesen
+   (`gh release view --repo Innolizer-GmbH/server-starter`) und das Skript
+   daran anpassen, nicht die Prüfung umgehen.
+5. Audit-Ergebnis lesen. Im Coolify-Modus kennt das Audit die Freigabe für
+   root aus dem Netz von Coolify. Was es bemängelt, ist ein echter Befund.
 6. Pflichtpunkte S1 bis S5 eintragen (Prüfung von außen gehört zur
    Ausgabe des Skripts), Stand des server-starter in `docs/plattform.md`.
 
@@ -329,32 +341,33 @@ Später (z. B. bei `/plattform-check`): `npm run einrichten:server-absichern -- 
    Mit `nslookup` prüfen, ob die Einträge wirken.
 2. **Installieren mit erstem Admin:**
    `npm run einrichten:coolify-installieren -- --server <ip> --admin <mail>`.
-   Das Skript setzt den ersten Admin gleich bei der Installation, es gibt
-   also kein offenes Zeitfenster.
+   Das Skript meldet sich als Admin-User an (root ist gesperrt) und setzt
+   den ersten Admin gleich bei der Installation, es gibt also kein offenes
+   Zeitfenster. Docker ist schon da, Coolify lässt es stehen.
+2a. `npm run einrichten:server-absichern -- coolify-anbinden --server <ip>`:
+   Erst jetzt gibt es das Docker-Netz von Coolify. Der server-starter
+   erlaubt root genau von dort per Schlüssel, von außen bleibt root
+   gesperrt. Bei root bleibt nur der Schlüssel von Coolify. Vorher
+   ankündigen (Regel „Nie aussperren“) und an eine zweite offene
+   SSH-Sitzung erinnern. Das Skript prüft danach den Login als Admin.
 3. **Die drei Handgriffe der Person** nach
    `docs/anleitungen/coolify-api-token.md`: anmelden (Zwei-Faktor
    einschalten), Domain für Coolify setzen, API einschalten, Token mit
    7 Tagen Laufzeit erzeugen und als `COOLIFY_URL` und `COOLIFY_TOKEN`
    eintragen. **Sofort prüfen, ob die Anmeldung klappt.** Erscheint statt
    der Anmeldung eine Registrierung, soll sich die Person sofort
-   registrieren.
-4. `npm run einrichten:hetzner -- port-8000-schliessen` (Pflichtpunkt L3).
-4a. `npm run einrichten:server-absichern -- bereinigen --server <ip>`: bei
-   root bleibt nur der Schlüssel von Coolify. Die Person meldet sich ab
-   jetzt nur noch als Admin-User an.
-4b. `npm run einrichten:server-absichern -- root-begrenzen --server <ip>`:
-   root darf sich nur noch aus dem Server selbst anmelden (Coolify aus
-   seinem Container), nicht von außen. Das Skript setzt die Änderung von
-   selbst zurück, falls der Login als Admin danach nicht klappt. Vorher
-   ankündigen (Regel „Nie aussperren“) und an eine zweite offene
-   SSH-Sitzung erinnern. Danach prüfen, ob Coolify den Server erreicht
-   (`npm run einrichten:coolify -- pruefen`).
-4c. `npm run einrichten:server-absichern -- docker-firewall --server <ip>`:
-   Docker umgeht die Firewall des Servers. Ohne diesen Schritt wären die
-   Ports von Coolify (8000, 6001, 6002, 8080) offen, sobald die Firewall
-   bei Hetzner fehlt (anderer Anbieter, Server im Haus). Danach sind nur
-   80 und 443 öffentlich. **Die Firewall bei Hetzner trotzdem nie
-   entfernen.**
+   registrieren. Die Adresse `http://<ip>:8000` ist nur von diesem
+   Arbeitsrechner aus erreichbar. Kommt keine Seite (anderes Netz, neue
+   Adresse vom Anbieter):
+   `npm run einrichten:server-absichern -- dashboard-oeffnen --server <ip>`.
+4. Sobald Coolify unter seiner eigenen Domain per HTTPS antwortet
+   (Pflichtpunkt L3), beides:
+   `npm run einrichten:hetzner -- port-8000-schliessen` und
+   `npm run einrichten:server-absichern -- dashboard-schliessen --server <ip>`.
+   Das zweite nimmt die Freigabe für den Arbeitsrechner in der
+   Docker-Firewall weg. Sie gilt auch dort, wo die Firewall bei Hetzner
+   fehlt (anderer Anbieter, Server im Haus). Danach sind nur 80 und 443
+   öffentlich. **Die Firewall bei Hetzner trotzdem nie entfernen.**
 5. `npm run einrichten:coolify -- pruefen`. Testet auch, ob das Token
    schreiben darf. Fehlt „write“, ein neues Token erzeugen lassen.
 

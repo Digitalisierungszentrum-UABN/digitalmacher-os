@@ -56,7 +56,7 @@ switch (befehl) {
       try {
         await api('POST', `/servers/${server[0].uuid}/validate`, {});
         console.log(`✓ Schlüssel darf schreiben, Server „${server[0].name}“ wird geprüft.`);
-        // Ergebnis der Prüfung abwarten: Erreicht Coolify den Server noch (z. B. nach root-begrenzen)?
+        // Ergebnis der Prüfung abwarten: Erreicht Coolify den Server noch (z. B. nach coolify-anbinden)?
         await warten(15_000);
         const s = await api('GET', `/servers/${server[0].uuid}`);
         const erreichbar = s.settings?.is_reachable ?? s.is_reachable;

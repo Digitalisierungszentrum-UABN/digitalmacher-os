@@ -66,8 +66,10 @@ auf `http://<ip>:8000`. GitHub folgt keinen Weiterleitungen.
 Coolify verbindet sich als root per Schlüssel mit dem eigenen Server. Fehlt
 sein Schlüssel in `/root/.ssh/authorized_keys` oder ist der root-Login ganz
 gesperrt, geht nichts mehr. `npm run einrichten:server-absichern` setzt das
-richtig (root nur per Schlüssel, Schlüssel von root werden nicht geleert).
-Wurde der server-starter anders ausgeführt: → mit
+richtig: Im Coolify-Modus des server-starter darf root sich nur aus dem
+Netz von Coolify per Schlüssel anmelden, und sein Schlüssel bleibt stehen.
+Nach der Installation von Coolify muss dafür einmal `coolify-anbinden`
+laufen. Wurde der server-starter anders ausgeführt: → mit
 `npm run einrichten:server-absichern -- audit --server <ip>` prüfen und den
 Schlüssel von Coolify wiederherstellen (in Coolify unter „Keys & Tokens“ →
 „Private Keys“ liegt er; der öffentliche Teil lässt sich daraus erzeugen).
