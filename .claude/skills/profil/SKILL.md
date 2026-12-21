@@ -35,6 +35,14 @@ Teil von `/plattform-einrichten` (Abschnitt „Rahmen und Gestaltung“), vor
 dem ersten Ausrollen. Assistent dabei:
 `npm run assistent:zeige -- --art claude --etappe F --titel "Rahmen und Gestaltung" --vorschau` beim Arbeiten, `--art frage` mit `--vorschau` beim Abstimmen, `--art du` mit `--aufgabe`, wenn die Person Material in `material/` legen soll
 
+**Die Vorschau zeigt nur, was in den Dateien steht.** Solange
+`gestaltung/thema.css`, `gestaltung/plattform.json` und die Logos nicht
+geschrieben sind, zeigt sie das Grunddesign des Kerns. Deshalb: Den
+Vorschlag zur Gestaltung **nie nur im Chat** machen und dann mit
+`--vorschau` fragen „Passt das?“. Erst den Entwurf schreiben (A3, Schritte
+3 bis 6), dann die Vorschau zeigen und darüber abstimmen. Änderungen der
+Person sofort in die Dateien übernehmen, nicht sammeln.
+
 ### A1. Vorbereiten
 1. `docs/plattform.md` lesen, besonders den Abschnitt **Vision**
    (Plattformname, Zweck, Nutzende, Ansprache).
@@ -50,6 +58,9 @@ dem ersten Ausrollen. Assistent dabei:
 1. Website lesen: Startseite, Impressum, Über uns, Leistungen, Kontakt,
    Datenschutz. Nur Öffentliches.
 2. **Vorschlagsliste** im Chat, gruppiert wie `gestaltung/unternehmen.md`.
+   Nur Unternehmen, Ton und Begriffe; die Gestaltung kommt als Entwurf in
+   die Vorschau (A3), nicht als Tabelle in den Chat. Assistent dabei ohne
+   `--vorschau` (`--art frage --titel "Passt das zu euch?"`).
    Je Angabe: Wert, Quelle, sicher oder vermutet. Leeres offen lassen,
    nichts erfinden.
 3. Mit der Person durchgehen: bestätigen, ändern, streichen. Bei Ansprache,
@@ -92,7 +103,9 @@ Hier entsteht, wie sich die Plattform anfühlt. Nimm dir Zeit dafür.
    passend gebaut werden kann.
 6. **Startwerte schreiben** (für Vorschau und ersten Start), siehe A4.
 7. **Vorschau zeigen** (Assistent mit `--vorschau`, sie aktualisiert sich
-   beim Speichern selbst). Mit der Person durchgehen, zwei, drei Runden
+   beim Speichern selbst), erst wenn Schritte 3 bis 6 geschrieben sind.
+   Selbst einen Blick darauf werfen, bevor du fragst (stimmt Logo, Schrift,
+   Farbe?). Mit der Person durchgehen, zwei, drei Runden
    Feinschliff sind normal. Fragen wie: „Wirkt das wie ihr? Knöpfe eher
    rund oder eckig? Navigation hell oder in eurer Farbe?“
 
