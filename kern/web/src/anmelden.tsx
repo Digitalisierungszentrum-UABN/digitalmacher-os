@@ -52,6 +52,7 @@ export function Anmelden({ profil, onAngemeldet }: { profil: OeffentlichesProfil
         <Text leise>{sie ? 'Geben Sie Ihre Mailadresse ein. Sie erhalten einen Code zum Anmelden.' : 'Gib deine Mailadresse ein. Du bekommst einen Code zum Anmelden.'}</Text>
         <Formular
           speichernText="Code anfordern"
+          warnen={false}
           meldung={false}
           onSpeichern={async () => {
             await api.post('/anmeldung/anfordern', { email });
@@ -73,6 +74,7 @@ export function Anmelden({ profil, onAngemeldet }: { profil: OeffentlichesProfil
       </Hinweis>
       <Formular
         speichernText="Anmelden"
+        warnen={false}
         meldung={false}
         onSpeichern={async () => {
           await api.post('/anmeldung/einloesen', { email, code });

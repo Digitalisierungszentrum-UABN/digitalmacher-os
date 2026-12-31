@@ -108,7 +108,9 @@ von Frontend und Backend gleichermaßen gelesen.
 - Texte schreibt Claude nach `gestaltung/unternehmen.md` (Ton, Begriffe)
   fest ins Modul.
 - **Aufbau nach `docs/ui-regeln.md`, „Aufbau eines Moduls“:** Arbeitsbereiche
-  als Reiter, nie untereinander; Einträge auf eigener Detailseite.
+  als Reiter, nie untereinander; Einträge klappen in der Liste auf, nie auf
+  einer eigenen Seite. Eingaben immer in einem `Formular`: Es hält Speichern
+  in Sicht und warnt vor ungespeicherten Änderungen.
 - **Einstellungen nur im Admin-Reiter.** Was festlegt, wie das Modul
   arbeitet (Kategorien, Vorlagen, Fristen, Schwellwerte, Empfänger, Texte),
   steht in `web/Einstellungen.tsx` und ist nur für Admins sichtbar. Im Modul

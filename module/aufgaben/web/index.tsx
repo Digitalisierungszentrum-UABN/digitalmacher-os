@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Route, Routes, useNavigate, useParams, useSearchParams } from 'react-router';
 import {
   api,
@@ -8,11 +8,13 @@ import {
   Fehlermeldung,
   Formular,
   Hinweis,
+  Karte,
   Knopf,
   Laden,
   Reihe,
   Reiter,
   Seite,
+  Stapel,
   Statusmarke,
   Tabelle,
   Textbereich,
@@ -22,6 +24,7 @@ import {
   useMeldung,
   useProfil,
   useSitzung,
+  useUngespeichert,
   type Spalte,
 } from '@kern/ui';
 
@@ -48,9 +51,8 @@ const heute = () => new Date().toISOString().slice(0, 10);
 export default function Aufgaben() {
   return (
     <Routes>
-      <Route index element={<Liste />} />
-      <Route path="neu" element={<Bearbeiten />} />
-      <Route path=":id" element={<Bearbeiten />} />
+      {/* /aufgaben, /aufgaben/neu und /aufgaben/<id> zeigen dieselbe Seite: Der Eintrag klappt in der Liste auf. */}
+      <Route path=":id?" element={<Liste />} />
     </Routes>
   );
 }
@@ -66,8 +68,19 @@ function Liste() {
   const melden = useMeldung();
   const sie = useProfil().ansprache.form === 'Sie';
   const sitzung = useSitzung();
-  const [adresse, setAdresse] = useSearchParams();
-  const ansicht: Ansicht = ANSICHTEN.find((a) => a === adresse.get('ansicht')) ?? 'offen';
+  const [adresse] = useSearchParams();
+  const ungespeichert = useUngespeichert();
+  const { id } = useParams();
+  const neu = id === 'neu';
+  const gewaehlt = neu ? undefined : daten?.find((a) => a.id === id);
+  // Ein Link auf eine erledigte Aufgabe öffnet gleich den richtigen Reiter.
+  const ansicht: Ansicht = ANSICHTEN.find((a) => a === adresse.get('ansicht')) ?? (gewaehlt?.erledigtAm ? 'erledigt' : 'offen');
+
+  const oeffnen = (ziel: string | null, a: Ansicht = ansicht) => navigieren(`/aufgaben${ziel ? `/${ziel}` : ''}${a === 'offen' ? '' : `?ansicht=${a}`}`);
+  function fertig() {
+    oeffnen(null);
+    void neuLaden();
+  }
 
   const name = (id: string | null) => {
     if (!id) return '–';
@@ -76,6 +89,11 @@ function Liste() {
   };
 
   async function umschalten(a: Aufgabe) {
+    // Die Zeile wechselt den Reiter: vorher zuklappen, dabei nach Ungespeichertem fragen
+    if (a.id === id) {
+      if (!(await ungespeichert.pruefen())) return;
+      oeffnen(null);
+    }
     try {
       const neu = await api.patch<Aufgabe>(`/module/aufgaben/${a.id}`, { erledigt: !a.erledigtAm });
       setDaten((alle) => alle?.map((x) => (x.id === a.id ? neu : x)));
@@ -145,12 +163,15 @@ function Liste() {
   };
 
   const liste = (a: Ansicht) => (
-    <AufgabenTabelle
+    <Tabelle
       zeilen={zeilen[a]}
+      schluessel={(x) => x.id}
       spalten={spalten}
       suche={(x) => `${x.titel} ${x.beschreibung ?? ''} ${name(x.zustaendigId)}`}
-      onZeile={(x) => navigieren(`/aufgaben/${x.id}`)}
-      leer={{ ...leer[a], icon: 'liste', aktion: a === 'offen' && !alle.length ? neueAufgabe : undefined }}
+      leer={{ ...leer[a], icon: 'liste', aktion: a === 'offen' && !alle.length && !neu ? neueAufgabe : undefined }}
+      offen={gewaehlt?.id ?? null}
+      onOffen={(ziel) => oeffnen(ziel)}
+      detail={(x) => <AufgabeFormular aufgabe={x} team={team.daten ?? []} onFertig={fertig} />}
     />
   );
 
@@ -160,123 +181,101 @@ function Liste() {
       beschreibung={sie ? 'Verteilen Sie Aufgaben im Team und behalten Sie im Blick, was offen ist.' : 'Verteile Aufgaben im Team und behalte im Blick, was offen ist.'}
       aktion={neueAufgabe}
     >
-      {laedt && !daten ? <Laden /> : null}
-      {fehler ? <Fehlermeldung fehler={fehler} erneut={neuLaden} /> : null}
-      {daten ? (
-        <Reiter
-          aktiv={ansicht}
-          onWechsel={(id) => setAdresse(id === 'offen' ? {} : { ansicht: id }, { replace: true })}
-          eintraege={[
-            { id: 'offen', titel: `Offen (${zeilen.offen.length})`, inhalt: liste('offen') },
-            { id: 'meine', titel: `Mir zugeteilt (${zeilen.meine.length})`, inhalt: liste('meine') },
-            { id: 'erledigt', titel: 'Erledigt', inhalt: liste('erledigt') },
-          ]}
-        />
-      ) : null}
+      <Stapel>
+        {laedt && !daten ? <Laden /> : null}
+        {fehler ? <Fehlermeldung fehler={fehler} erneut={neuLaden} /> : null}
+        {neu ? (
+          <Karte titel="Neue Aufgabe">
+            <AufgabeFormular team={team.daten ?? []} onFertig={fertig} />
+          </Karte>
+        ) : null}
+        {daten && id && !neu && !gewaehlt ? (
+          <Hinweis ton="warnung" titel="Diese Aufgabe steht nicht mehr in der Liste">
+            <p>Sie wurde gelöscht oder ist schon länger erledigt.</p>
+          </Hinweis>
+        ) : null}
+        {daten ? (
+          <Reiter
+            aktiv={ansicht}
+            onWechsel={(a) => oeffnen(null, a as Ansicht)}
+            eintraege={[
+              { id: 'offen', titel: `Offen (${zeilen.offen.length})`, inhalt: liste('offen') },
+              { id: 'meine', titel: `Mir zugeteilt (${zeilen.meine.length})`, inhalt: liste('meine') },
+              { id: 'erledigt', titel: 'Erledigt', inhalt: liste('erledigt') },
+            ]}
+          />
+        ) : null}
+      </Stapel>
     </Seite>
   );
 }
 
-/** Eine Tabelle je Reiter, gleiche Spalten. */
-function AufgabenTabelle({
-  zeilen,
-  spalten,
-  suche,
-  onZeile,
-  leer,
-}: {
-  zeilen: Aufgabe[];
-  spalten: Spalte<Aufgabe>[];
-  suche: (a: Aufgabe) => string;
-  onZeile: (a: Aufgabe) => void;
-  leer: { titel: string; text: string; icon: string; aktion?: ReactNode };
-}) {
-  return <Tabelle zeilen={zeilen} schluessel={(a) => a.id} suche={suche} onZeileKlick={onZeile} leer={leer} spalten={spalten} />;
-}
-
-function Bearbeiten() {
-  const { id } = useParams();
-  const neu = !id;
-  const vorhanden = useDaten<Aufgabe>(neu ? null : `/module/aufgaben/${id}`);
-  const team = useDaten<Person[]>('/module/aufgaben/team');
-  const navigieren = useNavigate();
+/** Anlegen und Bearbeiten: klappt in der Liste auf bzw. steht beim Anlegen über ihr. */
+function AufgabeFormular({ aufgabe, team, onFertig }: { aufgabe?: Aufgabe; team: Person[]; onFertig: () => void }) {
   const bestaetigen = useBestaetigung();
   const melden = useMeldung();
-
-  const [titel, setTitel] = useState('');
-  const [beschreibung, setBeschreibung] = useState('');
-  const [zustaendigId, setZustaendigId] = useState('');
-  const [faelligAm, setFaelligAm] = useState('');
+  const ungespeichert = useUngespeichert();
+  const [titel, setTitel] = useState(aufgabe?.titel ?? '');
+  const [beschreibung, setBeschreibung] = useState(aufgabe?.beschreibung ?? '');
+  const [zustaendigId, setZustaendigId] = useState(aufgabe?.zustaendigId ?? '');
+  const [faelligAm, setFaelligAm] = useState(aufgabe?.faelligAm?.slice(0, 10) ?? '');
   const [titelFehler, setTitelFehler] = useState<string | undefined>();
 
-  useEffect(() => {
-    const a = vorhanden.daten;
-    if (!a) return;
-    setTitel(a.titel);
-    setBeschreibung(a.beschreibung ?? '');
-    setZustaendigId(a.zustaendigId ?? '');
-    setFaelligAm(a.faelligAm?.slice(0, 10) ?? '');
-  }, [vorhanden.daten]);
-
-  if (!neu && vorhanden.laedt && !vorhanden.daten) return <Laden />;
-  if (vorhanden.fehler) return <Fehlermeldung fehler={vorhanden.fehler} erneut={vorhanden.neuLaden} />;
-
   async function loeschen() {
-    const ja = await bestaetigen({ titel: 'Aufgabe löschen?', text: `„${titel}“ wird endgültig gelöscht.`, bestaetigen: 'Löschen', gefahr: true });
+    if (!aufgabe) return;
+    const ja = await bestaetigen({ titel: 'Aufgabe löschen?', text: `„${aufgabe.titel}“ wird endgültig gelöscht.`, bestaetigen: 'Löschen', gefahr: true });
     if (!ja) return;
-    await api.delete(`/module/aufgaben/${id}`);
-    melden('Gelöscht');
-    navigieren('/aufgaben');
+    try {
+      await api.delete(`/module/aufgaben/${aufgabe.id}`);
+      ungespeichert.verwerfen();
+      melden('Gelöscht');
+      onFertig();
+    } catch (e) {
+      melden(e instanceof Error ? e.message : String(e), 'fehler');
+    }
   }
 
   return (
-    <Seite
-      titel={neu ? 'Neue Aufgabe' : titel || 'Aufgabe'}
-      zurueck={{ zu: '/aufgaben', text: 'Alle Aufgaben' }}
-      aktion={
-        neu ? undefined : (
-          <Reihe>
-            <Knopf art="gefahr" icon="muell" onClick={() => void loeschen()}>
-              Löschen
-            </Knopf>
-          </Reihe>
-        )
-      }
+    <Formular
+      onAbbrechen={onFertig}
+      onSpeichern={async () => {
+        if (!titel.trim()) {
+          setTitelFehler('Bitte einen Titel eingeben.');
+          throw new Error('Der Titel fehlt.');
+        }
+        setTitelFehler(undefined);
+        const daten = { titel, beschreibung, zustaendigId: zustaendigId || null, faelligAm: faelligAm || null };
+        if (aufgabe) await api.patch(`/module/aufgaben/${aufgabe.id}`, daten);
+        else await api.post('/module/aufgaben', daten);
+        onFertig();
+      }}
     >
-      <Formular
-        onAbbrechen={() => navigieren('/aufgaben')}
-        onSpeichern={async () => {
-          if (!titel.trim()) {
-            setTitelFehler('Bitte einen Titel eingeben.');
-            throw new Error('Der Titel fehlt.');
-          }
-          setTitelFehler(undefined);
-          const daten = { titel, beschreibung, zustaendigId: zustaendigId || null, faelligAm: faelligAm || null };
-          if (neu) await api.post('/module/aufgaben', daten);
-          else await api.patch(`/module/aufgaben/${id}`, daten);
-          navigieren('/aufgaben');
-        }}
-      >
-        {vorhanden.daten?.herkunft ? (
-          <Hinweis titel={`Angelegt aus dem Modul ${vorhanden.daten.herkunft}`}>
-            {vorhanden.daten.herkunftLink ? (
-              <Knopf art="sekundaer" zu={vorhanden.daten.herkunftLink} icon="pfeilRechts">
-                Zur Quelle
-              </Knopf>
-            ) : null}
-          </Hinweis>
-        ) : null}
-        <Textfeld label="Titel" pflicht wert={titel} onAendern={setTitel} fehler={titelFehler} autoFokus={neu} />
-        <Textbereich label="Beschreibung" wert={beschreibung} onAendern={setBeschreibung} />
-        <Auswahl
-          label="Zuständig"
-          wert={zustaendigId}
-          onAendern={setZustaendigId}
-          leerText="Noch niemand"
-          optionen={(team.daten ?? []).map((p) => ({ wert: p.id, text: p.name || p.email }))}
-        />
-        <Datum label="Fällig am" wert={faelligAm} onAendern={setFaelligAm} />
-      </Formular>
-    </Seite>
+      {aufgabe?.herkunft ? (
+        <Hinweis titel={`Angelegt aus dem Modul ${aufgabe.herkunft}`}>
+          {aufgabe.herkunftLink ? (
+            <Knopf art="sekundaer" zu={aufgabe.herkunftLink} icon="pfeilRechts">
+              Zur Quelle
+            </Knopf>
+          ) : null}
+        </Hinweis>
+      ) : null}
+      <Textfeld label="Titel" pflicht wert={titel} onAendern={setTitel} fehler={titelFehler} autoFokus={!aufgabe} />
+      <Auswahl
+        label="Zuständig"
+        wert={zustaendigId}
+        onAendern={setZustaendigId}
+        leerText="Noch niemand"
+        optionen={team.map((p) => ({ wert: p.id, text: p.name || p.email }))}
+      />
+      <Datum label="Fällig am" wert={faelligAm} onAendern={setFaelligAm} />
+      <Textbereich label="Beschreibung" wert={beschreibung} onAendern={setBeschreibung} />
+      {aufgabe ? (
+        <Reihe>
+          <Knopf klein art="gefahr" icon="muell" onClick={() => void loeschen()}>
+            Löschen
+          </Knopf>
+        </Reihe>
+      ) : null}
+    </Formular>
   );
 }

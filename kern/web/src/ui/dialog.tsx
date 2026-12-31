@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { UngespeichertProvider } from './ungespeichert';
 
 // ---------- Bestätigung ----------
 
@@ -7,6 +8,8 @@ export interface BestaetigungFrage {
   text: string;
   /** Beschriftung des bestätigenden Knopfs, z. B. „Löschen“ */
   bestaetigen?: string;
+  /** Beschriftung des anderen Knopfs, sonst „Abbrechen“ */
+  abbrechen?: string;
   /** Roter Knopf für Handlungen, die sich nicht rückgängig machen lassen */
   gefahr?: boolean;
 }
@@ -37,6 +40,18 @@ export function DialogProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const verlassenFragen = useCallback(
+    () =>
+      fragen({
+        titel: 'Änderungen nicht gespeichert',
+        text: 'Auf dieser Seite gibt es Änderungen, die noch nicht gespeichert sind. Ohne Speichern gehen sie verloren.',
+        bestaetigen: 'Ohne Speichern weiter',
+        abbrechen: 'Weiter bearbeiten',
+        gefahr: true,
+      }),
+    [fragen],
+  );
+
   useEffect(() => {
     if (frage && dialog.current && !dialog.current.open) dialog.current.showModal();
   }, [frage]);
@@ -50,7 +65,7 @@ export function DialogProvider({ children }: { children: ReactNode }) {
   return (
     <BestaetigungKontext.Provider value={fragen}>
       <MeldungProvider>
-        {children}
+        <UngespeichertProvider fragen={verlassenFragen}>{children}</UngespeichertProvider>
         <dialog ref={dialog} className="k-dialog" onCancel={() => schliessen(false)} aria-labelledby="k-dialog-titel">
           {frage ? (
             <>
@@ -62,7 +77,7 @@ export function DialogProvider({ children }: { children: ReactNode }) {
               </div>
               <div className="k-dialog-aktionen">
                 <button type="button" className="k-knopf k-knopf-sekundaer" onClick={() => schliessen(false)} autoFocus>
-                  Abbrechen
+                  {frage.abbrechen ?? 'Abbrechen'}
                 </button>
                 <button type="button" className={`k-knopf ${frage.gefahr ? 'k-knopf-gefahr' : 'k-knopf-primaer'}`} onClick={() => schliessen(true)}>
                   {frage.bestaetigen ?? 'Bestätigen'}

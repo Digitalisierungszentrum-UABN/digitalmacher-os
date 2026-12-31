@@ -185,7 +185,7 @@ Kurz und in Alltagssprache vorlegen:
   ```
   Startseite „Datenschutz“            [Neuer Dienstleister]
     Reiter: Dienstleister (12) · Verträge · Prüfungen fällig (3)
-    Detailseite je Dienstleister: Angaben, Verträge, Prüfungen
+    Dienstleister klappt in der Liste auf: Angaben, Verträge, Prüfungen
   Admin → Datenschutz: Prüfintervall, Vorlage für AVV
   ```
   Je Reiter ein Satz, was man dort tut. Nie mehrere Bereiche untereinander.
@@ -257,6 +257,8 @@ Erst nach Bestätigung bauen. Lieber klein anfangen und erweitern.
   Terminal.
 - Frontend in `web/`: Aufbau wie im bestätigten Plan, Arbeitsbereiche als
   `Reiter` (gewählter Reiter in der Adresse, Vorbild `module/aufgaben`),
+  Einträge klappen in der Liste auf (`Tabelle` mit `detail`), nie auf einer
+  eigenen Seite, Eingaben immer in einem `Formular`,
   Einstellungen nur in `web/Einstellungen.tsx`. Nur Bausteine aus
   `@kern/ui`. Jede Seite mit `Seite`,
   jede Liste mit Leerzustand, Löschen mit Bestätigung, Speichern unten

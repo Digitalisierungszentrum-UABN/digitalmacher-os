@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Route, Routes, useNavigate, useParams } from 'react-router';
-import { api, datumText, Fehlermeldung, Formular, Knopf, Laden, Seite, Tabelle, Textfeld, useBestaetigung, useDaten, useMeldung, useProfil } from '@kern/ui';
+import { api, datumText, Fehlermeldung, Formular, Karte, Knopf, Laden, Reihe, Seite, Stapel, Tabelle, Textfeld, useBestaetigung, useDaten, useMeldung, useProfil, useUngespeichert } from '@kern/ui';
 
 // Seiten des Moduls unter /vorlage. Nur Bausteine aus @kern/ui, Daten nur über die API des Moduls.
 // Aufbau nach docs/ui-regeln.md („Aufbau eines Moduls“): Hat das Modul mehr als einen Arbeitsbereich,
 // bekommt jeder einen Reiter (gewählter Reiter in der Adresse, ?ansicht=…), nie untereinander.
+// Einträge klappen in der Liste auf (Tabelle mit detail), nie auf einer eigenen Seite.
 // Vorbild: module/aufgaben/web/index.tsx. Einstellungen nur in web/Einstellungen.tsx (Admin-Reiter).
 
 interface Eintrag {
@@ -16,9 +17,8 @@ interface Eintrag {
 export default function Vorlage() {
   return (
     <Routes>
-      <Route index element={<Liste />} />
-      <Route path="neu" element={<Bearbeiten />} />
-      <Route path=":id" element={<Bearbeiten />} />
+      {/* Liste, /neu und /<id> zeigen dieselbe Seite: Der Eintrag klappt in der Liste auf. */}
+      <Route path=":id?" element={<Liste />} />
     </Routes>
   );
 }
@@ -26,6 +26,12 @@ export default function Vorlage() {
 function Liste() {
   const { daten, laedt, fehler, neuLaden } = useDaten<Eintrag[]>('/module/vorlage');
   const navigieren = useNavigate();
+  const { id } = useParams();
+  const neu = id === 'neu';
+  function fertig() {
+    navigieren('/vorlage');
+    void neuLaden();
+  }
   const sie = useProfil().ansprache.form === 'Sie';
 
   return (
@@ -38,78 +44,71 @@ function Liste() {
         </Knopf>
       }
     >
-      {laedt && !daten ? <Laden /> : null}
-      {fehler ? <Fehlermeldung fehler={fehler} erneut={neuLaden} /> : null}
-      {daten ? (
-        <Tabelle
-          zeilen={daten}
-          schluessel={(e) => e.id}
-          suche={(e) => e.name}
-          onZeileKlick={(e) => navigieren(`/vorlage/${e.id}`)}
-          leer={{
-            titel: 'Noch keine Einträge',
-            text: sie ? 'Legen Sie den ersten Eintrag an.' : 'Lege den ersten Eintrag an.',
-            aktion: (
-              <Knopf art="primaer" icon="plus" zu="/vorlage/neu">
-                Neuer Eintrag
-              </Knopf>
-            ),
-          }}
-          spalten={[
-            { titel: 'Name', wert: (e) => e.name, sortieren: (e) => e.name },
-            { titel: 'Angelegt', wert: (e) => datumText(e.erstelltAm), sortieren: (e) => e.erstelltAm },
-          ]}
-        />
-      ) : null}
+      <Stapel>
+        {laedt && !daten ? <Laden /> : null}
+        {fehler ? <Fehlermeldung fehler={fehler} erneut={neuLaden} /> : null}
+        {neu ? (
+          <Karte titel="Neuer Eintrag">
+            <EintragFormular onFertig={fertig} />
+          </Karte>
+        ) : null}
+        {daten ? (
+          <Tabelle
+            zeilen={daten}
+            schluessel={(e) => e.id}
+            suche={(e) => e.name}
+            leer={{ titel: 'Noch keine Einträge', text: sie ? 'Legen Sie den ersten Eintrag an.' : 'Lege den ersten Eintrag an.' }}
+            spalten={[
+              { titel: 'Name', wert: (e) => e.name, sortieren: (e) => e.name },
+              { titel: 'Angelegt', wert: (e) => datumText(e.erstelltAm), sortieren: (e) => e.erstelltAm },
+            ]}
+            offen={neu ? null : (id ?? null)}
+            onOffen={(ziel) => navigieren(ziel ? `/vorlage/${ziel}` : '/vorlage')}
+            detail={(e) => <EintragFormular eintrag={e} onFertig={fertig} />}
+          />
+        ) : null}
+      </Stapel>
     </Seite>
   );
 }
 
-function Bearbeiten() {
-  const { id } = useParams();
-  const neu = !id;
-  const vorhanden = useDaten<Eintrag>(neu ? null : `/module/vorlage/${id}`);
-  const navigieren = useNavigate();
+/** Anlegen und Bearbeiten. Speichern, Warnung vor ungespeicherten Änderungen und Strg+S bringt Formular mit. */
+function EintragFormular({ eintrag, onFertig }: { eintrag?: Eintrag; onFertig: () => void }) {
   const bestaetigen = useBestaetigung();
   const melden = useMeldung();
-  const [name, setName] = useState('');
-
-  useEffect(() => {
-    if (vorhanden.daten) setName(vorhanden.daten.name);
-  }, [vorhanden.daten]);
-
-  if (!neu && vorhanden.laedt && !vorhanden.daten) return <Laden />;
-  if (vorhanden.fehler) return <Fehlermeldung fehler={vorhanden.fehler} erneut={vorhanden.neuLaden} />;
+  const ungespeichert = useUngespeichert();
+  const [name, setName] = useState(eintrag?.name ?? '');
 
   async function loeschen() {
-    if (!(await bestaetigen({ titel: 'Eintrag löschen?', text: `„${name}“ wird endgültig gelöscht.`, bestaetigen: 'Löschen', gefahr: true }))) return;
-    await api.delete(`/module/vorlage/${id}`);
-    melden('Gelöscht');
-    navigieren('/vorlage');
+    if (!eintrag) return;
+    if (!(await bestaetigen({ titel: 'Eintrag löschen?', text: `„${eintrag.name}“ wird endgültig gelöscht.`, bestaetigen: 'Löschen', gefahr: true }))) return;
+    try {
+      await api.delete(`/module/vorlage/${eintrag.id}`);
+      ungespeichert.verwerfen();
+      melden('Gelöscht');
+      onFertig();
+    } catch (e) {
+      melden(e instanceof Error ? e.message : String(e), 'fehler');
+    }
   }
 
   return (
-    <Seite
-      titel={neu ? 'Neuer Eintrag' : name || 'Eintrag'}
-      zurueck={{ zu: '/vorlage', text: 'Alle Einträge' }}
-      aktion={
-        neu ? undefined : (
-          <Knopf art="gefahr" icon="muell" onClick={() => void loeschen()}>
+    <Formular
+      onAbbrechen={onFertig}
+      onSpeichern={async () => {
+        if (eintrag) await api.patch(`/module/vorlage/${eintrag.id}`, { name });
+        else await api.post('/module/vorlage', { name });
+        onFertig();
+      }}
+    >
+      <Textfeld label="Name" pflicht wert={name} onAendern={setName} autoFokus={!eintrag} />
+      {eintrag ? (
+        <Reihe>
+          <Knopf klein art="gefahr" icon="muell" onClick={() => void loeschen()}>
             Löschen
           </Knopf>
-        )
-      }
-    >
-      <Formular
-        onAbbrechen={() => navigieren('/vorlage')}
-        onSpeichern={async () => {
-          if (neu) await api.post('/module/vorlage', { name });
-          else await api.patch(`/module/vorlage/${id}`, { name });
-          navigieren('/vorlage');
-        }}
-      >
-        <Textfeld label="Name" pflicht wert={name} onAendern={setName} autoFokus={neu} />
-      </Formular>
-    </Seite>
+        </Reihe>
+      ) : null}
+    </Formular>
   );
 }

@@ -4,11 +4,13 @@ import { plattformName } from '@kern/vertrag';
 import { MODULE } from './module';
 import { Icon } from './ui/icons';
 import { useProfil, useSitzung, useSitzungSteuerung } from './ui/kontext';
+import { useUngespeichert } from './ui/ungespeichert';
 
 /** Hülle der angemeldeten Plattform: Navigation, Inhalt, Fuß mit Betreiber und Hinweisen. */
 export function Shell() {
   const sitzung = useSitzung();
   const { abmelden } = useSitzungSteuerung();
+  const ungespeichert = useUngespeichert();
   const profil = useProfil();
   const [menueOffen, setMenueOffen] = useState(false);
   const ort = useLocation();
@@ -58,7 +60,7 @@ export function Shell() {
           <div style={{ marginBottom: 8, overflow: 'hidden', textOverflow: 'ellipsis' }} title={sitzung.email}>
             {sitzung.name || sitzung.email}
           </div>
-          <button type="button" className="k-knopf k-knopf-leise k-knopf-klein" onClick={() => void abmelden()}>
+          <button type="button" className="k-knopf k-knopf-leise k-knopf-klein" onClick={() => void ungespeichert.pruefen().then((weiter) => (weiter ? abmelden() : undefined))}>
             <Icon name="abmelden" groesse={16} />
             Abmelden
           </button>

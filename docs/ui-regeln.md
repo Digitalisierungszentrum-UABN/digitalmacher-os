@@ -20,11 +20,12 @@ daraus.
 | `Reiter` | Arbeitsbereiche eines Moduls auf einer Seite (siehe „Aufbau eines Moduls“) |
 | `Werkzeugleiste` | Suche, Filter und Aktionen über einer Liste |
 | `Knopf` | jede Schaltfläche, mit `art`: `primaer`, `sekundaer`, `gefahr` |
-| `Tabelle` | Listen mit Suche, Sortierung und Leerzustand |
-| `Formular` | Eingaben mit Speichern unten rechts und Fehlermeldungen je Feld |
+| `Tabelle` | Listen mit Suche, Sortierung und Leerzustand. Mit `detail` klappt ein Eintrag unter seiner Zeile auf |
+| `Formular` | Eingaben mit Speichern unten rechts (immer sichtbar), Fehlermeldungen je Feld und Warnung vor ungespeicherten Änderungen |
 | `Textfeld`, `Textbereich`, `Auswahl`, `Datum`, `Haken`, `Datei` | Felder im Formular |
 | `Leerzustand` | was zu sehen ist, wenn es noch nichts gibt, mit Erklärung und nächstem Schritt |
 | `useBestaetigung()` | Bestätigungsdialog, z. B. vor dem Löschen |
+| `useUngespeichert()` | nur für Sonderfälle: `verwerfen()` nach dem Löschen, `pruefen()` vor dem Schließen eines Bereichs |
 | `Statusmarke` | Zustand eines Eintrags (z. B. offen, erledigt), mit `ton`: `neutral`, `gut`, `warnung`, `fehler` |
 | `Laden` | Ladezustand |
 | `Fehlermeldung` | Fehler mit Erklärung in Alltagssprache |
@@ -41,8 +42,19 @@ Bestätigung), nicht im Modul nachgebaut.
 
 - **Jede Seite** beginnt mit `Seite`: Titel, ein Satz Beschreibung, höchstens
   eine Primäraktion oben rechts.
-- **Speichern** steht immer unten rechts im Formular. Abbrechen links daneben
-  als `sekundaer`.
+- **Volle Breite:** Seiten, Reiter und Listen nutzen den ganzen Platz neben
+  der Navigation. Kurze Felder stehen auf breiten Bildschirmen nebeneinander.
+  Das macht der Kern, Module begrenzen nichts.
+- **Listen klappen nach unten auf.** Ein Klick auf eine Zeile öffnet den
+  Eintrag direkt darunter (`Tabelle` mit `detail`), die Liste bleibt stehen.
+  Nie eine andere Seite, nie ein neues Fenster. Höchstens ein Eintrag ist offen.
+- **Speichern** steht immer unten rechts im Formular und ist immer zu sehen:
+  Die Leiste läuft beim Scrollen am unteren Rand mit. Strg+S speichert auch.
+  Abbrechen links daneben als `sekundaer`.
+- **Ungespeicherte Änderungen** gehen nie still verloren. Vor dem Wechsel der
+  Seite oder des Reiters, vor dem Zuklappen, Abbrechen und Abmelden fragt die
+  Plattform nach, beim Schließen des Tabs der Browser. `Formular` bringt das
+  mit. Eingaben gehören deshalb immer in ein `Formular`.
 - **Löschen** immer mit Bestätigung (`useBestaetigung`), Knopf mit
   `art="gefahr"`. Der Dialog nennt, was gelöscht wird.
 - **Listen** haben immer einen Leerzustand mit Erklärung und dem nächsten
@@ -67,8 +79,9 @@ Gliederung:
 |---|---|---|
 | **Startseite des Moduls** | `Seite` mit Titel, einem Satz Beschreibung und der wichtigsten Aktion oben rechts | `Seite` |
 | **Arbeitsbereiche** | je Bereich ein Reiter, z. B. Offen · Mir zugeteilt · Erledigt, oder Verträge · Dienstleister · Prüfungen | `Reiter` |
-| **Einzelner Eintrag** | eigene Detailseite unter `/<modul>/<id>`, mit „zurück“ zur Liste | `Seite` mit `zurueck` |
-| **Anlegen, Bearbeiten** | eigene Seite oder die Detailseite, Speichern unten rechts | `Formular` |
+| **Einzelner Eintrag** | klappt in der Liste unter seiner Zeile auf; die Adresse `/<modul>/<id>` öffnet ihn dort | `Tabelle` mit `detail`, `offen`, `onOffen` |
+| **Bearbeiten** | im aufgeklappten Eintrag | `Formular` |
+| **Anlegen** | über der Liste auf derselben Seite, Adresse `/<modul>/neu` | `Formular` in einer `Karte` |
 | **Einstellungen** | **nie im Modul**, nur im Admin-Reiter des Moduls (`web/Einstellungen.tsx`) | `adminReiter` |
 
 Regeln:
@@ -87,7 +100,7 @@ Regeln:
   Vorlagen, Fristen, Schwellwerte, Empfänger, Texte), gehört in den
   Admin-Reiter des Moduls. Im Modul steht nur die tägliche Arbeit.
 - Vorbild: das Modul Aufgaben (Reiter Offen, Mir zugeteilt, Erledigt,
-  Detailseite je Aufgabe, Einstellungen im Admin).
+  Aufgaben klappen in der Liste auf, Einstellungen im Admin).
 
 ## Design-Tokens
 
@@ -105,6 +118,7 @@ davon, ändern sich alle Module mit.
 | Keine eigenen Farben | Farbwerte wie `#1a2b3c`, `rgb(`, `hsl(` in Moduldateien |
 | Kein eigenes Layout | `style=` und eigene `.css`-Dateien in Modulen |
 | Leerzustand | `Tabelle` ohne `leer`-Angabe |
+| Listen klappen auf | `onZeileKlick` (gibt es nicht mehr) und `window.open` (Fehler) |
 | Löschen mit Bestätigung | `Knopf` mit `art="gefahr"` in einer Datei ohne `useBestaetigung` |
 | Getrennt vom Backend | Zugriff auf `process.env`, Datenbank oder fremde Adressen (`fetch('http`) in `web/` |
 | Einstellungen nur im Admin | Seite, Route, Reiter oder Überschrift „Einstellungen“ in `web/` außerhalb von `Einstellungen.tsx` (Fehler) |

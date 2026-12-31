@@ -1,13 +1,21 @@
-import { useId, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Fehlermeldung } from './grundlagen';
 import { Icon } from './icons';
 import { Knopf } from './knopf';
 import { useMeldung } from './dialog';
+import { useUngespeichert } from './ungespeichert';
 
 /**
- * Formular mit Speichern unten rechts und Abbrechen links daneben.
- * `onSpeichern` darf einen Fehler werfen; die Meldung erscheint dann über den Knöpfen.
+ * Formular mit Speichern unten rechts und Abbrechen links daneben. Die Leiste mit den Knöpfen bleibt beim
+ * Scrollen am unteren Rand sichtbar, Strg+S speichert auch. Kurze Felder stehen auf breiten Bildschirmen
+ * nebeneinander.
+ *
+ * `onSpeichern` darf einen Fehler werfen; die Meldung erscheint dann über den Knöpfen. Gibt es `false` zurück,
+ * wurde bewusst nicht gespeichert (z. B. Rückfrage verneint).
  * Nach Erfolg erscheint kurz „Gespeichert“ (abschaltbar mit `meldung={false}`).
+ *
+ * Verlässt jemand die Seite mit ungespeicherten Änderungen, fragt die Plattform nach. Nur für Formulare, bei
+ * denen nichts verloren geht (Anmeldung), abschaltbar mit `warnen={false}`.
  */
 export function Formular({
   onSpeichern,
@@ -15,6 +23,7 @@ export function Formular({
   speichernText = 'Speichern',
   meldung = 'Gespeichert',
   deaktiviert,
+  warnen = true,
   children,
 }: {
   onSpeichern: () => Promise<unknown> | unknown;
@@ -22,35 +31,74 @@ export function Formular({
   speichernText?: string;
   meldung?: string | false;
   deaktiviert?: boolean;
+  warnen?: boolean;
   children: ReactNode;
 }) {
+  const id = useId();
+  const formular = useRef<HTMLFormElement>(null);
+  const ungespeichert = useUngespeichert();
+  const [geaendert, setGeaendert] = useState(false);
   const [laedt, setLaedt] = useState(false);
   const [fehler, setFehler] = useState<string | null>(null);
   const melden = useMeldung();
+
+  useEffect(() => () => ungespeichert.abmelden(id), [ungespeichert, id]);
+
+  function aenderungMerken() {
+    if (!warnen) return;
+    ungespeichert.anmelden(id, () => setGeaendert(false));
+    setGeaendert(true);
+  }
 
   async function absenden(e: FormEvent) {
     e.preventDefault();
     setLaedt(true);
     setFehler(null);
+    // Vor dem Speichern abmelden: onSpeichern darf danach selbst weiterleiten, ohne dass nachgefragt wird.
+    ungespeichert.abmelden(id);
     try {
-      await onSpeichern();
+      if ((await onSpeichern()) === false) {
+        if (geaendert) aenderungMerken();
+        return;
+      }
+      setGeaendert(false);
       if (meldung) melden(meldung);
     } catch (f) {
+      if (geaendert) aenderungMerken();
       setFehler(f instanceof Error ? f.message : String(f));
     } finally {
       setLaedt(false);
     }
   }
 
+  async function abbrechen() {
+    if (await ungespeichert.pruefen()) onAbbrechen?.();
+  }
+
   return (
-    <form className="k-formular" onSubmit={absenden} noValidate>
-      {children}
-      {fehler ? <Fehlermeldung fehler={fehler} /> : null}
-      <div className="k-formular-aktionen">
-        {onAbbrechen ? <Knopf onClick={onAbbrechen}>Abbrechen</Knopf> : null}
-        <Knopf art="primaer" typ="submit" laedt={laedt} deaktiviert={deaktiviert}>
-          {speichernText}
-        </Knopf>
+    <form
+      ref={formular}
+      className="k-formular"
+      onSubmit={absenden}
+      onChange={aenderungMerken}
+      onKeyDown={(e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          if (!laedt && !deaktiviert) formular.current?.requestSubmit();
+        }
+      }}
+      noValidate
+    >
+      <div className="k-formular-felder">{children}</div>
+      <div className="k-formular-fuss">
+        {fehler ? <Fehlermeldung fehler={fehler} /> : null}
+        <div className="k-formular-aktionen">
+          {geaendert ? <span className="k-formular-stand">Noch nicht gespeichert</span> : null}
+          {onAbbrechen ? <Knopf onClick={() => void abbrechen()}>Abbrechen</Knopf> : null}
+          <Knopf art="primaer" typ="submit" laedt={laedt} deaktiviert={deaktiviert}>
+            {speichernText}
+          </Knopf>
+        </div>
       </div>
     </form>
   );

@@ -29,6 +29,7 @@ const PFADE = {
   warnung: 'M12 3l10 18H2zM12 10v5M12 18h.01',
   pfeilLinks: 'M19 12H5M11 6l-6 6 6 6',
   pfeilRechts: 'M5 12h14M13 6l6 6-6 6',
+  aufklappen: 'M9 6l6 6-6 6',
   pfeilRunter: 'M12 5v14M6 13l6 6 6-6',
   sortieren: 'M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4',
   abmelden: 'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10',

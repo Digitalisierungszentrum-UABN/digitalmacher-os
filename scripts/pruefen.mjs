@@ -331,6 +331,15 @@ for (const id of alleModule) {
     for (const t of text.matchAll(/<Tabelle\b[\s\S]*?\/>/g)) {
       if (!/\bleer\s*=/.test(t[0])) fehler.push(`${rel(datei)}:${zeileVon(text, t.index)}: Tabelle ohne leer=… (Leerzustand mit Erklärung ist Pflicht).`);
     }
+    for (const t of text.matchAll(/\bonZeileKlick\b/g)) {
+      fehler.push(
+        `${rel(datei)}:${zeileVon(text, t.index)}: Einträge klappen in der Liste auf (Tabelle mit detail=…), sie springen nicht auf eine andere Seite. ` +
+          'onZeileKlick gibt es nicht mehr (docs/ui-regeln.md, „Aufbau eines Moduls“).',
+      );
+    }
+    for (const t of text.matchAll(/\bwindow\.open\s*\(/g)) {
+      fehler.push(`${rel(datei)}:${zeileVon(text, t.index)}: window.open. Nichts in der Plattform öffnet ein neues Fenster.`);
+    }
     if (/art\s*=\s*\{?\s*['"]gefahr['"]/.test(text) && !/useBestaetigung/.test(text)) {
       fehler.push(`${rel(datei)}: Knopf mit art="gefahr" ohne useBestaetigung(). Löschen immer mit Bestätigung.`);
     }

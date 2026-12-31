@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Icon } from './icons';
+import { useUngespeichert } from './ungespeichert';
 
 /**
  * Rahmen jeder Seite: Titel, ein Satz Beschreibung, höchstens eine Primäraktion oben rechts.
@@ -53,12 +54,20 @@ export interface ReiterEintrag {
   inhalt: ReactNode;
 }
 
-/** Unterteilung einer Seite. Ohne `aktiv`/`onWechsel` merkt sich der Baustein den Reiter selbst. */
+/**
+ * Unterteilung einer Seite. Ohne `aktiv`/`onWechsel` merkt sich der Baustein den Reiter selbst.
+ * Gibt es im offenen Reiter ungespeicherte Änderungen, fragt er vor dem Wechsel nach.
+ */
 export function Reiter({ eintraege, aktiv, onWechsel }: { eintraege: ReiterEintrag[]; aktiv?: string; onWechsel?: (id: string) => void }) {
   const [eigen, setEigen] = useState(eintraege[0]?.id);
   const gewaehlt = aktiv ?? eigen;
-  const wechseln = (id: string) => (onWechsel ? onWechsel(id) : setEigen(id));
   const anzeige = eintraege.find((e) => e.id === gewaehlt) ?? eintraege[0];
+  const ungespeichert = useUngespeichert();
+  async function wechseln(id: string) {
+    if (id === anzeige?.id || !(await ungespeichert.pruefen())) return;
+    if (onWechsel) onWechsel(id);
+    else setEigen(id);
+  }
   return (
     <div>
       <div className="k-reiter-leiste" role="tablist">
@@ -69,7 +78,7 @@ export function Reiter({ eintraege, aktiv, onWechsel }: { eintraege: ReiterEintr
             role="tab"
             aria-selected={e.id === anzeige?.id}
             className={`k-reiter${e.id === anzeige?.id ? ' aktiv' : ''}`}
-            onClick={() => wechseln(e.id)}
+            onClick={() => void wechseln(e.id)}
           >
             {e.titel}
           </button>

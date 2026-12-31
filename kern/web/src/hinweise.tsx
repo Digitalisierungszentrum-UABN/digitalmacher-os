@@ -44,7 +44,7 @@ export function Hinweise() {
   // Nur der Wortlaut ab der ersten Trennlinie; die Zeilen davor erklären die Datei für das Repo.
   const wortlaut = haftungsausschluss.split(/\n---\n/).slice(1).join('\n\n');
   return (
-    <div className="k-inhalt" style={{ margin: '0 auto' }}>
+    <div className="k-inhalt" style={{ margin: '0 auto', maxWidth: 1200 }}>
       <Seite titel="Über Digitalmacher-OS" beschreibung="Diese Plattform basiert auf der offenen Vorlage Digitalmacher-OS.">
         <div className="k-dz">
           <section className="k-dz-kopf">

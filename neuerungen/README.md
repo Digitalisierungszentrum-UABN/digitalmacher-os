@@ -45,6 +45,7 @@ erwarteter Antwort oder ein Eintrag, der vorhanden sein muss.
 
 | Datum | Neuerung | Art |
 |---|---|---|
+| 31.12.2026 | [Volle Breite, aufklappende Listen, Speichern immer in Sicht](2026-12-31-listen-und-speichern.md) | Verbesserung |
 | 16.12.2026 | [Bestätigter Plan mit Akzeptanzkriterien je Modul](2026-12-16-plan-je-modul.md) | Verbesserung |
 | 08.12.2026 | [Aufbau der Module mit Reitern, Einstellungen nur im Admin](2026-12-08-aufbau-der-module.md) | Verbesserung |
 | 08.12.2026 | [Kurzname der Plattform für Server, Backup und Coolify](2026-12-08-kurzname.md) | Verbesserung |
